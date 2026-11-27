@@ -18,15 +18,15 @@ body{margin:0;background:#151a22;min-height:100vh;display:flex;flex-direction:co
 .window{position:absolute;inset:0;z-index:10;display:none}
 .window.active{display:block}
 .window .art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.winname{position:absolute;top:5.8%;left:29%;font-size:clamp(11px,1.6vw,20px);font-weight:bold;z-index:15}
 .folder-content{position:absolute;left:29%;top:16%;width:61%;height:65%;overflow:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-content:start;padding:12px;z-index:14}
 .tile{background:#ffffffb0;border:0;border-radius:8px;padding:6px;cursor:pointer;text-align:left;color:#223}
 .tile img{width:100%;aspect-ratio:1/1;object-fit:contain;background:transparent}
 .tile span{display:block;font-size:12px;padding:4px;overflow-wrap:anywhere}
 .empty{grid-column:1/-1;color:#345;align-self:center;text-align:center;margin-top:20%;font-size:14px}
 .notes-pane{position:absolute;left:35%;top:17%;width:61%;height:64%;background:#e7ffed;z-index:14;padding:2% 2.3%;overflow:auto;font-size:clamp(11px,1.3vw,17px);line-height:1.5;white-space:pre-wrap}
-.notes-buttons{position:absolute;left:12%;top:18%;width:20%;height:48%;display:flex;flex-direction:column;justify-content:space-between;z-index:17}
-.notes-buttons button{border:0;background:transparent;color:transparent;text-align:left;padding:9px;font-size:clamp(9px,1.15vw,15px);cursor:pointer;min-height:22%}
+.notes-buttons{position:absolute;left:12%;top:18%;width:20%;height:48%;display:flex;flex-direction:column;justify-content:center;gap:4%;z-index:17}
+.notes-buttons button{border:0;border-radius:12px;background:#cde7d4e6;color:#1d3a2a;text-align:center;padding:10px 8px;font-size:clamp(9px,1.15vw,15px);cursor:pointer;min-height:18%;box-shadow:0 1px 4px #0002}
+.notes-buttons button.sel{background:#a9d4b8;box-shadow:inset 0 0 0 2px #83bd9a}
 .notes-heading{font-weight:600;margin-bottom:16px}
 .portfolio-view{position:absolute;left:9%;top:9%;width:84%;height:82%;display:flex;overflow:hidden;background:#fff;z-index:15;border-radius:4px}
 .thumbs{width:16%;background:#202020;overflow-y:auto;flex-shrink:0;padding:10px 7px;display:flex;flex-direction:column;gap:10px}
@@ -53,14 +53,14 @@ body{margin:0;background:#151a22;min-height:100vh;display:flex;flex-direction:co
 .adminbody h2{margin:0 0 14px}
 .adminbody input,.adminbody textarea{width:100%;padding:10px;margin:7px 0 13px;border:1px solid #c9d1dc;border-radius:7px;font:inherit}
 .adminbody textarea{min-height:180px}
-.adminbody button,.adminbody label.upload{display:inline-block;background:#2569aa;color:#fff;border:0;border-radius:8px;padding:10px 14px;cursor:pointer;margin:5px 5px 5px 0}
+.adminbody button{display:inline-block;background:#2569aa;color:#fff;border:0;border-radius:8px;padding:10px 14px;cursor:pointer;margin:5px 5px 5px 0}
 .adminbody .danger{background:#a43d41}
 .adminbody .entry{padding:8px;border-bottom:1px solid #ddd;display:flex;justify-content:space-between;gap:10px}
 .adminbody .entry button{padding:5px 9px}
 .footer{font-size:12px;color:#b3bfce;max-width:1120px;margin-top:10px;text-align:center}
 .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#102331;color:#fff;padding:11px 20px;border-radius:12px;z-index:100;display:none}
 .mobilehint{display:none}
-@media(max-width:650px){body{padding:10px 4px}.tablet{border-width:5px;border-radius:14px;width:99vw}.top{font-size:10px}.top button,.top a{padding:5px}.mobilehint{display:block;color:#e4d69a;font-size:11px;margin:7px}.close{width:24px;height:24px;font-size:17px}.folder-content{gap:4px;padding:3px}.tile span{font-size:8px}.notes-pane{font-size:8px}.notes-buttons button{font-size:7px;padding:3px}.adminnav{padding:7px;width:31%}.adminnav button{padding:7px;font-size:10px}.adminbody{padding:9px;font-size:12px}.adminbody textarea{min-height:100px}.thumbs{padding:4px}.docscroll{padding:4px}}
+@media(max-width:650px){body{padding:10px 4px}.tablet{border-width:5px;border-radius:14px;width:99vw}.top{font-size:10px}.top button,.top a{padding:5px}.mobilehint{display:block;color:#e4d69a;font-size:11px;margin:7px}.close{width:24px;height:24px;font-size:17px}.folder-content{gap:4px;padding:3px}.tile span{font-size:8px}.notes-pane{font-size:8px}.notes-buttons button{font-size:8px;padding:4px}.adminnav{padding:7px;width:31%}.adminnav button{padding:7px;font-size:10px}.adminbody{padding:9px;font-size:12px}.adminbody textarea{min-height:100px}.thumbs{padding:4px}.docscroll{padding:4px}}
 </style>
 </head>
 <body>
@@ -91,13 +91,13 @@ body{margin:0;background:#151a22;min-height:100vh;display:flex;flex-direction:co
 <button class="hotspot" style="left:58%;top:86%;width:8%;height:10%" id="langBtn" title="Языки"></button>
 <button class="hotspot" style="left:68%;top:86%;width:9%;height:10%" data-open="video" title="Видео"></button>
 
-<div class="window" id="ideas"><img class="art" src="assets/4516.png"><div class="winname">Идеи книг</div><button class="close" data-close>×</button><div class="folder-content" id="ideaContent"></div></div>
-<div class="window" id="brands"><img class="art" src="assets/4516.png"><div class="winname">Идеи для брендов</div><button class="close" data-close>×</button><div class="folder-content" id="brandContent"></div></div>
-<div class="window" id="sketches"><img class="art" src="assets/4516.png"><div class="winname">Наброски</div><button class="close" data-close>×</button><div class="folder-content" id="sketchContent"></div></div>
-<div class="window" id="characters"><img class="art" src="assets/4516.png"><div class="winname">Персонажи</div><button class="close" data-close>×</button><div class="folder-content" id="characterContent"></div></div>
-<div class="window" id="personal"><img class="art" src="assets/4516.png"><div class="winname">Личное</div><button class="close" data-close>×</button><div class="folder-content" id="personalContent"></div></div>
-<div class="window" id="photos"><img class="art" src="assets/4516.png"><div class="winname">Фото</div><button class="close" data-close>×</button><div class="folder-content" id="photoContent"></div></div>
-<div class="window" id="project"><img class="art" src="assets/4516.png"><div class="winname">Проект книги</div><button class="close" data-close>×</button><div class="folder-content" id="projectContent"></div></div>
+<div class="window" id="ideas"><img class="art" src="assets/4516.png"><button class="close" data-close>×</button><div class="folder-content" id="ideaContent"></div></div>
+<div class="window" id="brands"><img class="art" src="assets/folder-blank.png"><button class="close" data-close>×</button><div class="folder-content" id="brandContent"></div></div>
+<div class="window" id="sketches"><img class="art" src="assets/folder-blank.png"><button class="close" data-close>×</button><div class="folder-content" id="sketchContent"></div></div>
+<div class="window" id="characters"><img class="art" src="assets/folder-blank.png"><button class="close" data-close>×</button><div class="folder-content" id="characterContent"></div></div>
+<div class="window" id="personal"><img class="art" src="assets/folder-blank.png"><button class="close" data-close>×</button><div class="folder-content" id="personalContent"></div></div>
+<div class="window" id="photos"><img class="art" src="assets/folder-blank.png"><button class="close" data-close>×</button><div class="folder-content" id="photoContent"></div></div>
+<div class="window" id="project"><img class="art" src="assets/folder-blank.png"><button class="close" data-close>×</button><div class="folder-content" id="projectContent"></div></div>
 
 <div class="window" id="notes">
 <img class="art" src="assets/4517.png">
@@ -114,7 +114,7 @@ body{margin:0;background:#151a22;min-height:100vh;display:flex;flex-direction:co
 </div>
 
 <div class="window" id="video">
-<img class="art" src="assets/4516.png"><div class="winname">Видео</div><button class="close" data-close>×</button>
+<img class="art" src="assets/folder-blank.png"><button class="close" data-close>×</button>
 <div class="folder-content" style="display:grid;place-content:center;text-align:center"><div style="font-size:40px">▶</div><p>Видео пока не загружены</p><video id="videoPlayer" controls style="display:none;max-width:100%;max-height:50vh"></video></div>
 </div>
 
@@ -159,8 +159,8 @@ document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',e
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();closeAll()}));
 $('homeBtn').addEventListener('click',closeAll);
 document.addEventListener('click',e=>{if(!current)return;if(e.target.closest('.window.active')||e.target.closest('.hotspot')||e.target.closest('.admin'))return;closeAll()});
-function renderFolder(id){const c=$(id+'Content');if(!c)return;c.replaceChildren();const arr=folders[id];if(!arr.length){c.innerHTML='<div class="empty">Здесь пока нет работ.<br>Добавь их через ⚙ Админ-панель.</div>';return}arr.forEach((item,i)=>{const b=document.createElement('button');b.className='tile';const img=document.createElement('img');img.src=item.url;const span=document.createElement('span');span.textContent=item.name;b.append(img,span);b.addEventListener('click',()=>showLight(arr,i));c.append(b)})}
-function renderNotes(){const b=$('noteButtons');b.replaceChildren();notes.forEach((n,i)=>{const x=document.createElement('button');x.textContent=n.title;x.onclick=()=>{activeNote=i;renderNotes()};b.append(x)});$('noteHeading').textContent=notes[activeNote].title;$('noteText').textContent=notes[activeNote].text||'Текст пока не добавлен.'}
+function renderFolder(id){const c=$(id+'Content');if(!c)return;c.replaceChildren();const arr=folders[id];if(!arr.length){c.innerHTML='<div class="empty">Здесь пока нет работ.<br>Добавь их через ⚙ Админ-панель.</div>';return}arr.forEach((item,i)=>{const b=document.createElement('button');b.className='tile';const img=document.createElement('img');img.src=item.url;const span=document.createElement('span');span.textContent=item.name;b.append(img,span);b.addEventListener('click',e=>{e.stopPropagation();showLight(arr,i)});c.append(b)})}
+function renderNotes(){const b=$('noteButtons');b.replaceChildren();notes.forEach((n,i)=>{const x=document.createElement('button');x.textContent=n.title;x.className=i===activeNote?'sel':'';x.addEventListener('click',e=>{e.stopPropagation();activeNote=i;renderNotes()});b.append(x)});$('noteHeading').textContent=notes[activeNote].title;$('noteText').textContent=notes[activeNote].text||'Текст пока не добавлен.'}
 let lightItems=[];
 function showLight(arr,i){lightItems=arr;photoIndex=i;$('lightImg').src=arr[i].url;$('lightbox').classList.add('active')}
 function stepLight(d){if(!lightItems.length)return;photoIndex=(photoIndex+d+lightItems.length)%lightItems.length;$('lightImg').src=lightItems[photoIndex].url}
