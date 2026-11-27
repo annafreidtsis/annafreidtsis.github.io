@@ -1,73 +1,194 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Подводное портфолио — интерактивный прототип</title><style>
-:root{font-family:Arial,Helvetica,sans-serif;color:#192c33}*{box-sizing:border-box}body{margin:0;background:#151a22;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px 12px 12px}.top{color:#e5eaf0;display:flex;align-items:center;justify-content:space-between;width:min(1120px,98vw);font-size:13px;margin-bottom:10px;gap:10px}.top button,.top a{background:#34404f;border:1px solid #596476;color:white;padding:9px 12px;border-radius:9px;cursor:pointer;text-decoration:none}.tablet{position:relative;width:min(1120px,96vw,calc((100vh - 125px)*1.303));aspect-ratio:5205/3995;border:12px solid #0a0e14;border-radius:33px;box-shadow:0 20px 65px #000b, inset 0 0 0 2px #52606a;overflow:hidden;background:#263d51}.desk{position:absolute;inset:0;background:url('assets/4492.jpg') center/100% 100% no-repeat}.layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.hotspot{position:absolute;cursor:pointer;background:transparent;border:0;border-radius:18px;z-index:4}.hotspot:hover{outline:2px solid #ffffff99;background:#ffffff17}.hotspot:focus-visible{outline:3px solid yellow}.window{position:absolute;inset:0;z-index:10;display:none}.window.active{display:block}.window .art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.close{position:absolute;right:5%;top:4.5%;z-index:40;border:0;border-radius:50%;background:#16222dd9;color:white;width:34px;height:34px;font-size:23px;cursor:pointer}.winname{position:absolute;top:5.8%;left:29%;font-size:clamp(11px,1.6vw,20px);font-weight:bold;z-index:15}.folder-content{position:absolute;left:29%;top:16%;width:61%;height:65%;overflow:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-content:start;padding:12px;z-index:14}.tile{background:#ffffffbc;border-radius:8px;padding:6px;cursor:pointer;border:0;text-align:left;color:#223}.tile img{width:100%;aspect-ratio:1/1;object-fit:contain;background:#eee}.tile span{display:block;font-size:12px;padding:4px;overflow-wrap:anywhere}.empty{grid-column:1/-1;color:#556;align-self:center;text-align:center;margin-top:20%;font-size:14px}.notes-pane{position:absolute;left:35%;top:17%;width:61%;height:64%;background:#e7ffed;z-index:14;padding:2% 2.3%;overflow:auto;font-size:clamp(11px,1.3vw,17px);line-height:1.5;white-space:pre-wrap}.notes-buttons{position:absolute;left:12%;top:18%;width:20%;height:48%;display:flex;flex-direction:column;justify-content:space-between;z-index:17}.notes-buttons button{border:0;border-radius:15px;background:#cde7d4ed;text-align:left;padding:9px;font-size:clamp(9px,1.15vw,15px);cursor:pointer;min-height:22%}.notes-buttons button.sel{background:#a9d4b8;box-shadow:inset 0 0 0 2px #83bd9a}.notes-heading{font-weight:600;margin-bottom:16px}.portfolio-view{position:absolute;left:9%;top:9%;width:84%;height:82%;display:flex;overflow:hidden;background:#fff;z-index:15;border-radius:4px}.thumbs{width:16%;background:#202020;overflow-y:auto;flex-shrink:0;padding:10px 7px;display:flex;flex-direction:column;gap:10px}.thumbs button{padding:3px;background:#333;border:2px solid transparent;border-radius:5px;cursor:pointer}.thumbs button.sel{border-color:#f5d759}.thumbs img{display:block;width:100%}.docscroll{flex:1;overflow:auto;background:#262626;padding:10px 12px;scroll-behavior:smooth}.docscroll img{display:block;width:100%;max-width:850px;height:auto;margin:0 auto 10px;background:white;box-shadow:0 2px 6px #0007}.docbar{position:absolute;right:9%;top:5%;z-index:20;display:flex;gap:8px}.docbar button,.docbar a{border:0;border-radius:7px;background:#ffffffdf;color:#222;padding:6px 9px;cursor:pointer;font-size:12px;text-decoration:none}.photo-window{position:absolute;left:9%;top:11%;width:82%;height:77%;background:#f2f7f7ee;border:8px solid #ffffffc9;border-radius:20px;z-index:15;display:flex;flex-direction:column;overflow:hidden}.photo-head{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:#e4f4f3}.photo-grid{padding:14px;overflow:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;align-content:start}.photo-grid button{padding:0;border:0;background:#ddd;cursor:pointer}.photo-grid img{display:block;width:100%;height:100%;max-height:190px;object-fit:contain;background:#171717}.photo-lightbox{position:absolute;inset:0;z-index:30;background:#050505f5;display:none;align-items:center;justify-content:center}.photo-lightbox.active{display:flex}.photo-lightbox img{max-width:83%;max-height:88%;object-fit:contain}.photo-lightbox button{position:absolute;top:14px;right:20px;background:#fff;color:#111;border:0;border-radius:30px;padding:8px 12px;cursor:pointer}.photo-lightbox .prev{left:10px;right:auto;top:48%}.photo-lightbox .next{right:10px;top:48%}.admin{position:absolute;inset:6%;z-index:50;background:#f5f7fa;border-radius:14px;display:none;overflow:hidden;box-shadow:0 8px 30px #0008}.admin.active{display:flex}.adminnav{background:#263547;color:white;width:27%;padding:20px 12px;overflow:auto}.adminnav button{display:block;width:100%;background:none;color:white;border:0;text-align:left;padding:12px;border-radius:8px;cursor:pointer}.adminnav button.sel{background:#406d98}.adminbody{flex:1;padding:24px;overflow:auto}.adminbody h2{margin:0 0 14px}.adminbody input,.adminbody textarea{width:100%;padding:10px;margin:7px 0 13px;border:1px solid #c9d1dc;border-radius:7px;font:inherit}.adminbody textarea{min-height:180px}.adminbody button,.adminbody label.upload{display:inline-block;background:#2569aa;color:white;border:0;border-radius:8px;padding:10px 14px;cursor:pointer;margin:5px 5px 5px 0}.adminbody .danger{background:#a43d41}.adminbody small{display:block;color:#647384;margin:8px 0}.adminbody .entry{padding:8px;border-bottom:1px solid #ddd;display:flex;justify-content:space-between;gap:10px}.adminbody .entry button{padding:5px 9px}.footer{font-size:12px;color:#b3bfce;max-width:1120px;margin-top:10px;text-align:center}.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#102331;color:white;padding:11px 20px;border-radius:12px;z-index:100;display:none}.mobilehint{display:none}@media(max-width:650px){body{padding:10px 4px}.tablet{border-width:5px;border-radius:14px;width:99vw}.top{font-size:10px}.top button,.top a{padding:5px}.mobilehint{display:block;color:#e4d69a;font-size:11px;margin:7px}.close{width:24px;height:24px;font-size:17px}.folder-content{gap:4px;padding:3px}.tile span{font-size:8px}.notes-pane{font-size:8px}.notes-buttons button{font-size:7px;padding:3px}.adminnav{padding:7px;width:31%}.adminnav button{padding:7px;font-size:10px}.adminbody{padding:9px;font-size:12px}.adminbody textarea{min-height:100px}.photo-grid{gap:4px;padding:5px}.thumbs{padding:4px}.docscroll{padding:4px}}
-</style></head><body>
-<div class="top"><span>🌊 Интерактивный прототип · оригинальные иллюстрации</span><div><button id="homeBtn">Рабочий стол</button> <button id="adminBtn">⚙ Админ-панель</button> <a href="assets/portfolio.pdf" download>Скачать PDF</a></div></div>
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anna Freidtsis — Portfolio</title>
+<style>
+:root{font-family:Arial,Helvetica,sans-serif;color:#192c33}
+*{box-sizing:border-box}
+body{margin:0;background:#151a22;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px 12px 12px}
+.top{color:#e5eaf0;display:flex;align-items:center;justify-content:space-between;width:min(1120px,98vw);font-size:13px;margin-bottom:10px;gap:10px}
+.top button,.top a{background:#34404f;border:1px solid #596476;color:#fff;padding:9px 12px;border-radius:9px;cursor:pointer;text-decoration:none}
+.tablet{position:relative;width:min(1120px,96vw,calc((100vh - 125px)*1.303));aspect-ratio:5205/3995;border:12px solid #0a0e14;border-radius:33px;box-shadow:0 20px 65px #000b,inset 0 0 0 2px #52606a;overflow:hidden;background:#263d51}
+.desk{position:absolute;inset:0;background:url('assets/4492.jpg') center/100% 100% no-repeat}
+.layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hotspot{position:absolute;cursor:pointer;background:transparent;border:0;border-radius:18px;z-index:4}
+.hotspot:hover{outline:2px solid #ffffff55;background:#ffffff10}
+.window{position:absolute;inset:0;z-index:10;display:none}
+.window.active{display:block}
+.window .art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.winname{position:absolute;top:5.8%;left:29%;font-size:clamp(11px,1.6vw,20px);font-weight:bold;z-index:15}
+.folder-content{position:absolute;left:29%;top:16%;width:61%;height:65%;overflow:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-content:start;padding:12px;z-index:14}
+.tile{background:#ffffffb0;border:0;border-radius:8px;padding:6px;cursor:pointer;text-align:left;color:#223}
+.tile img{width:100%;aspect-ratio:1/1;object-fit:contain;background:transparent}
+.tile span{display:block;font-size:12px;padding:4px;overflow-wrap:anywhere}
+.empty{grid-column:1/-1;color:#345;align-self:center;text-align:center;margin-top:20%;font-size:14px}
+.notes-pane{position:absolute;left:35%;top:17%;width:61%;height:64%;background:#e7ffed;z-index:14;padding:2% 2.3%;overflow:auto;font-size:clamp(11px,1.3vw,17px);line-height:1.5;white-space:pre-wrap}
+.notes-buttons{position:absolute;left:12%;top:18%;width:20%;height:48%;display:flex;flex-direction:column;justify-content:space-between;z-index:17}
+.notes-buttons button{border:0;background:transparent;color:transparent;text-align:left;padding:9px;font-size:clamp(9px,1.15vw,15px);cursor:pointer;min-height:22%}
+.notes-heading{font-weight:600;margin-bottom:16px}
+.portfolio-view{position:absolute;left:9%;top:9%;width:84%;height:82%;display:flex;overflow:hidden;background:#fff;z-index:15;border-radius:4px}
+.thumbs{width:16%;background:#202020;overflow-y:auto;flex-shrink:0;padding:10px 7px;display:flex;flex-direction:column;gap:10px}
+.thumbs button{padding:3px;background:#333;border:2px solid transparent;border-radius:5px;cursor:pointer}
+.thumbs button.sel{border-color:#f5d759}
+.thumbs img{display:block;width:100%}
+.docscroll{flex:1;overflow:auto;background:#262626;padding:10px 12px;scroll-behavior:smooth}
+.docscroll img{display:block;width:100%;max-width:850px;height:auto;margin:0 auto 10px;background:#fff;box-shadow:0 2px 6px #0007}
+.docbar{position:absolute;right:9%;top:5%;z-index:20;display:flex;gap:8px}
+.docbar button,.docbar a{border:0;border-radius:7px;background:#ffffffdf;color:#222;padding:6px 9px;cursor:pointer;font-size:12px;text-decoration:none}
+.close{position:absolute;right:5%;top:4.5%;z-index:40;border:0;border-radius:50%;background:#16222dd9;color:#fff;width:34px;height:34px;font-size:23px;cursor:pointer}
+.lightbox{position:absolute;inset:0;z-index:30;background:#050505f0;display:none;align-items:center;justify-content:center}
+.lightbox.active{display:flex}
+.lightbox img{max-width:83%;max-height:88%;object-fit:contain}
+.lightbox button{position:absolute;top:14px;right:20px;background:#fff;color:#111;border:0;border-radius:30px;padding:8px 12px;cursor:pointer}
+.lightbox .prev{left:10px;right:auto;top:48%}
+.lightbox .next{right:10px;top:48%}
+.admin{position:absolute;inset:6%;z-index:50;background:#f5f7fa;border-radius:14px;display:none;overflow:hidden;box-shadow:0 8px 30px #0008}
+.admin.active{display:flex}
+.adminnav{background:#263547;color:#fff;width:27%;padding:20px 12px;overflow:auto}
+.adminnav button{display:block;width:100%;background:none;color:#fff;border:0;text-align:left;padding:12px;border-radius:8px;cursor:pointer}
+.adminnav button.sel{background:#406d98}
+.adminbody{flex:1;padding:24px;overflow:auto}
+.adminbody h2{margin:0 0 14px}
+.adminbody input,.adminbody textarea{width:100%;padding:10px;margin:7px 0 13px;border:1px solid #c9d1dc;border-radius:7px;font:inherit}
+.adminbody textarea{min-height:180px}
+.adminbody button,.adminbody label.upload{display:inline-block;background:#2569aa;color:#fff;border:0;border-radius:8px;padding:10px 14px;cursor:pointer;margin:5px 5px 5px 0}
+.adminbody .danger{background:#a43d41}
+.adminbody .entry{padding:8px;border-bottom:1px solid #ddd;display:flex;justify-content:space-between;gap:10px}
+.adminbody .entry button{padding:5px 9px}
+.footer{font-size:12px;color:#b3bfce;max-width:1120px;margin-top:10px;text-align:center}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#102331;color:#fff;padding:11px 20px;border-radius:12px;z-index:100;display:none}
+.mobilehint{display:none}
+@media(max-width:650px){body{padding:10px 4px}.tablet{border-width:5px;border-radius:14px;width:99vw}.top{font-size:10px}.top button,.top a{padding:5px}.mobilehint{display:block;color:#e4d69a;font-size:11px;margin:7px}.close{width:24px;height:24px;font-size:17px}.folder-content{gap:4px;padding:3px}.tile span{font-size:8px}.notes-pane{font-size:8px}.notes-buttons button{font-size:7px;padding:3px}.adminnav{padding:7px;width:31%}.adminnav button{padding:7px;font-size:10px}.adminbody{padding:9px;font-size:12px}.adminbody textarea{min-height:100px}.thumbs{padding:4px}.docscroll{padding:4px}}
+</style>
+</head>
+<body>
+<div class="top">
+<span>🌊 Anna Freidtsis · Portfolio</span>
+<div><button id="homeBtn">Рабочий стол</button> <button id="adminBtn">⚙ Админ-панель</button> <a href="assets/portfolio.pdf" download>Скачать PDF</a></div>
+</div>
 <div class="mobilehint">Для лучшего просмотра поверни телефон горизонтально.</div>
-<div class="tablet" id="tablet"><div class="desk"></div><img class="layer" src="assets/4493.png" alt="Виджет заметок"><img class="layer" src="assets/4494.png" alt="Авторские иконки рабочего стола"><img class="layer" src="assets/4495.png" alt="Нижняя панель Dock">
-<!-- Icon hit areas match positions in the user's original 5205x3995 overlay. -->
+
+<div class="tablet" id="tablet">
+<div class="desk"></div>
+<img class="layer" src="assets/4493.png" alt="">
+<img class="layer" src="assets/4494.png" alt="">
+<img class="layer" src="assets/4495.png" alt="">
+
 <button class="hotspot" style="left:7%;top:12%;width:9%;height:9%" data-open="photos" title="Фото"></button>
 <button class="hotspot" style="left:7%;top:28%;width:9%;height:9%" data-open="ideas" title="Идеи книг"></button>
 <button class="hotspot" style="left:45%;top:18%;width:9%;height:10%" data-open="portfolio" title="Портфолио"></button>
-<button class="hotspot" style="left:56%;top:35%;width:10%;height:10%" data-open="ideas" title="Проект книги"></button>
+<button class="hotspot" style="left:56%;top:35%;width:10%;height:10%" data-open="project" title="Проект книги"></button>
 <button class="hotspot" style="left:35%;top:37%;width:10%;height:10%" data-open="brands" title="Идеи для брендов"></button>
 <button class="hotspot" style="left:77%;top:37%;width:10%;height:10%" data-open="sketches" title="Наброски"></button>
 <button class="hotspot" style="left:10%;top:63%;width:9%;height:9%" data-open="characters" title="Персонажи"></button>
 <button class="hotspot" style="left:21%;top:63%;width:9%;height:9%" data-open="personal" title="Личное"></button>
-<button class="hotspot" style="left:76%;top:58%;width:10%;height:10%" data-open="ideas" title="Проект книги"></button>
+<button class="hotspot" style="left:76%;top:58%;width:10%;height:10%" data-open="project" title="Проект книги"></button>
 <button class="hotspot" style="left:65.5%;top:9%;width:29%;height:17%" data-open="notes" title="Заметки"></button>
 <button class="hotspot" style="left:31%;top:86%;width:9%;height:10%" id="waBtn" title="WhatsApp"></button>
 <button class="hotspot" style="left:41%;top:86%;width:9%;height:10%" id="emailBtn" title="Email"></button>
 <button class="hotspot" style="left:58%;top:86%;width:8%;height:10%" id="langBtn" title="Языки"></button>
 <button class="hotspot" style="left:68%;top:86%;width:9%;height:10%" data-open="video" title="Видео"></button>
-<div class="window" id="ideas"><img class="art" src="assets/4516.png"><button class="close" data-close title="Закрыть">×</button><div class="folder-content" id="ideaContent"></div></div>
-<div class="window" id="brands"><img class="art" src="assets/4516.png"><button class="close" data-close title="Закрыть">×</button><div class="folder-content" id="brandContent"></div></div>
-<div class="window" id="sketches"><img class="art" src="assets/4516.png"><button class="close" data-close title="Закрыть">×</button><div class="folder-content" id="sketchContent"></div></div>
-<div class="window" id="characters"><img class="art" src="assets/4516.png"><button class="close" data-close title="Закрыть">×</button><div class="folder-content" id="characterContent"></div></div>
-<div class="window" id="personal"><img class="art" src="assets/4516.png"><button class="close" data-close title="Закрыть">×</button><div class="folder-content" id="personalContent"></div></div>
-<div class="window" id="notes"><img class="art" src="assets/4517.png"><button class="close" data-close title="Закрыть">×</button><div class="notes-buttons" id="noteButtons"></div><div class="notes-pane"><div class="notes-heading" id="noteHeading"></div><div id="noteText"></div></div></div>
-<div class="window" id="portfolio"><img class="art" src="assets/4520.png"><div class="portfolio-view"><div class="thumbs" id="thumbs"></div><div class="docscroll" id="docscroll"></div></div><div class="docbar"><a href="assets/portfolio.pdf" target="_blank">Открыть PDF</a><button id="pdfZoomOut">−</button><button id="pdfZoomIn">+</button></div><button class="close" data-close title="Закрыть">×</button></div>
-<div class="window" id="photos"><img class="art" src="assets/4516.png"><button class="close" data-close title="Закрыть">×</button><div class="folder-content" id="photoContent"></div></div>
-<div class="window" id="video"><div class="photo-window" style="background:#17212a;color:white"><div class="photo-head" style="background:#24394b;color:white"><strong>Видео</strong></div><div style="display:grid;place-content:center;flex:1;text-align:center;padding:15px"><div style="font-size:40px">▶</div><p>Видео пока не загружены</p><p style="font-size:12px">Добавь MP4 через пробную админ-панель</p><video id="videoPlayer" controls style="display:none;max-width:100%;max-height:50vh"></video></div></div><button class="close" data-close title="Закрыть">×</button></div>
-<div class="photo-lightbox" id="lightbox"><button id="lightClose">Закрыть ×</button><button class="prev" id="lightPrev">❮</button><img id="lightImg" alt="Увеличенная иллюстрация"><button class="next" id="lightNext">❯</button></div>
-<div class="admin" id="admin"><div class="adminnav"><h3>⚙ Управление</h3><button data-tab="ideas" class="sel">Идеи книг</button><button data-tab="brands">Идеи для брендов</button><button data-tab="sketches">Наброски</button><button data-tab="characters">Персонажи</button><button data-tab="personal">Личное</button><button data-tab="notes">Заметки</button><button data-tab="photos">Фото</button><button data-tab="portfolio">Портфолио (PDF)</button><button data-tab="video">Видео</button><button data-tab="help">О прототипе</button><button id="exitAdmin">← Вернуться</button></div><div class="adminbody" id="adminBody"></div></div>
-</div><div class="footer">Это локальный демонстрационный сайт: изменения видны в этом браузере. Для настоящей публикации понадобится защищённое серверное хранилище.</div><div class="toast" id="toast"></div>
+
+<div class="window" id="ideas"><img class="art" src="assets/4516.png"><div class="winname">Идеи книг</div><button class="close" data-close>×</button><div class="folder-content" id="ideaContent"></div></div>
+<div class="window" id="brands"><img class="art" src="assets/4516.png"><div class="winname">Идеи для брендов</div><button class="close" data-close>×</button><div class="folder-content" id="brandContent"></div></div>
+<div class="window" id="sketches"><img class="art" src="assets/4516.png"><div class="winname">Наброски</div><button class="close" data-close>×</button><div class="folder-content" id="sketchContent"></div></div>
+<div class="window" id="characters"><img class="art" src="assets/4516.png"><div class="winname">Персонажи</div><button class="close" data-close>×</button><div class="folder-content" id="characterContent"></div></div>
+<div class="window" id="personal"><img class="art" src="assets/4516.png"><div class="winname">Личное</div><button class="close" data-close>×</button><div class="folder-content" id="personalContent"></div></div>
+<div class="window" id="photos"><img class="art" src="assets/4516.png"><div class="winname">Фото</div><button class="close" data-close>×</button><div class="folder-content" id="photoContent"></div></div>
+<div class="window" id="project"><img class="art" src="assets/4516.png"><div class="winname">Проект книги</div><button class="close" data-close>×</button><div class="folder-content" id="projectContent"></div></div>
+
+<div class="window" id="notes">
+<img class="art" src="assets/4517.png">
+<button class="close" data-close>×</button>
+<div class="notes-buttons" id="noteButtons"></div>
+<div class="notes-pane"><div class="notes-heading" id="noteHeading"></div><div id="noteText"></div></div>
+</div>
+
+<div class="window" id="portfolio">
+<img class="art" src="assets/4520.png">
+<div class="portfolio-view"><div class="thumbs" id="thumbs"></div><div class="docscroll" id="docscroll"></div></div>
+<div class="docbar"><a href="assets/portfolio.pdf" target="_blank">Открыть PDF</a><button id="pdfZoomOut">−</button><button id="pdfZoomIn">+</button></div>
+<button class="close" data-close>×</button>
+</div>
+
+<div class="window" id="video">
+<img class="art" src="assets/4516.png"><div class="winname">Видео</div><button class="close" data-close>×</button>
+<div class="folder-content" style="display:grid;place-content:center;text-align:center"><div style="font-size:40px">▶</div><p>Видео пока не загружены</p><video id="videoPlayer" controls style="display:none;max-width:100%;max-height:50vh"></video></div>
+</div>
+
+<div class="lightbox" id="lightbox">
+<button id="lightClose">Закрыть ×</button>
+<button class="prev" id="lightPrev">❮</button>
+<img id="lightImg" alt="">
+<button class="next" id="lightNext">❯</button>
+</div>
+
+<div class="admin" id="admin">
+<div class="adminnav">
+<h3>⚙ Управление</h3>
+<button data-tab="ideas" class="sel">Идеи книг</button>
+<button data-tab="brands">Идеи для брендов</button>
+<button data-tab="sketches">Наброски</button>
+<button data-tab="characters">Персонажи</button>
+<button data-tab="personal">Личное</button>
+<button data-tab="photos">Фото</button>
+<button data-tab="notes">Заметки</button>
+<button data-tab="video">Видео</button>
+<button id="exitAdmin">← Вернуться</button>
+</div>
+<div class="adminbody" id="adminBody"></div>
+</div>
+</div>
+
+<div class="footer">Портфолио Anna Freidtsis</div>
+<div class="toast" id="toast"></div>
+
 <script>
-const $=id=>document.getElementById(id);let current=null,activeNote=0,photoIndex=0,photos=[],ideas=[],brands=[],sketches=[],characters=[],personal=[],portfolioPages=[],pdfScale=100,adminTab='ideas';
-const defaultNotes=[{title:'Новый прайс',text:`Цены на отдельную иллюстрацию (как в портфолио)\n120€ (если надо срочно 48часов то 180€)\n\nЦены для издателя на книги:\nЗависит от объема и лицензии\nМинимальный минимум 80€ за иллюстрацию при условии большого объема работы, не исключительной лицензии, не загруженной деталями картинки.\n\nЗа стандартные простые 12 разворотов плюс обложка, титул, форзац, в моей технике с эскизами раскадровками 3 раунда правок 3500€\n\nСложные иллюстрации с большим количеством деталей и версткой\nМинимум 4500 за стандартный объем, индивидуально обсуждается количество персонажей количество иллюстраций без фона и иллюстративной вставок\n\nДополнительные правки оплачиваются отдельно\n\nОткрыта к предложениям с рояли, тут индивидуально обсуждаем аванс и процент планируемый первый тираж сроки лицензии`},{title:'Черновик письма издателям',text:''},{title:'Агентствам',text:''}];
+const $=id=>document.getElementById(id);
+let current=null,activeNote=0,photoIndex=0,pdfScale=100,adminTab='ideas';
+const folders={ideas:[],brands:[],sketches:[],characters:[],personal:[],photos:[],project:[]};
+const defaultNotes=[{title:'Новый прайс',text:''},{title:'Черновик письма издателям',text:''},{title:'Агентствам',text:''}];
 let notes=JSON.parse(localStorage.getItem('ocean_notes')||'null')||defaultNotes;
 const saveNotes=()=>localStorage.setItem('ocean_notes',JSON.stringify(notes));
-function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2600)}
-function openWin(id){$('admin').classList.remove('active');document.querySelectorAll('.window').forEach(x=>x.classList.remove('active'));$(id).classList.add('active');current=id;if(id==='notes')renderNotes();if(id==='ideas')renderIdeas();if(id==='photos')renderPhotos();if(id==='brands')renderBrands();if(id==='sketches')renderSketches();if(id==='characters')renderCharacters();if(id==='personal')renderPersonal();if(id==='portfolio')renderPortfolio();if(id==='video')renderVideo()}
-function closeAll(){document.querySelectorAll('.window').forEach(x=>x.classList.remove('active'));$('admin').classList.remove('active');$('lightbox').classList.remove('active');$('videoPlayer').pause();current=null}
-document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openWin(b.dataset.open));document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeAll);$('homeBtn').onclick=closeAll;
-function renderNotes(){let b=$('noteButtons');b.replaceChildren();notes.forEach((n,i)=>{let x=document.createElement('button');x.textContent=n.title;x.className=i===activeNote?'sel':'';x.onclick=()=>{activeNote=i;renderNotes()};b.append(x)});$('noteHeading').textContent=notes[activeNote].title;$('noteText').textContent=notes[activeNote].text||'Текст пока не добавлен.'}
-function renderFolder(contentId,arr,emptyText){let c=$(contentId);c.replaceChildren();if(!arr.length){c.innerHTML='<div class="empty">'+emptyText+'</div>';return}arr.forEach((item,i)=>{let b=document.createElement('button');b.className='tile';let img=document.createElement('img');img.src=item.url;let s=document.createElement('span');s.textContent=item.name;b.append(img,s);b.onclick=()=>showLight(arr,i);c.append(b)})}
-function renderIdeas(){renderFolder('ideaContent',ideas,'Здесь пока нет работ.<br>Добавь их через ⚙ Админ-панель.')}
-function renderPhotos(){renderFolder('photoContent',photos,'Фотографии пока не добавлены.<br>Добавь их через ⚙ Админ-панель.')}
-function renderBrands(){renderFolder('brandContent',brands,'Здесь пока нет работ для брендов.<br>Добавь их через ⚙ Админ-панель.')}
-function renderSketches(){renderFolder('sketchContent',sketches,'Наброски пока не добавлены.<br>Добавь их через ⚙ Админ-панель.')}
-function renderCharacters(){renderFolder('characterContent',characters,'Персонажи пока не добавлены.<br>Добавь их через ⚙ Админ-панель.')}
-function renderPersonal(){renderFolder('personalContent',personal,'Личные работы пока не добавлены.<br>Добавь их через ⚙ Админ-панель.')}
-}
-let lightItems=[];function showLight(arr,i){lightItems=arr;photoIndex=i;$('lightImg').src=arr[i].url;$('lightbox').classList.add('active')};function stepLight(d){if(!lightItems.length)return;photoIndex=(photoIndex+d+lightItems.length)%lightItems.length;$('lightImg').src=lightItems[photoIndex].url};$('lightClose').onclick=()=>$('lightbox').classList.remove('active');$('lightPrev').onclick=()=>stepLight(-1);$('lightNext').onclick=()=>stepLight(1);document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll();if($('lightbox').classList.contains('active')){if(e.key==='ArrowRight')stepLight(1);if(e.key==='ArrowLeft')stepLight(-1)}});
-function renderPortfolio(){let th=$('thumbs'),sc=$('docscroll');th.replaceChildren();sc.replaceChildren();if(window.customPDF){th.innerHTML='<p style="color:white;font-size:11px">Новый PDF</p>';let f=document.createElement('iframe');f.src=window.customPDF+'#toolbar=1&navpanes=1';f.style.cssText='width:100%;height:100%;border:0;background:white';sc.append(f);return}for(let i=1;i<=17;i++){let url='pages/'+String(i).padStart(2,'0')+'.jpg';let b=document.createElement('button'),im=document.createElement('img');im.src=url;b.append(im);b.onclick=()=>{document.getElementById('page'+i).scrollIntoView({block:'start',behavior:'smooth'});th.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel')};if(i===1)b.classList.add('sel');th.append(b);let page=document.createElement('img');page.id='page'+i;page.src=url;page.alt='Страница '+i;page.style.width=pdfScale+'%';sc.append(page)}sc.scrollTop=0}
-$('pdfZoomIn').onclick=()=>{pdfScale=Math.min(180,pdfScale+15);renderPortfolio()};$('pdfZoomOut').onclick=()=>{pdfScale=Math.max(55,pdfScale-15);renderPortfolio()};
-$('waBtn').onclick=()=>toast('WhatsApp: номер будет подключён перед публикацией');$('emailBtn').onclick=()=>location.href='mailto:freidtsis.art@gmail.com';$('langBtn').onclick=()=>toast('Переключение языков подключим после утверждения переводов');
-function renderVideo(){let v=$('videoPlayer');if(window.videoURL){v.src=window.videoURL;v.style.display='block'}else v.style.display='none'}
-// IndexedDB stores uploads locally; not a shared production backend.
-const dbp=new Promise((resolve,reject)=>{let r=indexedDB.open('ocean-portfolio-demo',1);r.onupgradeneeded=()=>r.result.createObjectStore('files',{keyPath:'id'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
-async function dbPut(obj){let db=await dbp;return new Promise((resolve,reject)=>{let t=db.transaction('files','readwrite');t.objectStore('files').put(obj);t.oncomplete=resolve;t.onerror=()=>reject(t.error)})}
-async function dbDelete(id){let db=await dbp;return new Promise(resolve=>{let t=db.transaction('files','readwrite');t.objectStore('files').delete(id);t.oncomplete=resolve})}
-async function loadFiles(){let db=await dbp;let a=await new Promise(resolve=>{let t=db.transaction('files','readonly'),r=t.objectStore('files').getAll();r.onsuccess=()=>resolve(r.result)});ideas=a.filter(x=>x.type==='ideas').map(x=>({...x,url:URL.createObjectURL(x.blob)}));photos=a.filter(x=>x.type==='photos').map(x=>({...x,url:URL.createObjectURL(x.blob)}));brands=a.filter(x=>x.type==='brands').map(x=>({...x,url:URL.createObjectURL(x.blob)}));sketches=a.filter(x=>x.type==='sketches').map(x=>({...x,url:URL.createObjectURL(x.blob)}));characters=a.filter(x=>x.type==='characters').map(x=>({...x,url:URL.createObjectURL(x.blob)}));personal=a.filter(x=>x.type==='personal').map(x=>({...x,url:URL.createObjectURL(x.blob)}));let pdf=a.find(x=>x.type==='portfolio');if(pdf)window.customPDF=URL.createObjectURL(pdf.blob);let v=a.find(x=>x.type==='video');if(v)window.videoURL=URL.createObjectURL(v.blob)}
-$('adminBtn').onclick=()=>{$('admin').classList.add('active');renderAdmin()};$('exitAdmin').onclick=()=>$('admin').classList.remove('active');document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{adminTab=b.dataset.tab;renderAdmin()});
-function renderAdmin(){document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('sel',b.dataset.tab===adminTab));let c=$('adminBody');c.replaceChildren();let h=document.createElement('h2');h.textContent={ideas:'Идеи книг',brands:'Идеи для брендов',sketches:'Наброски',characters:'Персонажи',personal:'Личное',photos:'Фото',notes:'Редактор заметок',portfolio:'Портфолио PDF',video:'Видео',help:'О прототипе'}[adminTab];c.append(h);
-if(adminTab==='notes'){let select=document.createElement('select');select.style.cssText='padding:10px;width:100%';notes.forEach((n,i)=>{let o=document.createElement('option');o.value=i;o.textContent=n.title;select.append(o)});select.value=activeNote;let title=document.createElement('input'),body=document.createElement('textarea'),save=document.createElement('button');function fill(){activeNote=Number(select.value);title.value=notes[activeNote].title;body.value=notes[activeNote].text}select.onchange=fill;save.textContent='Сохранить заметку';save.onclick=()=>{notes[activeNote]={title:title.value,text:body.value};saveNotes();renderNotes();toast('Заметка сохранена в этом браузере')};c.append(select,title,body,save);fill();return}
-if(adminTab==='help'){c.innerHTML+='<p>Это демонстрационная версия из оригинальных файлов художника. Загруженные изображения, видео и PDF хранятся только в браузере на этом устройстве (IndexedDB), а заметки — в localStorage.</p><p>Они не публикуются в интернете, не синхронизируются между устройствами и могут исчезнуть при очистке данных браузера. В настоящем сайте потребуются вход владельца, серверное хранилище, резервное копирование и права доступа.</p><p>Папки без исходных файлов остаются пустыми. Текущий PDF содержит 17 страниц.</p>';return}
-let p=document.createElement('p');p.textContent=['ideas','brands','sketches','characters','personal'].includes(adminTab)?'Добавляй изображения в эту папку.':adminTab==='photos'?'Добавляй фотографии любого формата — миниатюры не будут обрезаться.':adminTab==='portfolio'?'Замени исходный 17-страничный PDF. Новый документ в этом прототипе откроется во встроенном PDF-просмотрщике браузера.':'Загрузи MP4/WebM для встроенного проигрывателя.';c.append(p);
-let inp=document.createElement('input');inp.type='file';inp.accept=adminTab==='portfolio'?'application/pdf':adminTab==='video'?'video/mp4,video/webm':'image/*';inp.multiple=['ideas','photos','brands','sketches','characters','personal'].includes(adminTab);c.append(inp);let save=document.createElement('button');save.textContent='Добавить / заменить';save.onclick=async()=>{if(!inp.files.length){toast('Сначала выбери файл');return}try{for(let file of inp.files){let id=['portfolio','video'].includes(adminTab)?adminTab:crypto.randomUUID();await dbPut({id,type:adminTab,name:file.name,blob:file})}await loadFiles();toast('Файл сохранён локально');renderAdmin()}catch(e){toast('Не удалось сохранить: возможно, недостаточно места')}};c.append(save);
-let items=adminTab==='ideas'?ideas:adminTab==='photos'?photos:adminTab==='brands'?brands:adminTab==='sketches'?sketches:adminTab==='characters'?characters:adminTab==='personal'?personal:[];if(adminTab==='portfolio')items=window.customPDF?[{id:'portfolio',name:'Загруженный PDF'}]:[{id:null,name:'Anna-Freidtsis-portfolio.pdf (исходный)'}];if(adminTab==='video')items=window.videoURL?[{id:'video',name:'Загруженное видео'}]:[];
-items.forEach(x=>{let row=document.createElement('div');row.className='entry';let span=document.createElement('span');span.textContent=x.name;row.append(span);if(x.id){let del=document.createElement('button');del.className='danger';del.textContent='Удалить';del.onclick=async()=>{if(!confirm('Удалить файл из локального прототипа?'))return;await dbDelete(x.id);if(x.id==='portfolio')window.customPDF=null;if(x.id==='video')window.videoURL=null;await loadFiles();renderAdmin()};row.append(del)}c.append(row)});
-let note=document.createElement('small');note.textContent='Важно: данные сохраняются только на этом устройстве, в текущем браузере.';c.append(note)
-}
-loadFiles().catch(()=>toast('Хранилище браузера недоступно'));renderNotes();
-</script></body></html>
+function toast(t){const x=$('toast');x.textContent=t;x.style.display='block';setTimeout(()=>x.style.display='none',2600)}
+function openWin(id){document.querySelectorAll('.window').forEach(w=>w.classList.remove('active'));$(id).classList.add('active');current=id;if(id==='notes')renderNotes();if(folders.hasOwnProperty(id))renderFolder(id)}
+function closeAll(){document.querySelectorAll('.window').forEach(w=>w.classList.remove('active'));$('admin').classList.remove('active');$('lightbox').classList.remove('active');const v=$('videoPlayer');if(v)v.pause();current=null}
+document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();openWin(b.dataset.open)}));
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();closeAll()}));
+$('homeBtn').addEventListener('click',closeAll);
+document.addEventListener('click',e=>{if(!current)return;if(e.target.closest('.window.active')||e.target.closest('.hotspot')||e.target.closest('.admin'))return;closeAll()});
+function renderFolder(id){const c=$(id+'Content');if(!c)return;c.replaceChildren();const arr=folders[id];if(!arr.length){c.innerHTML='<div class="empty">Здесь пока нет работ.<br>Добавь их через ⚙ Админ-панель.</div>';return}arr.forEach((item,i)=>{const b=document.createElement('button');b.className='tile';const img=document.createElement('img');img.src=item.url;const span=document.createElement('span');span.textContent=item.name;b.append(img,span);b.addEventListener('click',()=>showLight(arr,i));c.append(b)})}
+function renderNotes(){const b=$('noteButtons');b.replaceChildren();notes.forEach((n,i)=>{const x=document.createElement('button');x.textContent=n.title;x.onclick=()=>{activeNote=i;renderNotes()};b.append(x)});$('noteHeading').textContent=notes[activeNote].title;$('noteText').textContent=notes[activeNote].text||'Текст пока не добавлен.'}
+let lightItems=[];
+function showLight(arr,i){lightItems=arr;photoIndex=i;$('lightImg').src=arr[i].url;$('lightbox').classList.add('active')}
+function stepLight(d){if(!lightItems.length)return;photoIndex=(photoIndex+d+lightItems.length)%lightItems.length;$('lightImg').src=lightItems[photoIndex].url}
+$('lightClose').onclick=()=>$('lightbox').classList.remove('active');
+$('lightPrev').onclick=()=>stepLight(-1);
+$('lightNext').onclick=()=>stepLight(1);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll();if($('lightbox').classList.contains('active')){if(e.key==='ArrowRight')stepLight(1);if(e.key==='ArrowLeft')stepLight(-1)}});
+function renderPortfolio(){const th=$('thumbs'),sc=$('docscroll');th.replaceChildren();sc.replaceChildren();for(let i=1;i<=17;i++){const url='pages/'+String(i).padStart(2,'0')+'.jpg';const b=document.createElement('button'),im=document.createElement('img');im.src=url;b.append(im);b.onclick=()=>{document.getElementById('page'+i).scrollIntoView({block:'start',behavior:'smooth'});th.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel')};if(i===1)b.classList.add('sel');th.append(b);const page=document.createElement('img');page.id='page'+i;page.src=url;page.alt='Страница '+i;page.style.width=pdfScale+'%';sc.append(page)}sc.scrollTop=0}
+$('pdfZoomIn').onclick=()=>{pdfScale=Math.min(180,pdfScale+15);renderPortfolio()};
+$('pdfZoomOut').onclick=()=>{pdfScale=Math.max(55,pdfScale-15);renderPortfolio()};
+$('waBtn').onclick=()=>toast('WhatsApp: номер будет подключён перед публикацией');
+$('emailBtn').onclick=()=>location.href='mailto:freidtsis.art@gmail.com';
+$('langBtn').onclick=()=>toast('Переключение языков будет подключено позже');
+function renderVideo(){const v=$('videoPlayer');if(window.videoURL){v.src=window.videoURL;v.style.display='block'}else v.style.display='none'}
+const dbp=new Promise((res,rej)=>{const r=indexedDB.open('anna-portfolio',1);r.onupgradeneeded=()=>r.result.createObjectStore('files',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function dbPut(o){const db=await dbp;return new Promise((res,rej)=>{const t=db.transaction('files','readwrite');t.objectStore('files').put(o);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+async function dbDelete(id){const db=await dbp;return new Promise(res=>{const t=db.transaction('files','readwrite');t.objectStore('files').delete(id);t.oncomplete=res})}
+async function loadFiles(){const db=await dbp;const all=await new Promise(res=>{const t=db.transaction('files','readonly'),r=t.objectStore('files').getAll();r.onsuccess=()=>res(r.result)});Object.keys(folders).forEach(k=>{folders[k]=all.filter(x=>x.type===k).map(x=>({...x,url:URL.createObjectURL(x.blob)}))});const v=all.find(x=>x.type==='video');if(v){window.videoURL=URL.createObjectURL(v.blob);renderVideo()}}
+$('adminBtn').onclick=()=>{$('admin').classList.add('active');renderAdmin()};
+$('exitAdmin').onclick=()=>$('admin').classList.remove('active');
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{adminTab=b.dataset.tab;renderAdmin()});
+function renderAdmin(){document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('sel',b.dataset.tab===adminTab));const c=$('adminBody');c.replaceChildren();const h=document.createElement('h2');h.textContent={ideas:'Идеи книг',brands:'Идеи для брендов',sketches:'Наброски',characters:'Персонажи',personal:'Личное',photos:'Фото',notes:'Редактор заметок',video:'Видео'}[adminTab];c.append(h);
+if(adminTab==='notes'){const sel=document.createElement('select');sel.style.cssText='padding:10px;width:100%';notes.forEach((n,i)=>{const o=document.createElement('option');o.value=i;o.textContent=n.title;sel.append(o)});sel.value=activeNote;const title=document.createElement('input'),body=document.createElement('textarea'),save=document.createElement('button');const fill=()=>{activeNote=Number(sel.value);title.value=notes[activeNote].title;body.value=notes[activeNote].text};sel.onchange=fill;save.textContent='Сохранить заметку';save.onclick=()=>{notes[activeNote]={title:title.value,text:body.value};saveNotes();renderNotes();toast('Заметка сохранена в этом браузере')};c.append(sel,title,body,save);fill();return}
+const p=document.createElement('p');p.textContent='Добавляй изображения в эту папку. Файлы сохраняются только в этом браузере.';c.append(p);
+const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.multiple=true;c.append(inp);
+const save=document.createElement('button');save.textContent='Добавить';save.onclick=async()=>{if(!inp.files.length){toast('Сначала выбери файл');return}for(const f of inp.files){await dbPut({id:crypto.randomUUID(),type:adminTab,name:f.name,blob:f})}await loadFiles();if(current===adminTab)renderFolder(adminTab);toast('Файл добавлен');renderAdmin()};c.append(save);
+folders[adminTab].forEach(x=>{const row=document.createElement('div');row.className='entry';const span=document.createElement('span');span.textContent=x.name;const del=document.createElement('button');del.className='danger';del.textContent='Удалить';del.onclick=async()=>{await dbDelete(x.id);await loadFiles();renderAdmin()};row.append(span,del);c.append(row)})}
+loadFiles().catch(()=>toast('Хранилище браузера недоступно'));
+</script>
+</body>
+</html>
