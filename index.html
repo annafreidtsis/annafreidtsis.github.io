@@ -28,7 +28,6 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 .window{position:absolute;inset:0;z-index:10;display:none}
 .window.active{display:block}
 .window .art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-/* folder title: centred on the denser white strip (moved down) */
 .wintitle{position:absolute;top:8.6%;left:29%;transform:translateY(-50%);font-size:3.2cqw;font-weight:500;line-height:1.2;white-space:nowrap;z-index:15;display:none;color:#192c33}
 .wintitle.show{display:block}
 .folder-content{position:absolute;left:29%;top:16%;width:61%;height:65%;overflow:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-content:start;padding:12px;z-index:14}
@@ -43,16 +42,16 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 .notes-pane{position:absolute;left:35.5%;top:15%;width:60.5%;height:70%;z-index:14;overflow:auto;padding:1.2% 1.5%}
 .note-text{font-size:1.35cqw;font-weight:400;line-height:1.5;white-space:pre-wrap;color:#232b25;user-select:text;-webkit-user-select:text}
 
-/* portfolio pages: moved down a little so top and bottom gaps are even */
 .pdf-view{position:absolute;left:13%;top:13.4%;width:74%;height:71%;z-index:15;background:transparent;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;border-radius:6px}
 .pdf-view img{display:block;width:100%;height:auto;margin:0 0 8px}
 .pdf-msg{color:#345;text-align:center;padding:30px;font-size:14px}
 
+/* language menu, aligned to the card in the picture */
 .langmenu{position:absolute;inset:0;z-index:40;display:none;pointer-events:none}
 .langmenu.active{display:block}
-.l-card{position:absolute;left:45.3%;top:68.4%;width:20.9%;height:16.7%;pointer-events:auto;z-index:1}
-.l-title{position:absolute;left:51%;top:70.6%;transform:translateY(-50%);font-size:1.5cqw;font-weight:500;color:#1f3a4d;pointer-events:none;white-space:nowrap;z-index:2}
-.l-btn{position:absolute;left:45.3%;width:20.9%;border:0;background:transparent;color:#3d4a3f;font-size:1.6cqw;font-weight:400;cursor:pointer;z-index:2;display:flex;align-items:center;justify-content:center;pointer-events:auto}
+.l-card{position:absolute;left:45.8%;top:67.7%;width:21.1%;height:16.6%;pointer-events:auto;z-index:1}
+.l-title{position:absolute;left:51.2%;top:69.8%;transform:translateY(-50%);font-size:1.5cqw;font-weight:500;line-height:1;color:#1f3a4d;pointer-events:none;white-space:nowrap;z-index:2}
+.l-btn{position:absolute;left:45.8%;width:21.1%;border:0;background:transparent;color:#3d4a3f;font-size:1.5cqw;font-weight:400;line-height:1;padding:0;cursor:pointer;z-index:2;display:flex;align-items:center;justify-content:center;pointer-events:auto}
 .l-btn.sel{font-weight:600;color:#1f3a4d}
 
 .bookstage{position:absolute;inset:0;pointer-events:none}
@@ -168,9 +167,9 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 <img class="layer" id="langArt" src="assets/Dlia-perevoda.png" alt="">
 <div class="l-card"></div>
 <div class="l-title" id="lTitle"></div>
-<button class="l-btn" data-lang="en" style="top:72.6%;height:3.8%">English</button>
-<button class="l-btn" data-lang="es" style="top:76.4%;height:4.7%">Español</button>
-<button class="l-btn" data-lang="ru" style="top:81.1%;height:4%">Русский</button>
+<button class="l-btn" data-lang="en" style="top:72.1%;height:3.6%">English</button>
+<button class="l-btn" data-lang="es" style="top:75.7%;height:4.3%">Español</button>
+<button class="l-btn" data-lang="ru" style="top:80%;height:4.1%">Русский</button>
 </div>
 
 <div class="admin" id="admin">
@@ -201,19 +200,19 @@ const T={
 ru:{portfolio_word:'Портфолио',home:'Рабочий стол',admin:'⚙ Админ-панель',hint:'Для лучшего просмотра поверни телефон горизонтально.',footer:'Портфолио',
  langs:'Языки',close:'Закрыть ×',video_none:'Видео пока не загружены',
  t_photos:'Фото',t_ideas:'Идеи книг',t_portfolio:'Портфолио',t_sketches:'Наброски',t_characters:'Персонажи',t_brands:'Идеи для брендов',t_personal:'Личное',t_notes:'Заметки',t_video:'Видео',
- ic_book:'Нужен издатель для этой книги',empty:'Здесь пока нет работ.',pdf_none:'Страницы портфолио не найдены (папка pages).',
+ ic_fish:'Книге про рыбку нужен издатель',ic_monkey:'Книге про обезьянку нужен издатель',empty:'Здесь пока нет работ.',pdf_none:'Страницы портфолио не найдены (папка pages).',
  wa:'WhatsApp: номер будет подключён перед публикацией',nostorage:'Хранилище браузера недоступно',
  adm_title:'⚙ Управление',adm_back:'← Вернуться',adm_note_title:'Заголовок (на жёлтой полоске)',adm_btn:'Название кнопки ',adm_which:'Какую заметку редактировать',adm_save:'Сохранить',adm_saved:'Сохранено в этом браузере',adm_editlang:'Редактируется язык: ',adm_files:'Файлы сохраняются только в этом браузере.',adm_add:'Добавить',adm_pick:'Сначала выбери файл',adm_added:'Файл добавлен',adm_del:'Удалить',adm_button:'Кнопка '},
 en:{portfolio_word:'Portfolio',home:'Desktop',admin:'⚙ Admin panel',hint:'For the best view, rotate your phone to landscape.',footer:'Portfolio of',
  langs:'Languages',close:'Close ×',video_none:'No videos uploaded yet',
  t_photos:'Photos',t_ideas:'Book ideas',t_portfolio:'Portfolio',t_sketches:'Sketches',t_characters:'Characters',t_brands:'Brand ideas',t_personal:'Personal',t_notes:'Notes',t_video:'Video',
- ic_book:'This book needs a publisher',empty:'No works here yet.',pdf_none:'Portfolio pages not found (pages folder).',
+ ic_fish:'The fish book needs a publisher',ic_monkey:'The monkey book needs a publisher',empty:'No works here yet.',pdf_none:'Portfolio pages not found (pages folder).',
  wa:'WhatsApp: the number will be added before publishing',nostorage:'Browser storage is unavailable',
  adm_title:'⚙ Management',adm_back:'← Back',adm_note_title:'Title (on the yellow bar)',adm_btn:'Button name ',adm_which:'Which note to edit',adm_save:'Save',adm_saved:'Saved in this browser',adm_editlang:'Editing language: ',adm_files:'Files are stored only in this browser.',adm_add:'Add',adm_pick:'Choose a file first',adm_added:'File added',adm_del:'Delete',adm_button:'Button '},
 es:{portfolio_word:'Portafolio',home:'Escritorio',admin:'⚙ Panel de administración',hint:'Para verlo mejor, gira el teléfono en horizontal.',footer:'Portafolio de',
  langs:'Idiomas',close:'Cerrar ×',video_none:'Aún no hay vídeos',
  t_photos:'Fotos',t_ideas:'Ideas de libros',t_portfolio:'Portafolio',t_sketches:'Bocetos',t_characters:'Personajes',t_brands:'Ideas para marcas',t_personal:'Personal',t_notes:'Notas',t_video:'Vídeo',
- ic_book:'Este libro necesita editorial',empty:'Aún no hay trabajos aquí.',pdf_none:'No se encontraron las páginas del portafolio (carpeta pages).',
+ ic_fish:'El libro del pez necesita editorial',ic_monkey:'El libro del mono necesita editorial',empty:'Aún no hay trabajos aquí.',pdf_none:'No se encontraron las páginas del portafolio (carpeta pages).',
  wa:'WhatsApp: el número se añadirá antes de publicar',nostorage:'El almacenamiento del navegador no está disponible',
  adm_title:'⚙ Gestión',adm_back:'← Volver',adm_note_title:'Título (en la franja amarilla)',adm_btn:'Nombre del botón ',adm_which:'Qué nota editar',adm_save:'Guardar',adm_saved:'Guardado en este navegador',adm_editlang:'Idioma en edición: ',adm_files:'Los archivos se guardan solo en este navegador.',adm_add:'Añadir',adm_pick:'Primero elige un archivo',adm_added:'Archivo añadido',adm_del:'Eliminar',adm_button:'Botón '}
 };
@@ -248,8 +247,8 @@ const ICONS=[
  {key:'t_characters', open:'characters', x:152, y:682, w:95, h:72},
  {key:'t_brands',     open:'brands',     x:310, y:682, w:95, h:72},
  {key:'t_personal',   open:'personal',   x:1071,y:635, w:95, h:72},
- {key:'ic_book',      open:'book',       x:643, y:203, w:95, h:72},
- {key:'ic_book',      open:'book',       x:804, y:380, w:95, h:72}
+ {key:'ic_fish',      open:'book',       x:643, y:203, w:95, h:72},
+ {key:'ic_monkey',    open:'book',       x:804, y:380, w:95, h:72}
 ];
 const iconEls=[];
 (function buildIcons(){const L=$('iconLayer');ICONS.forEach(ic=>{
