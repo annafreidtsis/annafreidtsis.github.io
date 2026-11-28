@@ -281,10 +281,10 @@ const MATCH={
  coverBack:n=>has(n,'fish','cover')&&!n.includes('bg')&&/back/.test(n),
  tap:n=>/tap/.test(n)&&/hint/.test(n)
 };
-/* The "tap here" icon on the front cover (the same file for both books).
-   File: assets/tap-hint.png
-   dy = how far below the cover centre (fraction of the window height), w = icon width (fraction of the window width) */
-const TAPHINT={dx:0,dy:0.12,w:0.14};
+/* The "tap here" icon on the front cover (the same file for both books): assets/tap-hint.png
+   dy = how far below the cover centre (fraction of window height)
+   w  = icon width (fraction of window width); 0.14 was the old size, 0.42 = 3 times bigger */
+const TAPHINT={dx:0,dy:0.08,w:0.42};
 const BOOKS={
  monkey:{
   dir:'book', first:3,
