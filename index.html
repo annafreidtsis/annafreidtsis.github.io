@@ -53,7 +53,6 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 .l-btn{position:absolute;left:45.8%;width:21.1%;border:0;background:transparent;color:#3d4a3f;font-size:1.5cqw;font-weight:400;line-height:1;padding:0;cursor:pointer;z-index:2;display:flex;align-items:center;justify-content:center;pointer-events:auto}
 .l-btn.sel{font-weight:600;color:#1f3a4d}
 
-/* book window (shared by both books; geometry and files come from BOOKS below) */
 .bookstage{position:absolute;inset:0;pointer-events:none;--bx:51.9%;--by:51.95%;--px:51.4%;--py:52%;--ph:57.8%;--ch:63.15%}
 .bookbg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:none;border:0;background:transparent}
 .bookbg.show{display:block}
@@ -66,7 +65,7 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 .bookzone{position:absolute;top:8%;height:84%;width:36%;border:0;background:transparent;cursor:pointer;z-index:16;display:none;padding:0}
 .bookzone.l{left:7%}.bookzone.r{left:57%}
 .bookzone.show{display:block}
-.bookcount{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);font-size:1.2cqw;color:#e5eaf0;text-shadow:0 1px 3px #000;z-index:16;pointer-events:none}
+.bookcount{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);font-size:1.2cqw;color:#e5eaf0;text-shadow:0 1px 3px #000;z-index:16;pointer-events:none;white-space:nowrap}
 
 .lightbox{position:absolute;inset:0;z-index:30;background:#050505f0;display:none;align-items:center;justify-content:center}
 .lightbox.active{display:flex}
@@ -204,19 +203,19 @@ if(location.search.includes('debug'))document.body.classList.add('debug');
 const LANGS={en:'English',es:'Español',ru:'Русский'};
 const T={
 ru:{portfolio_word:'Портфолио',home:'Рабочий стол',admin:'⚙ Админ-панель',hint:'Для лучшего просмотра поверни телефон горизонтально.',footer:'Портфолио',
- langs:'Языки',close:'Закрыть ×',video_none:'Видео пока не загружены',
+ langs:'Языки',close:'Закрыть ×',video_none:'Видео пока не загружены',book_none:'Страницы книги не найдены в папке ',
  t_photos:'Фото',t_ideas:'Идеи книг',t_portfolio:'Портфолио',t_sketches:'Наброски',t_characters:'Персонажи',t_brands:'Идеи для брендов',t_personal:'Личное',t_notes:'Заметки',t_video:'Видео',
  ic_fish:'Книге про рыбку нужен издатель',ic_monkey:'Книге про обезьянку нужен издатель',empty:'Здесь пока нет работ.',pdf_none:'Страницы портфолио не найдены (папка pages).',
  wa:'WhatsApp: номер будет подключён перед публикацией',nostorage:'Хранилище браузера недоступно',
  adm_title:'⚙ Управление',adm_back:'← Вернуться',adm_note_title:'Заголовок (на жёлтой полоске)',adm_btn:'Название кнопки ',adm_which:'Какую заметку редактировать',adm_save:'Сохранить',adm_saved:'Сохранено в этом браузере',adm_editlang:'Редактируется язык: ',adm_files:'Файлы сохраняются только в этом браузере.',adm_add:'Добавить',adm_pick:'Сначала выбери файл',adm_added:'Файл добавлен',adm_del:'Удалить',adm_button:'Кнопка '},
 en:{portfolio_word:'Portfolio',home:'Desktop',admin:'⚙ Admin panel',hint:'For the best view, rotate your phone to landscape.',footer:'Portfolio of',
- langs:'Languages',close:'Close ×',video_none:'No videos uploaded yet',
+ langs:'Languages',close:'Close ×',video_none:'No videos uploaded yet',book_none:'Book pages not found in folder ',
  t_photos:'Photos',t_ideas:'Book ideas',t_portfolio:'Portfolio',t_sketches:'Sketches',t_characters:'Characters',t_brands:'Brand ideas',t_personal:'Personal',t_notes:'Notes',t_video:'Video',
  ic_fish:'The fish book needs a publisher',ic_monkey:'The monkey book needs a publisher',empty:'No works here yet.',pdf_none:'Portfolio pages not found (pages folder).',
  wa:'WhatsApp: the number will be added before publishing',nostorage:'Browser storage is unavailable',
  adm_title:'⚙ Management',adm_back:'← Back',adm_note_title:'Title (on the yellow bar)',adm_btn:'Button name ',adm_which:'Which note to edit',adm_save:'Save',adm_saved:'Saved in this browser',adm_editlang:'Editing language: ',adm_files:'Files are stored only in this browser.',adm_add:'Add',adm_pick:'Choose a file first',adm_added:'File added',adm_del:'Delete',adm_button:'Button '},
 es:{portfolio_word:'Portafolio',home:'Escritorio',admin:'⚙ Panel de administración',hint:'Para verlo mejor, gira el teléfono en horizontal.',footer:'Portafolio de',
- langs:'Idiomas',close:'Cerrar ×',video_none:'Aún no hay vídeos',
+ langs:'Idiomas',close:'Cerrar ×',video_none:'Aún no hay vídeos',book_none:'No se encontraron páginas del libro en la carpeta ',
  t_photos:'Fotos',t_ideas:'Ideas de libros',t_portfolio:'Portafolio',t_sketches:'Bocetos',t_characters:'Personajes',t_brands:'Ideas para marcas',t_personal:'Personal',t_notes:'Notas',t_video:'Vídeo',
  ic_fish:'El libro del pez necesita editorial',ic_monkey:'El libro del mono necesita editorial',empty:'Aún no hay trabajos aquí.',pdf_none:'No se encontraron las páginas del portafolio (carpeta pages).',
  wa:'WhatsApp: el número se añadirá antes de publicar',nostorage:'El almacenamiento del navegador no está disponible',
@@ -265,7 +264,7 @@ const iconEls=[];
   d.style.left=((ic.x+ic.w/2)/IMG_W*100)+'%';d.style.top=((ic.y+ic.h+4)/IMG_H*100)+'%';
   L.append(d);iconEls.push({b,d,key:ic.key})})})();
 
-/* ===== the two books: folders, file names and geometry ===== */
+/* first:'auto' = the script finds the first page itself (number 0..10) */
 const BOOKS={
  monkey:{
   dir:'book', first:3,
@@ -275,7 +274,7 @@ const BOOKS={
   geo:{px:0.514,py:0.520,pageH:0.578,pageMaxW:0.6815,cx:0.519,cy:0.5195,backingH:0.6315}
  },
  fish:{
-  dir:'book-fish', first:1,
+  dir:'book-fish', first:'auto',
   bgCover:['assets/fish-bg-cover.png'], bgPages:['assets/fish-bg-pages.png'], bgBack:['assets/fish-bg-back.png'],
   spine:['assets/fish-spine-shadow.png'],
   coverFront:['assets/fish-cover-front.png','assets/fish-cover-front.jpg'], coverBack:['assets/fish-cover-back.png','assets/fish-cover-back.jpg'],
@@ -344,10 +343,25 @@ async function renderPortfolio(){
 
 /* ===== book logic ===== */
 let bookPages=[],state=0,pageRatio=0;
-async function pageUrl(i){const n=String(i).padStart(2,'0');for(const ext of['png','jpg']){const u=CUR.dir+'/'+n+'.'+ext;if(await probe(u))return u}return null}
+/* page file finder: tries 01 / 1 / 001 and png, jpg, jpeg, webp (also upper-case); remembers what worked */
+const EXTS=['png','jpg','jpeg','webp','PNG','JPG','JPEG'];
+let hint=null;
+function nameVariants(i){return [String(i).padStart(2,'0'),String(i),String(i).padStart(3,'0')].filter((v,k,a)=>a.indexOf(v)===k)}
+async function findPage(dir,i){
+  if(hint){const u=dir+'/'+hint.pad(i)+'.'+hint.ext;if(await probe(u))return u}
+  for(const nm of nameVariants(i)){for(const ext of EXTS){const u=dir+'/'+nm+'.'+ext;if(await probe(u)){
+    const w=nm.length;hint={pad:(n)=>String(n).padStart(w,'0'),ext};return u}}}
+  return null;
+}
 async function loadBook(){
-  bookPages=[];pageRatio=0;
-  for(let i=CUR.first;i<=300;i++){const u=await pageUrl(i);if(!u)break;bookPages.push(u)}
+  bookPages=[];pageRatio=0;hint=null;
+  let start=CUR.first;
+  if(start==='auto'){
+    start=null;
+    for(let i=0;i<=10;i++){const u=await findPage(CUR.dir,i);if(u){start=i;break}}
+    if(start===null)start=1;
+  }
+  for(let i=start;i<=400;i++){const u=await findPage(CUR.dir,i);if(!u)break;bookPages.push(u)}
   if(bookPages.length){await new Promise(r=>{const im=new Image();im.onload=()=>{pageRatio=im.naturalHeight/im.naturalWidth;r()};im.onerror=r;im.src=bookPages[0]})}
 }
 function setBookH(){
@@ -375,12 +389,14 @@ function renderBook(){
   $('bookImg').classList.toggle('show',mid);
   $('bookPrev').classList.toggle('show',!front);
   $('bookNext').classList.toggle('show',mid);
-  if(mid){$('bookImg').src=bookPages[state-1];$('bookCount').textContent=state+' / '+bookPages.length}else $('bookCount').textContent='';
+  if(mid){$('bookImg').src=bookPages[state-1];$('bookCount').textContent=state+' / '+bookPages.length}
+  else if(front&&!bookPages.length)$('bookCount').textContent=t('book_none')+CUR.dir+'/';
+  else $('bookCount').textContent='';
 }
 async function openBook(key){
-  CUR=BOOKS[key]||BOOKS.monkey;state=0;
-  /* clear the previous book first so nothing from it flashes */
+  CUR=BOOKS[key]||BOOKS.monkey;state=0;bookPages=[];
   ['bgCover','bgPages','bgBack','spineShadow','coverFront','coverBack','bookImg'].forEach(id=>{const e=$(id);e.classList.remove('show');e.removeAttribute('src');e.dataset.ok=''});
+  $('bookCount').textContent='';
   await Promise.all([
     setFirst($('bgCover'),CUR.bgCover,'backing: cover'),
     setFirst($('bgPages'),CUR.bgPages,'backing: pages'),
