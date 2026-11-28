@@ -24,7 +24,6 @@ body{margin:0;background:#151a22;min-height:100vh;display:flex;flex-direction:co
 .tile span{display:block;font-size:12px;padding:4px;overflow-wrap:anywhere}
 .empty{grid-column:1/-1;color:#345;align-self:center;text-align:center;margin-top:20%;font-size:14px}
 
-/* NOTES */
 .note-zones{position:absolute;left:12%;top:18%;width:20%;height:48%;display:flex;flex-direction:column;z-index:17}
 .note-zone{flex:1;border:0;background:transparent;color:transparent;font-size:0;cursor:pointer;border-radius:14px}
 .note-zone:hover{background:#ffffff22}
@@ -32,12 +31,10 @@ body{margin:0;background:#151a22;min-height:100vh;display:flex;flex-direction:co
 .notes-pane{position:absolute;left:35%;top:17%;width:61%;height:64%;z-index:14;overflow:auto;padding:2% 2.3%}
 .note-text{font-size:clamp(11px,1.3vw,17px);line-height:1.5;white-space:pre-wrap;color:#192c33}
 
-/* PORTFOLIO: pages only, no frame */
 .pdf-view{position:absolute;left:9%;top:9%;width:84%;height:82%;z-index:15;background:transparent;overflow-y:auto;overflow-x:hidden;padding:0;-webkit-overflow-scrolling:touch}
 .pdf-view img{display:block;width:min(94%,900px);height:auto;margin:0 auto 10px}
 .pdf-msg{color:#345;text-align:center;padding:30px;font-size:14px}
 
-/* BOOK */
 .bookstage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .cover{display:none;max-width:62%;max-height:82%;object-fit:contain;pointer-events:auto;cursor:pointer;filter:drop-shadow(0 8px 18px #0006)}
 .cover.show{display:block}
@@ -176,7 +173,9 @@ let current=null,photoIndex=0,adminTab='notes',activeNote=0;
 const folders={ideas:[],brands:[],sketches:[],characters:[],personal:[],photos:[]};
 function toast(t){const x=$('toast');x.textContent=t;x.style.display='block';setTimeout(()=>x.style.display='none',2600)}
 
-/* ===== FILE NAMES (put these files into the assets folder) ===== */
+/* ===== BOOK SETTINGS: first page number in the "book" folder (01 and 02 are skipped) ===== */
+const BOOK_FIRST_PAGE=3;
+
 const FILES={
  portfolioBg:['assets/portfolio-bg.png','assets/portfolio-bg.jpg','assets/4520.png'],
  bookBg:['assets/book-bg.png','assets/book-bg.jpg','assets/book-bg.jpeg','assets/Book.jpeg'],
@@ -190,12 +189,10 @@ setFirst($('bookBg'),FILES.bookBg);
 setFirst($('coverFront'),FILES.coverFront);
 setFirst($('coverBack'),FILES.coverBack);
 
-/* ===== NOTES: right side is empty until you add text in the admin panel ===== */
 let notes=JSON.parse(localStorage.getItem('anna_notes_v2')||'null')||['','',''];
 function renderNotes(){document.querySelectorAll('.note-zone').forEach((z,i)=>z.classList.toggle('sel',i===activeNote));$('noteText').textContent=notes[activeNote]||''}
 document.querySelectorAll('.note-zone').forEach(z=>z.addEventListener('click',e=>{e.stopPropagation();activeNote=Number(z.dataset.note);renderNotes()}));
 
-/* ===== PORTFOLIO ===== */
 let portfolioDone=false;
 async function renderPortfolio(){
   if(portfolioDone)return;
@@ -210,10 +207,10 @@ async function renderPortfolio(){
   portfolioDone=count>0;
 }
 
-/* ===== BOOK: front cover -> pages -> back cover ===== */
+/* ===== BOOK: front cover -> pages (from BOOK_FIRST_PAGE) -> back cover ===== */
 let bookPages=[],state=0;
 async function pageUrl(i){const n=String(i).padStart(2,'0');for(const ext of['png','jpg']){const u='book/'+n+'.'+ext;if(await probe(u))return u}return null}
-async function loadBook(){if(bookPages.length)return;for(let i=1;i<=300;i++){const u=await pageUrl(i);if(!u)break;bookPages.push(u)}}
+async function loadBook(){if(bookPages.length)return;for(let i=BOOK_FIRST_PAGE;i<=300;i++){const u=await pageUrl(i);if(!u)break;bookPages.push(u)}}
 function lastState(){return bookPages.length+1}
 function renderBook(){
   const front=state===0,back=state===lastState(),mid=!front&&!back;
