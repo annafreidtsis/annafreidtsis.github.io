@@ -276,7 +276,7 @@ const MATCH={
  coverFront:n=>has(n,'fish','cover')&&!n.includes('bg')&&/front/.test(n),
  coverBack:n=>has(n,'fish','cover')&&!n.includes('bg')&&/back/.test(n)
 };
-/* geo: all numbers are fractions of the book window, measured on the backing picture
+/* geo: fractions of the book window.
    px/py = centre of the page area, pageH/pageMaxW = its size
    cx/cy = centre of the whole backing, backingH = its height (covers get the same height) */
 const BOOKS={
@@ -292,7 +292,7 @@ const BOOKS={
   bgCover:variants('fish-bg-cover'), bgPages:variants('fish-bg-pages','fish-bg-page','fish-pages-bg','fish-page-bg'), bgBack:variants('fish-bg-back'),
   spine:variants('fish-spine-shadow'),
   coverFront:variants('fish-cover-front'), coverBack:variants('fish-cover-back'),
-  geo:{px:0.5108,py:0.523,pageH:0.566,pageMaxW:0.868,cx:0.513,cy:0.5234,backingH:0.604}
+  geo:{px:0.516,py:0.5235,pageH:0.581,pageMaxW:0.895,cx:0.513,cy:0.5234,backingH:0.604}
  }
 };
 let CUR=BOOKS.monkey;
