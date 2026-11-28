@@ -276,9 +276,8 @@ const MATCH={
  coverFront:n=>has(n,'fish','cover')&&!n.includes('bg')&&/front/.test(n),
  coverBack:n=>has(n,'fish','cover')&&!n.includes('bg')&&/back/.test(n)
 };
-/* geo: fractions of the book window.
-   px/py = centre of the page area, pageH/pageMaxW = its size
-   cx/cy = centre of the whole backing, backingH = its height (covers get the same height) */
+/* geo (fractions of the book window), measured on the 2000x1536 backing picture:
+   backing = x120-1932, y340-1268; page area inside the red frame = x155-1893, y367-1240 */
 const BOOKS={
  monkey:{
   dir:'book', first:3,
@@ -292,7 +291,7 @@ const BOOKS={
   bgCover:variants('fish-bg-cover'), bgPages:variants('fish-bg-pages','fish-bg-page','fish-pages-bg','fish-page-bg'), bgBack:variants('fish-bg-back'),
   spine:variants('fish-spine-shadow'),
   coverFront:variants('fish-cover-front'), coverBack:variants('fish-cover-back'),
-  geo:{px:0.516,py:0.5235,pageH:0.581,pageMaxW:0.895,cx:0.513,cy:0.5234,backingH:0.604}
+  geo:{px:0.5125,py:0.5231,pageH:0.5684,pageMaxW:0.869,cx:0.513,cy:0.5234,backingH:0.604}
  }
 };
 let CUR=BOOKS.monkey;
@@ -302,7 +301,7 @@ const FILES={
  folderOld:['assets/4516.png'],
  portfolioBg:['assets/portfolio-bg.png','assets/4520.png']
 };
-const probe=u=>new Promise(r=>{const im=new Image();im.onload=()=>r(true);im.onerror=()=>r(false);im.src=u});
+const probe=u=>new Promise(r=>{const im=new Image();im.onload=()=>r(im.naturalWidth>2&&im.naturalHeight>2);im.onerror=()=>r(false);im.src=u});
 async function firstOf(list){const res=await Promise.all(list.map(probe));const k=res.indexOf(true);return k<0?null:list[k]}
 
 const cleanCache={};
@@ -356,14 +355,18 @@ function assetNames(){
   })();
   return assetListPromise;
 }
+/* a picture that fails to load is hidden (no broken-image icon) */
+['bgCover','bgPages','bgBack','spineShadow','coverFront','coverBack'].forEach(id=>{
+  const e=$(id);e.addEventListener('error',()=>{e.dataset.ok='';e.classList.remove('show');e.removeAttribute('src')});
+});
 async function setFirst(img,list,name,matchKey,clean){
   let u=await firstOf(list);
   if(!u&&matchKey){
     const names=await assetNames();
-    const hit=names.find(n=>MATCH[matchKey](n.toLowerCase()));
-    if(hit)u='assets/'+encodeURIComponent(hit);
+    const hits=names.filter(n=>MATCH[matchKey](n.toLowerCase()));
+    for(const h of hits){const cand='assets/'+encodeURIComponent(h);if(await probe(cand)){u=cand;break}}
   }
-  if(u){img.src=clean?await cleanedUrl(u):u;img.dataset.ok='1';console.log(name,'->',u)}
+  if(u){img.dataset.ok='1';img.src=clean?await cleanedUrl(u):u;console.log(name,'->',u)}
   else{img.removeAttribute('src');img.dataset.ok='';console.warn(name,'NOT FOUND:',list.slice(0,3).join(', '))}
   return u;
 }
@@ -498,8 +501,8 @@ function renderBook(){
   const on=(el,f)=>el.classList.toggle('show',f&&el.dataset.ok==='1');
   on($('bgCover'),front);on($('bgPages'),mid);on($('bgBack'),back);
   on($('spineShadow'),mid);
-  $('coverFront').classList.toggle('show',front);
-  $('coverBack').classList.toggle('show',back);
+  $('coverFront').classList.toggle('show',front&&$('coverFront').dataset.ok==='1');
+  $('coverBack').classList.toggle('show',back&&$('coverBack').dataset.ok==='1');
   $('bookImg').classList.toggle('show',mid);
   $('bookPrev').classList.toggle('show',!front);
   $('bookNext').classList.toggle('show',mid);
