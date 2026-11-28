@@ -63,8 +63,15 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 .tap{display:none;position:absolute;left:var(--hx);top:var(--hy);width:var(--hw);height:auto;transform:translate(-50%,-50%);pointer-events:none;border:0;background:transparent;animation:tapPulse 1.8s ease-in-out infinite}
 .tap.show{display:block}
 @keyframes tapPulse{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.95}50%{transform:translate(-50%,-50%) scale(.88);opacity:.65}}
-.spine{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:none;border:0;background:transparent;pointer-events:none}
+.spine{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:none;border:0;background:transparent;pointer-events:none;z-index:7}
 .spine.show{display:block}
+.flipwrap{position:absolute;z-index:6;pointer-events:none;perspective:2600px;-webkit-perspective:2600px}
+.flipleaf{position:absolute;top:0;transform-style:preserve-3d;-webkit-transform-style:preserve-3d}
+.flipface{position:absolute;left:0;top:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flipface img{position:absolute;top:0;max-width:none;object-fit:fill;border:0;background:transparent}
+.flipshade{position:absolute;inset:0;pointer-events:none}
+.bookstage.fade .bookbg.show,.bookstage.fade .cover.show,.bookstage.fade .bookpage.show{animation:bfade .45s ease}
+@keyframes bfade{from{opacity:0}to{opacity:1}}
 .bookzone{position:absolute;top:8%;height:84%;width:36%;border:0;background:transparent;cursor:pointer;z-index:16;display:none;padding:0}
 .bookzone.l{left:7%}.bookzone.r{left:57%}
 .bookzone.show{display:block}
@@ -281,10 +288,10 @@ const MATCH={
  coverBack:n=>has(n,'fish','cover')&&!n.includes('bg')&&/back/.test(n),
  tap:n=>/tap/.test(n)&&/hint/.test(n)
 };
-/* The "tap here" icon on the front cover (the same file for both books): assets/tap-hint.png
-   dy = how far below the cover centre (fraction of window height)
-   w  = icon width (fraction of window width); 0.14 was the old size, 0.42 = 3 times bigger */
+/* "tap here" icon on the front cover (both books): assets/tap-hint.png */
 const TAPHINT={dx:0,dy:0.08,w:0.42};
+/* page-turn animation: duration in milliseconds, FLIP_ON=false switches it off */
+const FLIP_MS=800, FLIP_ON=true;
 const BOOKS={
  monkey:{
   dir:'book', first:3,
@@ -427,7 +434,7 @@ async function renderPortfolio(){
   portfolioDone=count>0;
 }
 
-let bookPages=[],state=0,pageRatio=0,pagesReady=Promise.resolve(),loadToken=0;
+let bookPages=[],state=0,pageRatio=0,pagesReady=Promise.resolve(),loadToken=0,busy=false,flipTimer=null;
 const EXTS=['png','jpg','jpeg','webp','PNG','JPG','JPEG'];
 const IMG_RE=/\.(png|jpe?g|webp)$/i;
 let fmt=null;
@@ -524,7 +531,65 @@ function renderBook(){
     $('bookCount').textContent=msg;
   }else $('bookCount').textContent='';
 }
+
+/* ===== page-turn animation ===== */
+function clearFlip(){
+  clearTimeout(flipTimer);busy=false;
+  document.querySelectorAll('.flipwrap').forEach(e=>e.remove());
+}
+function preload(u){return new Promise(r=>{const im=new Image();im.onload=im.onerror=()=>r();im.src=u})}
+/* one half (left 'l' or right 'r') of a spread picture */
+function halfFace(src,w,h,side){
+  const d=document.createElement('div');d.className='flipface';
+  d.style.width=(w/2)+'px';d.style.height=h+'px';
+  const i=document.createElement('img');i.src=src;i.style.width=w+'px';i.style.height=h+'px';
+  i.style.left=(side==='r'?-w/2:0)+'px';
+  d.append(i);return d;
+}
+function flip(oldSrc,newSrc,dir){
+  const s=$('bookStage'),G=CUR.geo,W=s.clientWidth,H=s.clientHeight;
+  const h=$('bookImg').getBoundingClientRect().height;
+  if(!h||!pageRatio)return false;
+  const w=h/pageRatio,x=G.px*W-w/2,y=G.py*H-h/2,fwd=dir>0;
+  const wrap=document.createElement('div');wrap.className='flipwrap';
+  wrap.style.cssText+='left:'+x+'px;top:'+y+'px;width:'+w+'px;height:'+h+'px';
+  const stat=halfFace(oldSrc,w,h,fwd?'l':'r');
+  stat.style.left=fwd?'0px':(w/2)+'px';
+  stat.style.backfaceVisibility='visible';
+  const leaf=document.createElement('div');leaf.className='flipleaf';
+  leaf.style.left=fwd?(w/2)+'px':'0px';leaf.style.width=(w/2)+'px';leaf.style.height=h+'px';
+  leaf.style.transformOrigin=fwd?'left center':'right center';
+  leaf.style.transition='transform '+FLIP_MS+'ms cubic-bezier(.45,.05,.3,1)';
+  const front=halfFace(oldSrc,w,h,fwd?'r':'l');
+  const back=halfFace(newSrc,w,h,fwd?'l':'r');
+  back.style.transform='rotateY(180deg)';
+  /* soft shadows that fade while the page turns */
+  const sf=document.createElement('div');sf.className='flipshade';
+  sf.style.background=fwd?'linear-gradient(to right,rgba(0,0,0,.28),rgba(0,0,0,0) 55%)':'linear-gradient(to left,rgba(0,0,0,.28),rgba(0,0,0,0) 55%)';
+  sf.style.transition='opacity '+FLIP_MS+'ms ease-in';sf.style.opacity='1';
+  front.append(sf);
+  leaf.append(front,back);wrap.append(stat,leaf);s.append(wrap);
+  void leaf.offsetWidth;
+  leaf.style.transform='rotateY('+(fwd?-180:180)+'deg)';
+  sf.style.opacity='0';
+  flipTimer=setTimeout(()=>{wrap.remove();busy=false},FLIP_MS+60);
+  return true;
+}
+function fade(){const s=$('bookStage');s.classList.remove('fade');void s.offsetWidth;s.classList.add('fade')}
+async function bookStep(d){
+  if(busy)return;
+  const n=state+d;if(n<0||n>lastState())return;
+  const isMid=k=>k>=1&&k<=bookPages.length;
+  if(FLIP_ON&&isMid(state)&&isMid(n)){
+    busy=true;
+    const o=bookPages[state-1],nw=bookPages[n-1];
+    await preload(nw);
+    state=n;renderBook();
+    if(!flip(o,nw,d))busy=false;
+  }else{state=n;renderBook();fade()}
+}
 async function openBook(key){
+  clearFlip();
   CUR=BOOKS[key]||BOOKS.monkey;state=0;bookPages=[];pageRatio=0;
   const token=++loadToken;
   [...BOOKIMGS,'bookImg'].forEach(id=>{const e=$(id);e.classList.remove('show');e.removeAttribute('src');e.dataset.ok=''});
@@ -546,17 +611,16 @@ async function openBook(key){
   if(token!==loadToken||current!=='book')return;
   if(state===0){renderBook();if(!bookPages.length)$('bookCount').textContent=t('book_none')+CUR.dir+'/'}
 }
-function bookStep(d){const n=state+d;if(n<0||n>lastState())return;state=n;renderBook()}
 $('coverFront').addEventListener('click',async e=>{
   e.stopPropagation();
   await pagesReady;
-  if(bookPages.length){state=1;renderBook()}else $('bookCount').textContent=t('book_none')+CUR.dir+'/';
+  if(bookPages.length){state=1;renderBook();fade()}else $('bookCount').textContent=t('book_none')+CUR.dir+'/';
 });
 $('bookPrev').addEventListener('click',e=>{e.stopPropagation();bookStep(-1)});
 $('bookNext').addEventListener('click',e=>{e.stopPropagation();bookStep(1)});
 
-function openWin(id,bk){document.querySelectorAll('.window').forEach(w=>w.classList.remove('active'));$(id).classList.add('active');current=id;if(id==='book')openBook(bk);if(id==='notes')renderNotes();if(id==='portfolio')renderPortfolio();if(folders.hasOwnProperty(id))renderFolder(id)}
-function closeAll(){document.querySelectorAll('.window').forEach(w=>w.classList.remove('active'));$('admin').classList.remove('active');$('lightbox').classList.remove('active');$('langMenu').classList.remove('active');current=null}
+function openWin(id,bk){clearFlip();document.querySelectorAll('.window').forEach(w=>w.classList.remove('active'));$(id).classList.add('active');current=id;if(id==='book')openBook(bk);if(id==='notes')renderNotes();if(id==='portfolio')renderPortfolio();if(folders.hasOwnProperty(id))renderFolder(id)}
+function closeAll(){clearFlip();document.querySelectorAll('.window').forEach(w=>w.classList.remove('active'));$('admin').classList.remove('active');$('lightbox').classList.remove('active');$('langMenu').classList.remove('active');current=null}
 document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();$('langMenu').classList.remove('active');openWin(b.dataset.open,b.dataset.book)}));
 $('homeBtn').addEventListener('click',closeAll);
 document.addEventListener('click',e=>{if(!current)return;if(e.target.closest('.admin')||e.target.closest('.lightbox')||e.target.closest('#langMenu')||e.target.closest('#langBtn'))return;if(e.target.classList.contains('window')||e.target.classList.contains('bookstage')||!e.target.closest('.window.active'))closeAll()});
