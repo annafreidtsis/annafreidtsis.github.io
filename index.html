@@ -53,14 +53,13 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 .l-btn{position:absolute;left:45.8%;width:21.1%;border:0;background:transparent;color:#3d4a3f;font-size:1.5cqw;font-weight:400;line-height:1;padding:0;cursor:pointer;z-index:2;display:flex;align-items:center;justify-content:center;pointer-events:auto}
 .l-btn.sel{font-weight:600;color:#1f3a4d}
 
-/* book: the backing is full-size; pages sit inside its beige area, covers match the backing height.
-   --bx/--by = centre of the book on the backing (in % of the window) */
-.bookstage{position:absolute;inset:0;pointer-events:none;--bx:51.9%;--by:51.9%;--ph:54.5%;--ch:63%}
+/* book: pages and covers are placed separately (--px/--py pages, --bx/--by covers), sizes set by script */
+.bookstage{position:absolute;inset:0;pointer-events:none;--bx:51.9%;--by:51.95%;--px:51.4%;--py:52%;--ph:57.8%;--ch:63.15%}
 .bookbg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:none;border:0;background:transparent}
 .bookbg.show{display:block}
-.cover,.bookpage{display:none;position:absolute;left:var(--bx);top:var(--by);transform:translate(-50%,-50%);width:auto;max-width:none;object-fit:contain;border:0;background:transparent}
-.cover{height:var(--ch);pointer-events:auto;cursor:pointer}
-.bookpage{height:var(--ph)}
+.cover,.bookpage{display:none;position:absolute;transform:translate(-50%,-50%);width:auto;max-width:none;object-fit:contain;border:0;background:transparent}
+.cover{left:var(--bx);top:var(--by);height:var(--ch);pointer-events:auto;cursor:pointer}
+.bookpage{left:var(--px);top:var(--py);height:var(--ph)}
 .cover.show,.bookpage.show{display:block}
 .spine{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:none;border:0;background:transparent;pointer-events:none}
 .spine.show{display:block}
@@ -337,12 +336,13 @@ async function renderPortfolio(){
   portfolioDone=count>0;
 }
 
-/* ===== book geometry (fractions of the book window) – tweak here if needed ===== */
+/* ===== book geometry, measured on the backing picture (fractions of the book window) ===== */
 const BOOK={
-  cx:0.519, cy:0.519,     /* centre of the open book on the backing */
-  backingH:0.63,          /* height of the backing = height of the covers */
-  beigeH:0.545,           /* max page height inside the beige area (small gap top/bottom) */
-  beigeW:0.665            /* max page width inside the beige area (larger gap on the sides) */
+  px:0.514, py:0.520,     /* centre of the page area (left page + right page) */
+  pageH:0.578,            /* page height */
+  pageMaxW:0.6815,        /* page width limit */
+  cx:0.519, cy:0.5195,    /* centre of the whole backing */
+  backingH:0.6315         /* height of the backing = height of both covers */
 };
 let bookPages=[],state=0,pageRatio=0;
 async function pageUrl(i){const n=String(i).padStart(2,'0');for(const ext of['png','jpg']){const u='book/'+n+'.'+ext;if(await probe(u))return u}return null}
@@ -353,10 +353,12 @@ async function loadBook(){
 }
 function setBookH(){
   const s=$('bookStage');const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
-  let ph=BOOK.beigeH*H;
-  if(pageRatio)ph=Math.min(ph,BOOK.beigeW*W*pageRatio);
+  let ph=BOOK.pageH*H;
+  if(pageRatio)ph=Math.min(ph,BOOK.pageMaxW*W*pageRatio);
   s.style.setProperty('--ph',ph+'px');
   s.style.setProperty('--ch',(BOOK.backingH*H)+'px');
+  s.style.setProperty('--px',(BOOK.px*100)+'%');
+  s.style.setProperty('--py',(BOOK.py*100)+'%');
   s.style.setProperty('--bx',(BOOK.cx*100)+'%');
   s.style.setProperty('--by',(BOOK.cy*100)+'%');
 }
