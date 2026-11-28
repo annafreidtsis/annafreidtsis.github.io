@@ -43,14 +43,16 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 .note-text{font-size:1.35cqw;font-weight:400;line-height:1.5;white-space:pre-wrap;color:#232b25;user-select:text;-webkit-user-select:text}
 
 .pdf-view{position:absolute;left:13%;top:13.4%;width:74%;height:71%;z-index:15;background:transparent;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;border-radius:6px}
-.pdf-view img{display:block;width:100%;height:auto;margin:0 0 8px}
+.pdf-view .pg{position:relative;display:block;width:100%;overflow:hidden;margin:0 0 6px;visibility:hidden}
+.pdf-view .pg.ready{visibility:visible}
+.pdf-view .pg img{position:absolute;display:block;max-width:none;margin:0}
 .pdf-msg{color:#345;text-align:center;padding:30px;font-size:14px}
 
 .langmenu{position:absolute;inset:0;z-index:40;display:none;pointer-events:none}
 .langmenu.active{display:block}
-.l-card{position:absolute;left:45.8%;top:67.7%;width:21.1%;height:16.6%;pointer-events:auto;z-index:1}
+.l-card{position:absolute;left:45.8%;top:67.7%;width:21.1%;height:18.3%;pointer-events:auto;z-index:1}
 .l-title{position:absolute;left:51.2%;top:69.8%;transform:translateY(-50%);font-size:1.5cqw;font-weight:500;line-height:1;color:#1f3a4d;pointer-events:none;white-space:nowrap;z-index:2}
-.l-btn{position:absolute;left:45.8%;width:21.1%;border:0;background:transparent;color:#3d4a3f;font-size:1.5cqw;font-weight:400;line-height:1;padding:0;cursor:pointer;z-index:2;display:flex;align-items:center;justify-content:center;pointer-events:auto}
+.l-btn{position:absolute;left:45.8%;width:21.1%;height:4.4%;border:0;background:transparent;color:#3d4a3f;font-size:1.5cqw;font-weight:400;line-height:1;padding:0;cursor:pointer;z-index:2;display:flex;align-items:center;justify-content:center;pointer-events:auto}
 .l-btn.sel{font-weight:600;color:#1f3a4d}
 
 .bookstage{position:absolute;inset:0;pointer-events:none;--bx:51.9%;--by:51.95%;--px:51.4%;--py:52%;--ph:57.8%;--ch:63.15%;--hx:51.9%;--hy:60%;--hw:14%}
@@ -179,9 +181,9 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 <img class="layer" id="langArt" src="assets/Dlia-perevoda.png" alt="">
 <div class="l-card"></div>
 <div class="l-title" id="lTitle"></div>
-<button class="l-btn" data-lang="en" style="top:72.1%;height:3.6%">English</button>
-<button class="l-btn" data-lang="es" style="top:75.7%;height:4.3%">Español</button>
-<button class="l-btn" data-lang="ru" style="top:80%;height:4.1%">Русский</button>
+<button class="l-btn" data-lang="en" style="top:72.1%">English</button>
+<button class="l-btn" data-lang="es" style="top:76.55%">Español</button>
+<button class="l-btn" data-lang="ru" style="top:81.4%">Русский</button>
 </div>
 
 <div class="admin" id="admin">
@@ -209,22 +211,23 @@ const DEBUG=location.search.includes('debug');
 if(DEBUG)document.body.classList.add('debug');
 
 const LANGS={en:'English',es:'Español',ru:'Русский'};
+/* folder names: t_ideas = "Illustrations" folder, t_brands = "Book ideas" folder */
 const T={
 ru:{portfolio_word:'Портфолио',home:'Рабочий стол',admin:'⚙ Админ-панель',hint:'Для лучшего просмотра поверни телефон горизонтально.',footer:'Портфолио',
  langs:'Языки',close:'Закрыть ×',video_none:'Видео пока не загружены',book_none:'Страницы книги не найдены в папке ',book_load:'Загрузка…',
- t_photos:'Фото',t_ideas:'Идеи книг',t_portfolio:'Портфолио',t_sketches:'Наброски',t_characters:'Персонажи',t_brands:'Идеи для брендов',t_personal:'Личное',t_notes:'Заметки',t_video:'Видео',
+ t_photos:'Фото',t_ideas:'Иллюстрации',t_portfolio:'Портфолио',t_sketches:'Наброски',t_characters:'Персонажи',t_brands:'Идеи для книг',t_personal:'Личное',t_notes:'Заметки',t_video:'Видео',
  ic_fish:'Книге про рыбку нужен издатель',ic_monkey:'Книге про обезьянку нужен издатель',empty:'Здесь пока нет работ.',pdf_none:'Страницы портфолио не найдены (папка pages).',
  wa:'WhatsApp: номер будет подключён перед публикацией',nostorage:'Хранилище браузера недоступно',
  adm_title:'⚙ Управление',adm_back:'← Вернуться',adm_note_title:'Заголовок (на жёлтой полоске)',adm_btn:'Название кнопки ',adm_which:'Какую заметку редактировать',adm_save:'Сохранить',adm_saved:'Сохранено в этом браузере',adm_editlang:'Редактируется язык: ',adm_files:'Файлы сохраняются только в этом браузере.',adm_add:'Добавить',adm_pick:'Сначала выбери файл',adm_added:'Файл добавлен',adm_del:'Удалить',adm_button:'Кнопка '},
 en:{portfolio_word:'Portfolio',home:'Desktop',admin:'⚙ Admin panel',hint:'For the best view, rotate your phone to landscape.',footer:'Portfolio of',
  langs:'Languages',close:'Close ×',video_none:'No videos uploaded yet',book_none:'Book pages not found in folder ',book_load:'Loading…',
- t_photos:'Photos',t_ideas:'Book ideas',t_portfolio:'Portfolio',t_sketches:'Sketches',t_characters:'Characters',t_brands:'Brand ideas',t_personal:'Personal',t_notes:'Notes',t_video:'Video',
+ t_photos:'Photos',t_ideas:'Illustrations',t_portfolio:'Portfolio',t_sketches:'Sketches',t_characters:'Characters',t_brands:'Book ideas',t_personal:'Personal',t_notes:'Notes',t_video:'Video',
  ic_fish:'The fish book needs a publisher',ic_monkey:'The monkey book needs a publisher',empty:'No works here yet.',pdf_none:'Portfolio pages not found (pages folder).',
  wa:'WhatsApp: the number will be added before publishing',nostorage:'Browser storage is unavailable',
  adm_title:'⚙ Management',adm_back:'← Back',adm_note_title:'Title (on the yellow bar)',adm_btn:'Button name ',adm_which:'Which note to edit',adm_save:'Save',adm_saved:'Saved in this browser',adm_editlang:'Editing language: ',adm_files:'Files are stored only in this browser.',adm_add:'Add',adm_pick:'Choose a file first',adm_added:'File added',adm_del:'Delete',adm_button:'Button '},
 es:{portfolio_word:'Portafolio',home:'Escritorio',admin:'⚙ Panel de administración',hint:'Para verlo mejor, gira el teléfono en horizontal.',footer:'Portafolio de',
  langs:'Idiomas',close:'Cerrar ×',video_none:'Aún no hay vídeos',book_none:'No se encontraron páginas del libro en la carpeta ',book_load:'Cargando…',
- t_photos:'Fotos',t_ideas:'Ideas de libros',t_portfolio:'Portafolio',t_sketches:'Bocetos',t_characters:'Personajes',t_brands:'Ideas para marcas',t_personal:'Personal',t_notes:'Notas',t_video:'Vídeo',
+ t_photos:'Fotos',t_ideas:'Ilustraciones',t_portfolio:'Portafolio',t_sketches:'Bocetos',t_characters:'Personajes',t_brands:'Ideas de libros',t_personal:'Personal',t_notes:'Notas',t_video:'Vídeo',
  ic_fish:'El libro del pez necesita editorial',ic_monkey:'El libro del mono necesita editorial',empty:'Aún no hay trabajos aquí.',pdf_none:'No se encontraron las páginas del portafolio (carpeta pages).',
  wa:'WhatsApp: el número se añadirá antes de publicar',nostorage:'El almacenamiento del navegador no está disponible',
  adm_title:'⚙ Gestión',adm_back:'← Volver',adm_note_title:'Título (en la franja amarilla)',adm_btn:'Nombre del botón ',adm_which:'Qué nota editar',adm_save:'Guardar',adm_saved:'Guardado en este navegador',adm_editlang:'Idioma en edición: ',adm_files:'Los archivos se guardan solo en este navegador.',adm_add:'Añadir',adm_pick:'Primero elige un archivo',adm_added:'Archivo añadido',adm_del:'Eliminar',adm_button:'Botón '}
@@ -252,14 +255,16 @@ function toast(x){const e=$('toast');e.textContent=x;e.style.display='block';set
 document.addEventListener('mouseup',e=>{const b=e.target.closest('button');if(b&&b.closest('.tablet'))b.blur()});
 
 const IMG_W=1420,IMG_H=1080;
+/* x,y = top-left corner of the icon area; the label is centred under it.
+   Sketches and Personal were moved to the right so that the label sits exactly under the folder. */
 const ICONS=[
  {key:'t_photos',     open:'photos',     x:102, y:141, w:95, h:72},
  {key:'t_ideas',      open:'ideas',      x:102, y:312, w:95, h:72},
  {key:'t_portfolio',  open:'portfolio',  x:514, y:400, w:95, h:72},
- {key:'t_sketches',   open:'sketches',   x:1104,y:400, w:95, h:72},
+ {key:'t_sketches',   open:'sketches',   x:1114,y:400, w:95, h:72},
  {key:'t_characters', open:'characters', x:152, y:682, w:95, h:72},
  {key:'t_brands',     open:'brands',     x:310, y:682, w:95, h:72},
- {key:'t_personal',   open:'personal',   x:1071,y:635, w:95, h:72},
+ {key:'t_personal',   open:'personal',   x:1080,y:635, w:95, h:72},
  {key:'ic_fish',      open:'book', book:'fish',   x:643, y:203, w:95, h:72},
  {key:'ic_monkey',    open:'book', book:'monkey', x:804, y:380, w:95, h:72}
 ];
@@ -286,12 +291,12 @@ const MATCH={
 };
 /* "tap here" icon on the front cover (both books): assets/tap-hint.png */
 const TAPHINT={dx:0,dy:0.08,w:0.42};
-/* Page-turn animation (flat, no 3D, the spine never moves):
-   FLIP_MS     = duration in milliseconds
-   FLIP_ON     = false switches the animation off
-   FLIP_SOFT   = how much the outer edge of the page curls ahead (0 = flat page, 14 = natural, 30 = very soft)
-   FLIP_STRIPS = how finely the page is drawn (more = smoother, 90 is plenty) */
+/* Page-turn animation:
+   FLIP_MS = duration in ms, FLIP_ON=false switches it off, FLIP_SOFT = curl of the free edge, FLIP_STRIPS = smoothness */
 const FLIP_MS=900, FLIP_ON=true, FLIP_SOFT=14, FLIP_STRIPS=90;
+/* Portfolio pages: the white border of every page picture is cut off automatically.
+   PF_MARGIN = how much white is left around the drawing (fraction of the page width; 0.006 is a thin line) */
+const PF_MARGIN=0.006;
 const BOOKS={
  monkey:{
   dir:'book', first:3,
@@ -419,16 +424,49 @@ document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',e
 $('langBtn').addEventListener('click',e=>{e.stopPropagation();$('langMenu').classList.toggle('active')});
 document.addEventListener('click',e=>{if(!e.target.closest('#langMenu'))$('langMenu').classList.remove('active')});
 
+/* ===== portfolio: pages with the white border cut off ===== */
+function whiteBox(im){
+  const sc=Math.min(1,600/im.naturalWidth);
+  const w=Math.max(1,Math.round(im.naturalWidth*sc)),h=Math.max(1,Math.round(im.naturalHeight*sc));
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const x=c.getContext('2d',{willReadFrequently:true});
+  x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);
+  const p=x.getImageData(0,0,w,h).data;
+  const dark=(i)=>p[i]<236||p[i+1]<236||p[i+2]<236;
+  const rowCnt=new Uint32Array(h),colCnt=new Uint32Array(w);
+  for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){if(dark((yy*w+xx)*4)){rowCnt[yy]++;colCnt[xx]++}}
+  const rt=Math.max(2,w*0.006),ct=Math.max(2,h*0.006);
+  let t0=0,b0=h-1,l0=0,r0=w-1;
+  while(t0<h&&rowCnt[t0]<rt)t0++;
+  while(b0>t0&&rowCnt[b0]<rt)b0--;
+  while(l0<w&&colCnt[l0]<ct)l0++;
+  while(r0>l0&&colCnt[r0]<ct)r0--;
+  if(t0>=b0||l0>=r0)return {l:0,t:0,r:1,b:1};
+  const mx=PF_MARGIN,my=PF_MARGIN*im.naturalWidth/im.naturalHeight;
+  return {l:Math.max(0,l0/w-mx),r:Math.min(1,(r0+1)/w+mx),t:Math.max(0,t0/h-my),b:Math.min(1,(b0+1)/h+my)};
+}
+function loadPortfolioPage(n){
+  const tryExt=ext=>new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src='pages/'+n+'.'+ext});
+  return tryExt('png').then(im=>im||tryExt('jpg'));
+}
 let portfolioDone=false;
 async function renderPortfolio(){
   if(portfolioDone)return;
   const box=$('pdfView');box.replaceChildren();
   let count=0;
   for(let i=1;i<=300;i++){
-    const n=String(i).padStart(2,'0');let url=null;
-    for(const ext of['png','jpg']){const u='pages/'+n+'.'+ext;if(await probe(u)){url=u;break}}
-    if(!url)break;
-    const im=new Image();im.src=url;im.alt='Page '+i;box.append(im);count++;
+    const im=await loadPortfolioPage(String(i).padStart(2,'0'));
+    if(!im)break;
+    let bx;try{bx=whiteBox(im)}catch(e){bx={l:0,t:0,r:1,b:1}}
+    const cw=bx.r-bx.l,ch=bx.b-bx.t;
+    const wrap=document.createElement('div');wrap.className='pg';
+    wrap.style.aspectRatio=(cw*im.naturalWidth)+' / '+(ch*im.naturalHeight);
+    im.alt='Page '+i;
+    im.style.width=(100/cw)+'%';im.style.height=(100/ch)+'%';
+    im.style.left=(-bx.l/cw*100)+'%';im.style.top=(-bx.t/ch*100)+'%';
+    wrap.append(im);box.append(wrap);
+    requestAnimationFrame(()=>wrap.classList.add('ready'));
+    count++;
   }
   if(!count)box.innerHTML='<div class="pdf-msg">'+t('pdf_none')+'</div>';
   portfolioDone=count>0;
@@ -532,10 +570,7 @@ function renderBook(){
   }else $('bookCount').textContent='';
 }
 
-/* ===== page turn =====
-   Painted flat on one canvas: the new spread lies underneath, the old half that stays is on top of it,
-   and the turning half is drawn as thin strips (a little curl at the free edge). One smooth shadow, no stripes.
-   The last picture drawn is exactly the new spread, then the canvas fades out, so nothing blinks. */
+/* ===== page turn (flat canvas, the spine never moves) ===== */
 function clearFlip(){
   cancelAnimationFrame(flipRaf);clearTimeout(flipTimer);busy=false;
   document.querySelectorAll('.flipcanvas').forEach(e=>e.remove());
@@ -565,10 +600,8 @@ function flip(oi,ni,dir){
   const frame=p=>{
     ctx.setTransform(dpr,0,0,dpr,0,0);
     ctx.clearRect(0,0,w,h);
-    /* the new spread, whole */
     ctx.drawImage(ni,0,0,w,h);
     if(p>=1)return;
-    /* the old half that has not turned yet */
     ctx.save();ctx.beginPath();ctx.rect(fwd?0:hw,0,hw,h);ctx.clip();ctx.drawImage(oi,0,0,w,h);ctx.restore();
     const A=180*ease(p),amp=Math.sin(Math.PI*p);
     uu[0]=0;
@@ -578,7 +611,6 @@ function flip(oi,ni,dir){
       phi[k]=a;uu[k+1]=uu[k]+sw*Math.cos(a*Math.PI/180);
     }
     const edge=hw+d*uu[N],sinA=Math.sin(A*Math.PI/180);
-    /* soft shadow cast on the part that is being uncovered */
     const dirS=A<90?d:-d,sa=0.24*sinA,sd=w*0.13;
     if(sa>0.004){
       const gx=dirS>0?edge:edge-sd;
@@ -586,7 +618,6 @@ function flip(oi,ni,dir){
       g.addColorStop(0,'rgba(30,18,8,'+sa.toFixed(3)+')');g.addColorStop(1,'rgba(30,18,8,0)');
       ctx.fillStyle=g;ctx.fillRect(gx,0,sd,h);
     }
-    /* the turning page, drawn from thin overlapping strips (no tint per strip, so no stripes) */
     const lift=h*0.02*sinA,dy=-lift,dh=h+2*lift;
     for(let k=0;k<N;k++){
       const xa=hw+d*uu[k],xb=hw+d*uu[k+1];
@@ -594,7 +625,6 @@ function flip(oi,ni,dir){
       if(phi[k]<90)seg(oi,fwd?hw+k*sw:hw-(k+1)*sw,sw,left,dw,dy,dh);
       else seg(ni,fwd?hw-(k+1)*sw:hw+k*sw,sw,left,dw,dy,dh);
     }
-    /* one smooth shade over the whole page: darker near the middle of the turn */
     const xl=Math.min(hw,edge),xr=Math.max(hw,edge);
     if(xr-xl>1){
       const g2=ctx.createLinearGradient(hw,0,edge,0);
@@ -609,7 +639,6 @@ function flip(oi,ni,dir){
     const p=Math.min(1,(now-t0)/FLIP_MS);
     frame(p);
     if(p<1){flipRaf=requestAnimationFrame(tick);return}
-    /* last frame is exactly the new spread: fade the canvas away so the swap is invisible */
     cv.style.transition='opacity .16s linear';
     requestAnimationFrame(()=>{cv.style.opacity='0'});
     flipTimer=setTimeout(()=>{cv.remove();busy=false},190);
