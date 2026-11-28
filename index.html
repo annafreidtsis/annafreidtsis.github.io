@@ -16,7 +16,7 @@ body{margin:0;background:#151a22;min-height:100vh;display:flex;flex-direction:co
 .hotspot{position:absolute;cursor:pointer;background:transparent;border:0;border-radius:18px;z-index:4}
 .hotspot:hover{outline:2px solid #ffffff55;background:#ffffff10}
 body.debug .hotspot{outline:2px dashed #ff0;background:#ffff0033}
-.iconlabel{position:absolute;transform:translateX(-50%);z-index:3;color:#fff;font-weight:600;font-size:clamp(8px,1.15vw,14px);text-align:center;white-space:nowrap;text-shadow:0 1px 3px #000c,0 0 6px #0008;pointer-events:none}
+.iconlabel{position:absolute;transform:translateX(-50%);z-index:3;color:#fff;font-weight:600;font-size:clamp(8px,1.15vw,14px);text-align:center;line-height:1.15;text-shadow:0 1px 3px #000c,0 0 6px #0008;pointer-events:none;width:14%}
 .window{position:absolute;inset:0;z-index:10;display:none}
 .window.active{display:block}
 .window .art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -166,20 +166,17 @@ let current=null,photoIndex=0,adminTab='notes',activeNote=0;
 const folders={ideas:[],brands:[],characters:[],personal:[],photos:[]};
 function toast(t){const x=$('toast');x.textContent=t;x.style.display='block';setTimeout(()=>x.style.display='none',2600)}
 
-/* ===== ICONS ON THE DESKTOP =====
-   x,y,w,h = position of the icon in the 4494 picture (pixels of a 1420x1080 image).
-   label = caption under the icon (edit the Russian text here).
-   open  = which window opens. */
+/* ===== ICONS ON THE DESKTOP (edit captions in 'label') ===== */
 const IMG_W=1420,IMG_H=1080;
 const ICONS=[
- {label:'Фото',             open:'photos',     x:102, y:141, w:95, h:72},
- {label:'Идеи книг',        open:'ideas',      x:102, y:312, w:95, h:72},
- {label:'Идеи для брендов', open:'brands',     x:514, y:400, w:95, h:72},
- {label:'Персонажи',        open:'characters', x:152, y:682, w:95, h:72},
- {label:'Личное',           open:'personal',   x:310, y:682, w:95, h:72},
- {label:'Портфолио',        open:'portfolio',  x:1071,y:635, w:95, h:72},
- {label:'Нужен издатель',   open:'book',       x:643, y:203, w:95, h:72},
- {label:'Нужен издатель',   open:'book',       x:804, y:380, w:95, h:72}
+ {label:'Фото',                          open:'photos',     x:102, y:141, w:95, h:72},
+ {label:'Идеи книг',                     open:'ideas',      x:102, y:312, w:95, h:72},
+ {label:'Портфолио',                     open:'portfolio',  x:514, y:400, w:95, h:72},
+ {label:'Персонажи',                     open:'characters', x:152, y:682, w:95, h:72},
+ {label:'Идеи для брендов',              open:'brands',     x:310, y:682, w:95, h:72},
+ {label:'Личное',                        open:'personal',   x:1071,y:635, w:95, h:72},
+ {label:'Нужен издатель для этой книги', open:'book',       x:643, y:203, w:95, h:72},
+ {label:'Нужен издатель для этой книги', open:'book',       x:804, y:380, w:95, h:72}
 ];
 const TITLES={ideas:'Идеи книг',brands:'Идеи для брендов',characters:'Персонажи',personal:'Личное',photos:'Фото',notes:'Заметки'};
 (function buildIcons(){const L=$('iconLayer');ICONS.forEach(ic=>{
