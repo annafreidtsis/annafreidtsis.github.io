@@ -53,13 +53,16 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 .l-btn{position:absolute;left:45.8%;width:21.1%;border:0;background:transparent;color:#3d4a3f;font-size:1.5cqw;font-weight:400;line-height:1;padding:0;cursor:pointer;z-index:2;display:flex;align-items:center;justify-content:center;pointer-events:auto}
 .l-btn.sel{font-weight:600;color:#1f3a4d}
 
-.bookstage{position:absolute;inset:0;pointer-events:none;--bx:51.9%;--by:51.95%;--px:51.4%;--py:52%;--ph:57.8%;--ch:63.15%}
+.bookstage{position:absolute;inset:0;pointer-events:none;--bx:51.9%;--by:51.95%;--px:51.4%;--py:52%;--ph:57.8%;--ch:63.15%;--hx:51.9%;--hy:60%;--hw:14%}
 .bookbg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:none;border:0;background:transparent}
 .bookbg.show{display:block}
 .cover,.bookpage{display:none;position:absolute;transform:translate(-50%,-50%);width:auto;max-width:none;object-fit:contain;border:0;background:transparent}
 .cover{left:var(--bx);top:var(--by);height:var(--ch);pointer-events:auto;cursor:pointer}
 .bookpage{left:var(--px);top:var(--py);height:var(--ph)}
 .cover.show,.bookpage.show{display:block}
+.tap{display:none;position:absolute;left:var(--hx);top:var(--hy);width:var(--hw);height:auto;transform:translate(-50%,-50%);pointer-events:none;border:0;background:transparent;animation:tapPulse 1.8s ease-in-out infinite}
+.tap.show{display:block}
+@keyframes tapPulse{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.95}50%{transform:translate(-50%,-50%) scale(.88);opacity:.65}}
 .spine{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:none;border:0;background:transparent;pointer-events:none}
 .spine.show{display:block}
 .bookzone{position:absolute;top:8%;height:84%;width:36%;border:0;background:transparent;cursor:pointer;z-index:16;display:none;padding:0}
@@ -133,6 +136,7 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 <img class="bookbg" id="bgBack" alt="">
 <img class="cover" id="coverFront" alt="">
 <img class="cover" id="coverBack" alt="">
+<img class="tap" id="tapHint" alt="">
 <img class="bookpage" id="bookImg" alt="">
 <img class="spine" id="spineShadow" alt="">
 </div>
@@ -274,10 +278,13 @@ const MATCH={
  bgBack:n=>has(n,'fish','bg','back'),
  spine:n=>has(n,'fish','spine'),
  coverFront:n=>has(n,'fish','cover')&&!n.includes('bg')&&/front/.test(n),
- coverBack:n=>has(n,'fish','cover')&&!n.includes('bg')&&/back/.test(n)
+ coverBack:n=>has(n,'fish','cover')&&!n.includes('bg')&&/back/.test(n),
+ tap:n=>/tap/.test(n)&&/hint/.test(n)
 };
-/* geo (fractions of the book window), measured on the 2000x1536 backing picture:
-   backing = x120-1932, y340-1268; page area inside the red frame = x155-1893, y367-1240 */
+/* The "tap here" icon on the front cover (the same file for both books).
+   File: assets/tap-hint.png
+   dy = how far below the cover centre (fraction of the window height), w = icon width (fraction of the window width) */
+const TAPHINT={dx:0,dy:0.12,w:0.14};
 const BOOKS={
  monkey:{
   dir:'book', first:3,
@@ -355,8 +362,8 @@ function assetNames(){
   })();
   return assetListPromise;
 }
-/* a picture that fails to load is hidden (no broken-image icon) */
-['bgCover','bgPages','bgBack','spineShadow','coverFront','coverBack'].forEach(id=>{
+const BOOKIMGS=['bgCover','bgPages','bgBack','spineShadow','coverFront','coverBack','tapHint'];
+BOOKIMGS.forEach(id=>{
   const e=$(id);e.addEventListener('error',()=>{e.dataset.ok='';e.classList.remove('show');e.removeAttribute('src')});
 });
 async function setFirst(img,list,name,matchKey,clean){
@@ -492,6 +499,9 @@ function setBookH(){
   s.style.setProperty('--py',(G.py*100)+'%');
   s.style.setProperty('--bx',(G.cx*100)+'%');
   s.style.setProperty('--by',(G.cy*100)+'%');
+  s.style.setProperty('--hx',((G.cx+TAPHINT.dx)*100)+'%');
+  s.style.setProperty('--hy',((G.cy+TAPHINT.dy)*100)+'%');
+  s.style.setProperty('--hw',(TAPHINT.w*W)+'px');
 }
 window.addEventListener('resize',setBookH);
 function lastState(){return bookPages.length+1}
@@ -501,6 +511,7 @@ function renderBook(){
   const on=(el,f)=>el.classList.toggle('show',f&&el.dataset.ok==='1');
   on($('bgCover'),front);on($('bgPages'),mid);on($('bgBack'),back);
   on($('spineShadow'),mid);
+  on($('tapHint'),front);
   $('coverFront').classList.toggle('show',front&&$('coverFront').dataset.ok==='1');
   $('coverBack').classList.toggle('show',back&&$('coverBack').dataset.ok==='1');
   $('bookImg').classList.toggle('show',mid);
@@ -516,7 +527,7 @@ function renderBook(){
 async function openBook(key){
   CUR=BOOKS[key]||BOOKS.monkey;state=0;bookPages=[];pageRatio=0;
   const token=++loadToken;
-  ['bgCover','bgPages','bgBack','spineShadow','coverFront','coverBack','bookImg'].forEach(id=>{const e=$(id);e.classList.remove('show');e.removeAttribute('src');e.dataset.ok=''});
+  [...BOOKIMGS,'bookImg'].forEach(id=>{const e=$(id);e.classList.remove('show');e.removeAttribute('src');e.dataset.ok=''});
   $('bookCount').textContent=t('book_load');
   pagesReady=loadBook(token);
   const hn=CUR.hintName,cl=!!CUR.clean;
@@ -526,7 +537,8 @@ async function openBook(key){
     setFirst($('bgBack'),CUR.bgBack,'backing: back',hn&&'bgBack',cl),
     setFirst($('spineShadow'),CUR.spine,'spine shadow',hn&&'spine',false),
     setFirst($('coverFront'),CUR.coverFront,'front cover',hn&&'coverFront',false),
-    setFirst($('coverBack'),CUR.coverBack,'back cover',hn&&'coverBack',false)
+    setFirst($('coverBack'),CUR.coverBack,'back cover',hn&&'coverBack',false),
+    setFirst($('tapHint'),variants('tap-hint'),'tap hint','tap',false)
   ]);
   if(token!==loadToken||current!=='book')return;
   renderBook();$('bookCount').textContent=t('book_load');
