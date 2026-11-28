@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -28,7 +28,8 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 .window{position:absolute;inset:0;z-index:10;display:none}
 .window.active{display:block}
 .window .art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.wintitle{position:absolute;top:5.8%;left:29%;font-size:1.6cqw;font-weight:500;z-index:15;display:none;color:#192c33}
+/* folder title: twice as large, same visual centre */
+.wintitle{position:absolute;top:7.05%;left:29%;transform:translateY(-50%);font-size:3.2cqw;font-weight:500;line-height:1.2;white-space:nowrap;z-index:15;display:none;color:#192c33}
 .wintitle.show{display:block}
 .folder-content{position:absolute;left:29%;top:16%;width:61%;height:65%;overflow:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-content:start;padding:12px;z-index:14}
 .tile{background:#ffffffb0;border:0;border-radius:8px;padding:6px;cursor:pointer;text-align:left;color:#223}
@@ -46,11 +47,12 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 .pdf-view img{display:block;width:100%;height:auto;margin:0 0 8px}
 .pdf-msg{color:#345;text-align:center;padding:30px;font-size:14px}
 
-/* language menu */
-.langmenu{position:absolute;inset:0;z-index:40;display:none}
+/* language menu: only the card and its buttons catch clicks; the rest of the screen stays free */
+.langmenu{position:absolute;inset:0;z-index:40;display:none;pointer-events:none}
 .langmenu.active{display:block}
+.l-card{position:absolute;left:45.3%;top:68.4%;width:20.9%;height:16.7%;pointer-events:auto;z-index:1}
 .l-title{position:absolute;left:51%;top:70.6%;transform:translateY(-50%);font-size:1.5cqw;font-weight:500;color:#1f3a4d;pointer-events:none;white-space:nowrap;z-index:2}
-.l-btn{position:absolute;left:45.3%;width:20.9%;border:0;background:transparent;color:#3d4a3f;font-size:1.6cqw;font-weight:400;cursor:pointer;z-index:2;display:flex;align-items:center;justify-content:center}
+.l-btn{position:absolute;left:45.3%;width:20.9%;border:0;background:transparent;color:#3d4a3f;font-size:1.6cqw;font-weight:400;cursor:pointer;z-index:2;display:flex;align-items:center;justify-content:center;pointer-events:auto}
 .l-btn.sel{font-weight:600;color:#1f3a4d}
 
 .bookstage{position:absolute;inset:0;pointer-events:none}
@@ -162,9 +164,9 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 <button class="next" id="lightNext">❯</button>
 </div>
 
-<!-- language menu -->
 <div class="langmenu" id="langMenu">
 <img class="layer" id="langArt" src="assets/Dlia-perevoda.png" alt="">
+<div class="l-card"></div>
 <div class="l-title" id="lTitle"></div>
 <button class="l-btn" data-lang="en" style="top:72.6%;height:3.8%">English</button>
 <button class="l-btn" data-lang="es" style="top:76.4%;height:4.7%">Español</button>
@@ -194,7 +196,6 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 const $=id=>document.getElementById(id);
 if(location.search.includes('debug'))document.body.classList.add('debug');
 
-/* ===================== TRANSLATIONS ===================== */
 const LANGS={en:'English',es:'Español',ru:'Русский'};
 const T={
 ru:{portfolio_word:'Портфолио',home:'Рабочий стол',admin:'⚙ Админ-панель',hint:'Для лучшего просмотра поверни телефон горизонтально.',footer:'Портфолио',
@@ -216,10 +217,10 @@ es:{portfolio_word:'Portafolio',home:'Escritorio',admin:'⚙ Panel de administra
  wa:'WhatsApp: el número se añadirá antes de publicar',nostorage:'El almacenamiento del navegador no está disponible',
  adm_title:'⚙ Gestión',adm_back:'← Volver',adm_note_title:'Título (en la franja amarilla)',adm_btn:'Nombre del botón ',adm_which:'Qué nota editar',adm_save:'Guardar',adm_saved:'Guardado en este navegador',adm_editlang:'Idioma en edición: ',adm_files:'Los archivos se guardan solo en este navegador.',adm_add:'Añadir',adm_pick:'Primero elige un archivo',adm_added:'Archivo añadido',adm_del:'Eliminar',adm_button:'Botón '}
 };
-let LANG=localStorage.getItem('anna_lang');if(!T[LANG])LANG='ru';
-const t=k=>(T[LANG]&&T[LANG][k]!==undefined)?T[LANG][k]:T.ru[k];
+/* English is always the default on every visit */
+let LANG='en';
+const t=k=>(T[LANG]&&T[LANG][k]!==undefined)?T[LANG][k]:T.en[k];
 
-/* notes: separate editable text for each language */
 const NOTES_DEFAULT={
  ru:{title:'Заметки',labels:['Новый прайс','Черновик письма издателю','Агентство'],texts:['','','']},
  en:{title:'Notes',labels:['New price list','Draft letter to a publisher','Agency'],texts:['','','']},
@@ -291,7 +292,6 @@ function renderNoteLabels(){
 function renderNotes(){renderNoteLabels();for(let i=0;i<3;i++)$('nBtn'+i).classList.toggle('sel',i===activeNote);$('noteText').textContent=N().texts[activeNote]||''}
 for(let i=0;i<3;i++)$('nBtn'+i).addEventListener('click',e=>{e.stopPropagation();activeNote=i;renderNotes()});
 
-/* applies the chosen language to every label on the site */
 function applyLang(){
   document.documentElement.lang=LANG;
   document.querySelectorAll('[data-i18n]').forEach(e=>{e.textContent=t(e.dataset.i18n)});
@@ -301,15 +301,15 @@ function applyLang(){
   $('langBtn').title=t('langs');
   $('lightClose').textContent=t('close');
   document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('sel',b.dataset.lang===LANG));
-  $('coverFront').alt=$('coverBack').alt='';
   renderNotes();
   if(current&&folders.hasOwnProperty(current))renderFolder(current);
   if($('admin').classList.contains('active'))renderAdmin();
   const pm=document.querySelector('.pdf-msg');if(pm)pm.textContent=t('pdf_none');
 }
 document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',e=>{
-  e.stopPropagation();LANG=b.dataset.lang;localStorage.setItem('anna_lang',LANG);activeNote=Math.min(activeNote,2);applyLang();$('langMenu').classList.remove('active')}));
+  e.stopPropagation();LANG=b.dataset.lang;applyLang();$('langMenu').classList.remove('active')}));
 $('langBtn').addEventListener('click',e=>{e.stopPropagation();$('langMenu').classList.toggle('active')});
+/* click on any free space closes the language menu */
 document.addEventListener('click',e=>{if(!e.target.closest('#langMenu'))$('langMenu').classList.remove('active')});
 
 let portfolioDone=false;
