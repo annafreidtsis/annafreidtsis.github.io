@@ -97,6 +97,7 @@ body.debug .hotspot{outline:2px dashed #ff0;background:#ffff0033}
 
 <div class="window" id="ideas"><img class="art folderart"><div class="wintitle"></div><div class="folder-content" id="ideasContent"></div></div>
 <div class="window" id="brands"><img class="art folderart"><div class="wintitle"></div><div class="folder-content" id="brandsContent"></div></div>
+<div class="window" id="sketches"><img class="art folderart"><div class="wintitle"></div><div class="folder-content" id="sketchesContent"></div></div>
 <div class="window" id="characters"><img class="art folderart"><div class="wintitle"></div><div class="folder-content" id="charactersContent"></div></div>
 <div class="window" id="personal"><img class="art folderart"><div class="wintitle"></div><div class="folder-content" id="personalContent"></div></div>
 <div class="window" id="photos"><img class="art folderart"><div class="wintitle"></div><div class="folder-content" id="photosContent"></div></div>
@@ -147,6 +148,7 @@ body.debug .hotspot{outline:2px dashed #ff0;background:#ffff0033}
 <button data-tab="notes">Заметки</button>
 <button data-tab="ideas" class="sel">Идеи книг</button>
 <button data-tab="brands">Идеи для брендов</button>
+<button data-tab="sketches">Наброски</button>
 <button data-tab="characters">Персонажи</button>
 <button data-tab="personal">Личное</button>
 <button data-tab="photos">Фото</button>
@@ -163,7 +165,7 @@ body.debug .hotspot{outline:2px dashed #ff0;background:#ffff0033}
 const $=id=>document.getElementById(id);
 if(location.search.includes('debug'))document.body.classList.add('debug');
 let current=null,photoIndex=0,adminTab='notes',activeNote=0;
-const folders={ideas:[],brands:[],characters:[],personal:[],photos:[]};
+const folders={ideas:[],brands:[],sketches:[],characters:[],personal:[],photos:[]};
 function toast(t){const x=$('toast');x.textContent=t;x.style.display='block';setTimeout(()=>x.style.display='none',2600)}
 
 /* ===== ICONS ON THE DESKTOP (edit captions in 'label') ===== */
@@ -172,13 +174,14 @@ const ICONS=[
  {label:'Фото',                          open:'photos',     x:102, y:141, w:95, h:72},
  {label:'Идеи книг',                     open:'ideas',      x:102, y:312, w:95, h:72},
  {label:'Портфолио',                     open:'portfolio',  x:514, y:400, w:95, h:72},
+ {label:'Наброски',                      open:'sketches',   x:1104,y:400, w:95, h:72},
  {label:'Персонажи',                     open:'characters', x:152, y:682, w:95, h:72},
  {label:'Идеи для брендов',              open:'brands',     x:310, y:682, w:95, h:72},
  {label:'Личное',                        open:'personal',   x:1071,y:635, w:95, h:72},
  {label:'Нужен издатель для этой книги', open:'book',       x:643, y:203, w:95, h:72},
  {label:'Нужен издатель для этой книги', open:'book',       x:804, y:380, w:95, h:72}
 ];
-const TITLES={ideas:'Идеи книг',brands:'Идеи для брендов',characters:'Персонажи',personal:'Личное',photos:'Фото',notes:'Заметки'};
+const TITLES={ideas:'Идеи книг',brands:'Идеи для брендов',sketches:'Наброски',characters:'Персонажи',personal:'Личное',photos:'Фото',notes:'Заметки'};
 (function buildIcons(){const L=$('iconLayer');ICONS.forEach(ic=>{
   const b=document.createElement('button');b.className='hotspot';b.dataset.open=ic.open;b.title=ic.label;
   b.style.cssText='left:'+(ic.x/IMG_W*100)+'%;top:'+(ic.y/IMG_H*100)+'%;width:'+(ic.w/IMG_W*100)+'%;height:'+(ic.h/IMG_H*100)+'%';
