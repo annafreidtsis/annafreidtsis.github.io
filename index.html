@@ -7,19 +7,21 @@
 <style>
 :root{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;font-weight:400;color:#192c33}
 button,input,textarea,select{font-family:inherit;font-weight:inherit}
-*{box-sizing:border-box;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+/* no visible click/focus frames anywhere on the desktop */
+.tablet button,.tablet a,.tablet img,.tablet div{outline:none!important}
+.tablet button:focus,.tablet button:focus-visible,.tablet button:active{outline:none!important;box-shadow:none}
+.tablet button{-webkit-appearance:none;appearance:none}
 body{margin:0;background:#151a22;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px 12px 12px}
 .top{color:#e5eaf0;display:flex;align-items:center;justify-content:space-between;width:min(1120px,98vw);font-size:13px;margin-bottom:10px;gap:10px}
 .top button,.top a{background:#34404f;border:1px solid #596476;color:#fff;padding:9px 12px;border-radius:9px;cursor:pointer;text-decoration:none}
-.tablet{position:relative;container-type:inline-size;width:min(1120px,96vw,calc((100vh - 125px)*1.303));aspect-ratio:5205/3995;border:12px solid #0a0e14;border-radius:33px;box-shadow:0 20px 65px #000b,inset 0 0 0 2px #52606a;overflow:hidden;background:#263d51}
+.tablet{position:relative;container-type:inline-size;width:min(1120px,96vw,calc((100vh - 125px)*1.303));aspect-ratio:5205/3995;border:12px solid #0a0e14;border-radius:33px;box-shadow:0 20px 65px #000b,inset 0 0 0 2px #52606a;overflow:hidden;background:#263d51;user-select:none;-webkit-user-select:none}
 .desk{position:absolute;inset:0;background:url('assets/4492.jpg') center/100% 100% no-repeat}
 .layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.hotspot{position:absolute;cursor:pointer;background:transparent;border:0;border-radius:18px;z-index:4}
-.hotspot:hover{outline:2px solid #ffffff55;background:#ffffff10}
-body.debug .hotspot{outline:2px dashed #ff0;background:#ffff0033}
+.hotspot{position:absolute;cursor:pointer;background:transparent;border:0;border-radius:18px;z-index:4;padding:0}
+body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 .iconlabel{position:absolute;transform:translateX(-50%);z-index:3;color:#fff;font-weight:400;font-size:1.15cqw;text-align:center;line-height:1.2;letter-spacing:.1px;text-shadow:0 1px 3px #000b,0 0 6px #0006;pointer-events:none;width:14%}
 
-/* desktop notes widget captions */
 .wtext{position:absolute;z-index:3;pointer-events:none;color:#3a3a2a;white-space:nowrap}
 .wtitle{transform:translateY(-50%);font-size:1.4cqw;font-weight:500;color:#5b4a00}
 .witem{transform:translateY(-50%);font-size:1.1cqw;font-weight:400}
@@ -35,13 +37,11 @@ body.debug .hotspot{outline:2px dashed #ff0;background:#ffff0033}
 .tile span{display:block;font-size:12px;padding:4px;overflow-wrap:anywhere}
 .empty{grid-column:1/-1;color:#345;align-self:center;text-align:center;margin-top:20%;font-size:14px}
 
-/* notes window */
 .n-title{position:absolute;left:39.8%;top:9.3%;transform:translateY(-50%);font-size:2.4cqw;font-weight:500;color:#5b4a00;z-index:15;pointer-events:none;white-space:nowrap}
 .n-btn{position:absolute;border:0;background:transparent;color:#3d4a3f;font-size:1.5cqw;font-weight:400;cursor:pointer;border-radius:16px;z-index:17;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 3%;line-height:1.2}
-.n-btn:hover{background:#00000008}
 .n-btn.sel{background:#0000001a;font-weight:500}
 .notes-pane{position:absolute;left:35.5%;top:15%;width:60.5%;height:70%;z-index:14;overflow:auto;padding:1.2% 1.5%}
-.note-text{font-size:1.35cqw;font-weight:400;line-height:1.5;white-space:pre-wrap;color:#232b25}
+.note-text{font-size:1.35cqw;font-weight:400;line-height:1.5;white-space:pre-wrap;color:#232b25;user-select:text;-webkit-user-select:text}
 
 .pdf-view{position:absolute;left:9%;top:9%;width:84%;height:82%;z-index:15;background:transparent;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
 .pdf-view img{display:block;width:min(94%,900px);height:auto;margin:0 auto 10px}
@@ -49,11 +49,11 @@ body.debug .hotspot{outline:2px dashed #ff0;background:#ffff0033}
 
 .bookstage{position:absolute;inset:0;pointer-events:none}
 .bookbg{position:absolute;inset:5%;width:90%;height:90%;object-fit:contain}
-.cover{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:42%;max-height:68%;object-fit:contain;pointer-events:auto;cursor:pointer;filter:drop-shadow(0 6px 14px #0005)}
+.cover{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:42%;max-height:68%;object-fit:contain;pointer-events:auto;cursor:pointer;filter:drop-shadow(0 6px 14px #0005);border:0}
 .cover.show{display:block}
-.bookpage{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:60%;max-height:64%;object-fit:contain}
+.bookpage{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:60%;max-height:64%;object-fit:contain;border:0}
 .bookpage.show{display:block}
-.bookzone{position:absolute;top:8%;height:84%;width:36%;border:0;background:transparent;cursor:pointer;z-index:16;display:none}
+.bookzone{position:absolute;top:8%;height:84%;width:36%;border:0;background:transparent;cursor:pointer;z-index:16;display:none;padding:0}
 .bookzone.l{left:7%}.bookzone.r{left:57%}
 .bookzone.show{display:block}
 .bookcount{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);font-size:1.2cqw;color:#e5eaf0;text-shadow:0 1px 3px #000;z-index:16;pointer-events:none}
@@ -70,7 +70,7 @@ body.debug .hotspot{outline:2px dashed #ff0;background:#ffff0033}
 .adminnav h3{font-weight:500}
 .adminnav button{display:block;width:100%;background:none;color:#fff;border:0;text-align:left;padding:12px;border-radius:8px;cursor:pointer}
 .adminnav button.sel{background:#406d98}
-.adminbody{flex:1;padding:24px;overflow:auto}
+.adminbody{flex:1;padding:24px;overflow:auto;user-select:text;-webkit-user-select:text}
 .adminbody h2{margin:0 0 14px;font-weight:500}
 .adminbody label{display:block;font-size:12px;color:#647384;margin-top:6px}
 .adminbody input,.adminbody textarea,.adminbody select{width:100%;padding:10px;margin:5px 0 11px;border:1px solid #c9d1dc;border-radius:7px;font:inherit}
@@ -99,7 +99,6 @@ body.debug .hotspot{outline:2px dashed #ff0;background:#ffff0033}
 <img class="layer" src="assets/4495.png" alt="">
 <div id="iconLayer"></div>
 
-<!-- notes widget on the desktop -->
 <div class="wtext wtitle" id="wTitle" style="left:71.8%;top:10.9%"></div>
 <div class="wtext witem" id="wItem0" style="left:68.8%;top:14.7%"></div>
 <div class="wtext witem" id="wItem1" style="left:68.8%;top:19.1%"></div>
@@ -182,8 +181,9 @@ if(location.search.includes('debug'))document.body.classList.add('debug');
 let current=null,photoIndex=0,adminTab='notes',activeNote=0;
 const folders={ideas:[],brands:[],sketches:[],characters:[],personal:[],photos:[]};
 function toast(t){const x=$('toast');x.textContent=t;x.style.display='block';setTimeout(()=>x.style.display='none',2600)}
+/* remove focus frame after every click */
+document.addEventListener('mouseup',e=>{const b=e.target.closest('button');if(b&&b.closest('.tablet'))b.blur()});
 
-/* ===== ICONS ON THE DESKTOP (edit captions in 'label') ===== */
 const IMG_W=1420,IMG_H=1080;
 const ICONS=[
  {label:'Фото',                          open:'photos',     x:102, y:141, w:95, h:72},
@@ -229,7 +229,6 @@ setFirst($('bookBg'),FILES.bookBg,'book background');
 setFirst($('coverFront'),FILES.coverFront,'front cover');
 setFirst($('coverBack'),FILES.coverBack,'back cover');
 
-/* ===== NOTES ===== */
 const NOTES_DEFAULT={title:'Заметки',labels:['Новый прайс','Черновик письма издателю','Агентство'],texts:['','','']};
 let N=Object.assign({},NOTES_DEFAULT,JSON.parse(localStorage.getItem('anna_notes_v3')||'{}'));
 function saveN(){localStorage.setItem('anna_notes_v3',JSON.stringify(N))}
