@@ -46,7 +46,6 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 .pdf-view img{display:block;width:100%;height:auto;margin:0 0 8px}
 .pdf-msg{color:#345;text-align:center;padding:30px;font-size:14px}
 
-/* language menu, aligned to the card in the picture */
 .langmenu{position:absolute;inset:0;z-index:40;display:none;pointer-events:none}
 .langmenu.active{display:block}
 .l-card{position:absolute;left:45.8%;top:67.7%;width:21.1%;height:16.6%;pointer-events:auto;z-index:1}
@@ -54,11 +53,13 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 .l-btn{position:absolute;left:45.8%;width:21.1%;border:0;background:transparent;color:#3d4a3f;font-size:1.5cqw;font-weight:400;line-height:1;padding:0;cursor:pointer;z-index:2;display:flex;align-items:center;justify-content:center;pointer-events:auto}
 .l-btn.sel{font-weight:600;color:#1f3a4d}
 
+/* book: backing is full size like the other windows (no inset, so no white frame); one backing per state */
 .bookstage{position:absolute;inset:0;pointer-events:none}
-.bookbg{position:absolute;inset:5%;width:90%;height:90%;object-fit:contain}
-.cover{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:42%;max-height:68%;object-fit:contain;pointer-events:auto;cursor:pointer;filter:drop-shadow(0 6px 14px #0005);border:0}
+.bookbg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:none;border:0;background:transparent}
+.bookbg.show{display:block}
+.cover{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:42%;max-height:68%;object-fit:contain;pointer-events:auto;cursor:pointer;border:0;background:transparent}
 .cover.show{display:block}
-.bookpage{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:60%;max-height:64%;object-fit:contain;border:0}
+.bookpage{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:60%;max-height:64%;object-fit:contain;border:0;background:transparent}
 .bookpage.show{display:block}
 .bookzone{position:absolute;top:8%;height:84%;width:36%;border:0;background:transparent;cursor:pointer;z-index:16;display:none;padding:0}
 .bookzone.l{left:7%}.bookzone.r{left:57%}
@@ -126,7 +127,9 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 
 <div class="window" id="book">
 <div class="bookstage">
-<img class="bookbg" id="bookBg" alt="">
+<img class="bookbg" id="bgCover" alt="">
+<img class="bookbg" id="bgPages" alt="">
+<img class="bookbg" id="bgBack" alt="">
 <img class="cover" id="coverFront" alt="">
 <img class="cover" id="coverBack" alt="">
 <img class="bookpage" id="bookImg" alt="">
@@ -264,13 +267,15 @@ const FILES={
  folderBlank:['assets/folder-blank.png'],
  folderOld:['assets/4516.png'],
  portfolioBg:['assets/portfolio-bg.png','assets/4520.png'],
- bookBg:['assets/book-bg.png','assets/Book.png','assets/book.png','assets/bookbg.png'],
+ bgCover:['assets/book-bg-cover.png'],
+ bgPages:['assets/book-bg-pages.png'],
+ bgBack:['assets/book-bg-back.png'],
  coverFront:['assets/cover-front.png','assets/cover-front.jpg'],
  coverBack:['assets/cover-back.png','assets/cover-back.jpg']
 };
 const probe=u=>new Promise(r=>{const im=new Image();im.onload=()=>r(true);im.onerror=()=>r(false);im.src=u});
 async function firstOf(list){for(const u of list){if(await probe(u))return u}return null}
-async function setFirst(img,list,name){const u=await firstOf(list);if(u){img.src=u;console.log(name,'->',u)}else{img.removeAttribute('src');console.warn(name,'NOT FOUND:',list.join(', '))}return u}
+async function setFirst(img,list,name){const u=await firstOf(list);if(u){img.src=u;img.dataset.ok='1';console.log(name,'->',u)}else{img.removeAttribute('src');img.dataset.ok='';console.warn(name,'NOT FOUND:',list.join(', '))}return u}
 (async()=>{
   const blank=await firstOf(FILES.folderBlank);
   const src=blank||await firstOf(FILES.folderOld);
@@ -278,7 +283,9 @@ async function setFirst(img,list,name){const u=await firstOf(list);if(u){img.src
   if(blank)document.querySelectorAll('.wintitle').forEach(x=>x.classList.add('show'));
 })();
 setFirst($('portfolioArt'),FILES.portfolioBg,'portfolio background');
-setFirst($('bookBg'),FILES.bookBg,'book background');
+setFirst($('bgCover'),FILES.bgCover,'book backing: cover');
+setFirst($('bgPages'),FILES.bgPages,'book backing: pages');
+setFirst($('bgBack'),FILES.bgBack,'book backing: back cover');
 setFirst($('coverFront'),FILES.coverFront,'front cover');
 setFirst($('coverBack'),FILES.coverBack,'back cover');
 
@@ -330,6 +337,8 @@ async function loadBook(){if(bookPages.length)return;for(let i=BOOK_FIRST_PAGE;i
 function lastState(){return bookPages.length+1}
 function renderBook(){
   const front=state===0,back=state===lastState(),mid=!front&&!back;
+  const on=(el,f)=>el.classList.toggle('show',f&&el.dataset.ok==='1');
+  on($('bgCover'),front);on($('bgPages'),mid);on($('bgBack'),back);
   $('coverFront').classList.toggle('show',front);
   $('coverBack').classList.toggle('show',back);
   $('bookImg').classList.toggle('show',mid);
