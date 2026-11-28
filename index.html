@@ -286,13 +286,12 @@ const MATCH={
 };
 /* "tap here" icon on the front cover (both books): assets/tap-hint.png */
 const TAPHINT={dx:0,dy:0.08,w:0.42};
-/* Page-turn animation (soft paper page, drawn flat, no 3D, so the spine never moves):
+/* Page-turn animation (flat, no 3D, the spine never moves):
    FLIP_MS     = duration in milliseconds
    FLIP_ON     = false switches the animation off
-   FLIP_SOFT   = how far the outer edge of the page runs ahead of the spine side (0 = stiff, 40 = soft, 60 = very soft)
-   FLIP_WAVE   = size of the ripple along the page (0 = smooth, 14 = paper wave, 25 = strong wave)
-   FLIP_STRIPS = how many thin strips the page is drawn from (more = smoother) */
-const FLIP_MS=1000, FLIP_ON=true, FLIP_SOFT=40, FLIP_WAVE=14, FLIP_STRIPS=56;
+   FLIP_SOFT   = how much the outer edge of the page curls ahead (0 = flat page, 14 = natural, 30 = very soft)
+   FLIP_STRIPS = how finely the page is drawn (more = smoother, 90 is plenty) */
+const FLIP_MS=900, FLIP_ON=true, FLIP_SOFT=14, FLIP_STRIPS=90;
 const BOOKS={
  monkey:{
   dir:'book', first:3,
@@ -435,7 +434,7 @@ async function renderPortfolio(){
   portfolioDone=count>0;
 }
 
-let bookPages=[],state=0,pageRatio=0,pagesReady=Promise.resolve(),loadToken=0,busy=false,flipRaf=0;
+let bookPages=[],state=0,pageRatio=0,pagesReady=Promise.resolve(),loadToken=0,busy=false,flipRaf=0,flipTimer=0;
 const EXTS=['png','jpg','jpeg','webp','PNG','JPG','JPEG'];
 const IMG_RE=/\.(png|jpe?g|webp)$/i;
 let fmt=null;
@@ -533,16 +532,16 @@ function renderBook(){
   }else $('bookCount').textContent='';
 }
 
-/* ===== soft paper page-turn =====
-   Everything is painted flat on one canvas (no 3D), so the spine stays exactly where it is.
-   The new spread lies underneath, the old half stays still, and the turning half is cut into thin strips.
-   Each strip has its own angle, which makes the page bend and ripple like paper. */
+/* ===== page turn =====
+   Painted flat on one canvas: the new spread lies underneath, the old half that stays is on top of it,
+   and the turning half is drawn as thin strips (a little curl at the free edge). One smooth shadow, no stripes.
+   The last picture drawn is exactly the new spread, then the canvas fades out, so nothing blinks. */
 function clearFlip(){
-  cancelAnimationFrame(flipRaf);busy=false;
+  cancelAnimationFrame(flipRaf);clearTimeout(flipTimer);busy=false;
   document.querySelectorAll('.flipcanvas').forEach(e=>e.remove());
 }
 const imgCache={};
-function loadImg(u){return imgCache[u]||(imgCache[u]=new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=u}))}
+function loadImg(u){return imgCache[u]||(imgCache[u]=new Promise(r=>{const im=new Image();im.onload=()=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>r(im))};im.onerror=()=>r(null);im.src=u}))}
 function flip(oi,ni,dir){
   const s=$('bookStage'),G=CUR.geo,W=s.clientWidth,H=s.clientHeight;
   const h=$('bookImg').getBoundingClientRect().height;
@@ -560,47 +559,48 @@ function flip(oi,ni,dir){
     const k=img.naturalWidth/w;
     ctx.drawImage(img,srcL*k,0,srcW*k,img.naturalHeight,dstL,dy,dstW,dh);
   };
-  const ease=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+  const ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
   const phi=new Float32Array(N),uu=new Float32Array(N+1);
 
   const frame=p=>{
     ctx.setTransform(dpr,0,0,dpr,0,0);
     ctx.clearRect(0,0,w,h);
-    const A=180*ease(p),amp=Math.sin(Math.PI*p);
-    /* base: the new spread, then the old half that has not moved */
+    /* the new spread, whole */
     ctx.drawImage(ni,0,0,w,h);
-    ctx.save();ctx.beginPath();ctx.rect(fwd?0:hw,0,hw,h);ctx.clip();ctx.drawImage(oi,0,0,w,h);ctx.restore();
     if(p>=1)return;
-    /* angle of every strip: the free edge runs ahead, plus a ripple along the page */
+    /* the old half that has not turned yet */
+    ctx.save();ctx.beginPath();ctx.rect(fwd?0:hw,0,hw,h);ctx.clip();ctx.drawImage(oi,0,0,w,h);ctx.restore();
+    const A=180*ease(p),amp=Math.sin(Math.PI*p);
     uu[0]=0;
     for(let k=0;k<N;k++){
       const xx=k/(N-1);
-      let a=A+amp*(FLIP_SOFT*xx+FLIP_WAVE*Math.sin(2*Math.PI*xx*1.1));
-      a=Math.min(180,Math.max(0,a));
+      const a=Math.min(180,Math.max(0,A+amp*FLIP_SOFT*xx));
       phi[k]=a;uu[k+1]=uu[k]+sw*Math.cos(a*Math.PI/180);
     }
-    /* soft shadow on the part of the page that is being uncovered */
-    const edge=hw+d*uu[N],dirS=A<90?d:-d,sa=0.26*Math.sin(A*Math.PI/180);
-    if(sa>0.005){
-      const g=ctx.createLinearGradient(edge,0,edge+dirS*w*0.12,0);
-      g.addColorStop(0,'rgba(30,18,8,'+sa+')');g.addColorStop(1,'rgba(30,18,8,0)');
-      ctx.fillStyle=g;
-      const gx=dirS>0?edge:edge-w*0.12;
-      ctx.save();ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip();ctx.fillRect(gx,0,w*0.12,h);ctx.restore();
+    const edge=hw+d*uu[N],sinA=Math.sin(A*Math.PI/180);
+    /* soft shadow cast on the part that is being uncovered */
+    const dirS=A<90?d:-d,sa=0.24*sinA,sd=w*0.13;
+    if(sa>0.004){
+      const gx=dirS>0?edge:edge-sd;
+      const g=ctx.createLinearGradient(edge,0,edge+dirS*sd,0);
+      g.addColorStop(0,'rgba(30,18,8,'+sa.toFixed(3)+')');g.addColorStop(1,'rgba(30,18,8,0)');
+      ctx.fillStyle=g;ctx.fillRect(gx,0,sd,h);
     }
-    /* the strips of the turning page */
+    /* the turning page, drawn from thin overlapping strips (no tint per strip, so no stripes) */
+    const lift=h*0.02*sinA,dy=-lift,dh=h+2*lift;
     for(let k=0;k<N;k++){
-      const a=phi[k]*Math.PI/180,c=Math.cos(a),sn=Math.sin(a);
       const xa=hw+d*uu[k],xb=hw+d*uu[k+1];
-      const left=Math.min(xa,xb),dw=Math.abs(xb-xa)+0.9;
-      const lift=h*0.022*sn,dy=-lift,dh=h+2*lift;
-      if(c>=0)seg(oi,fwd?hw+k*sw:hw-(k+1)*sw,sw,left,dw,dy,dh);
+      const left=Math.min(xa,xb),dw=Math.abs(xb-xa)+1.3;
+      if(phi[k]<90)seg(oi,fwd?hw+k*sw:hw-(k+1)*sw,sw,left,dw,dy,dh);
       else seg(ni,fwd?hw-(k+1)*sw:hw+k*sw,sw,left,dw,dy,dh);
-      /* curvature: darker where the paper bends away from the light */
-      const bend=Math.abs(phi[Math.min(N-1,k+1)]-phi[Math.max(0,k-1)])/ (2*180/N);
-      const shade=Math.min(.5,0.30*sn+0.05*bend*amp);
-      ctx.fillStyle='rgba(30,18,8,'+shade.toFixed(3)+')';
-      ctx.fillRect(left,dy,dw,dh);
+    }
+    /* one smooth shade over the whole page: darker near the middle of the turn */
+    const xl=Math.min(hw,edge),xr=Math.max(hw,edge);
+    if(xr-xl>1){
+      const g2=ctx.createLinearGradient(hw,0,edge,0);
+      g2.addColorStop(0,'rgba(30,18,8,'+(0.10*sinA).toFixed(3)+')');
+      g2.addColorStop(1,'rgba(30,18,8,'+(0.30*sinA).toFixed(3)+')');
+      ctx.fillStyle=g2;ctx.fillRect(xl,dy,xr-xl,dh);
     }
   };
   frame(0);
@@ -608,8 +608,11 @@ function flip(oi,ni,dir){
   const tick=now=>{
     const p=Math.min(1,(now-t0)/FLIP_MS);
     frame(p);
-    if(p<1)flipRaf=requestAnimationFrame(tick);
-    else flipRaf=requestAnimationFrame(()=>{cv.remove();busy=false});
+    if(p<1){flipRaf=requestAnimationFrame(tick);return}
+    /* last frame is exactly the new spread: fade the canvas away so the swap is invisible */
+    cv.style.transition='opacity .16s linear';
+    requestAnimationFrame(()=>{cv.style.opacity='0'});
+    flipTimer=setTimeout(()=>{cv.remove();busy=false},190);
   };
   flipRaf=requestAnimationFrame(tick);
   return true;
