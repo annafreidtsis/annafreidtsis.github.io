@@ -15,6 +15,8 @@ body{margin:0;background:#151a22;min-height:100vh;display:flex;flex-direction:co
 .layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .hotspot{position:absolute;cursor:pointer;background:transparent;border:0;border-radius:18px;z-index:4}
 .hotspot:hover{outline:2px solid #ffffff55;background:#ffffff10}
+body.debug .hotspot{outline:2px dashed #ff0;background:#ffff0033}
+body.debug .hotspot::after{content:attr(title);position:absolute;left:0;top:0;background:#000c;color:#ff0;font:11px Arial;padding:2px 4px;white-space:nowrap}
 .window{position:absolute;inset:0;z-index:10;display:none}
 .window.active{display:block}
 .window .art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -35,13 +37,13 @@ body{margin:0;background:#151a22;min-height:100vh;display:flex;flex-direction:co
 .pdf-view img{display:block;width:min(94%,900px);height:auto;margin:0 auto 10px}
 .pdf-msg{color:#345;text-align:center;padding:30px;font-size:14px}
 
-.bookstage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
-.cover{display:none;max-width:62%;max-height:82%;object-fit:contain;pointer-events:auto;cursor:pointer;filter:drop-shadow(0 8px 18px #0006)}
+/* BOOK: transparent PNG background is always visible, covers and pages lie on top */
+.bookstage{position:absolute;inset:0;pointer-events:none}
+.bookbg{position:absolute;inset:5%;width:90%;height:90%;object-fit:contain}
+.cover{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:42%;max-height:68%;object-fit:contain;pointer-events:auto;cursor:pointer;filter:drop-shadow(0 6px 14px #0005)}
 .cover.show{display:block}
-.spreadwrap{display:none;position:relative;width:86%;height:86%;align-items:center;justify-content:center}
-.spreadwrap.show{display:flex}
-.bookbg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.bookpage{position:relative;max-width:60%;max-height:66%;object-fit:contain;display:block}
+.bookpage{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:60%;max-height:64%;object-fit:contain}
+.bookpage.show{display:block}
 .bookzone{position:absolute;top:8%;height:84%;width:36%;border:0;background:transparent;cursor:pointer;z-index:16;display:none}
 .bookzone.l{left:7%}.bookzone.r{left:57%}
 .bookzone.show{display:block}
@@ -85,15 +87,15 @@ body{margin:0;background:#151a22;min-height:100vh;display:flex;flex-direction:co
 <img class="layer" src="assets/4494.png" alt="">
 <img class="layer" src="assets/4495.png" alt="">
 
+<!-- Clickable zones. Add ?debug to the site address to see them highlighted with names. -->
 <button class="hotspot" style="left:7%;top:12%;width:9%;height:9%" data-open="photos" title="Фото"></button>
 <button class="hotspot" style="left:7%;top:28%;width:9%;height:9%" data-open="ideas" title="Идеи книг"></button>
-<button class="hotspot" style="left:45%;top:18%;width:9%;height:10%" data-open="portfolio" title="Портфолио"></button>
-<button class="hotspot" style="left:56%;top:35%;width:10%;height:10%" data-open="book" title="Издатель"></button>
+<button class="hotspot" style="left:45%;top:18%;width:9%;height:10%" data-open="book" title="Нужен издатель (книга)"></button>
+<button class="hotspot" style="left:56%;top:35%;width:10%;height:10%" data-open="portfolio" title="Портфолио"></button>
 <button class="hotspot" style="left:35%;top:37%;width:10%;height:10%" data-open="brands" title="Идеи для брендов"></button>
 <button class="hotspot" style="left:77%;top:37%;width:10%;height:10%" data-open="sketches" title="Наброски"></button>
 <button class="hotspot" style="left:10%;top:63%;width:9%;height:9%" data-open="characters" title="Персонажи"></button>
 <button class="hotspot" style="left:21%;top:63%;width:9%;height:9%" data-open="personal" title="Личное"></button>
-<button class="hotspot" style="left:76%;top:58%;width:10%;height:10%" data-open="book" title="Издатель"></button>
 <button class="hotspot" style="left:65.5%;top:9%;width:29%;height:17%" data-open="notes" title="Заметки"></button>
 <button class="hotspot" style="left:31%;top:86%;width:9%;height:10%" id="waBtn" title="WhatsApp"></button>
 <button class="hotspot" style="left:41%;top:86%;width:9%;height:10%" id="emailBtn" title="Email"></button>
@@ -109,12 +111,10 @@ body{margin:0;background:#151a22;min-height:100vh;display:flex;flex-direction:co
 
 <div class="window" id="book">
 <div class="bookstage">
+<img class="bookbg" id="bookBg" alt="">
 <img class="cover" id="coverFront" alt="Обложка">
 <img class="cover" id="coverBack" alt="Задняя обложка">
-<div class="spreadwrap" id="spreadWrap">
-<img class="bookbg" id="bookBg" alt="">
 <img class="bookpage" id="bookImg" alt="">
-</div>
 </div>
 <button class="bookzone l" id="bookPrev" title="Назад"></button>
 <button class="bookzone r" id="bookNext" title="Вперёд"></button>
@@ -169,25 +169,26 @@ body{margin:0;background:#151a22;min-height:100vh;display:flex;flex-direction:co
 
 <script>
 const $=id=>document.getElementById(id);
+if(location.search.includes('debug'))document.body.classList.add('debug');
 let current=null,photoIndex=0,adminTab='notes',activeNote=0;
 const folders={ideas:[],brands:[],sketches:[],characters:[],personal:[],photos:[]};
 function toast(t){const x=$('toast');x.textContent=t;x.style.display='block';setTimeout(()=>x.style.display='none',2600)}
 
-/* ===== BOOK SETTINGS: first page number in the "book" folder (01 and 02 are skipped) ===== */
 const BOOK_FIRST_PAGE=3;
 
+/* Only transparent PNG files are used for the book background (no JPG, so no white frame). */
 const FILES={
- portfolioBg:['assets/portfolio-bg.png','assets/portfolio-bg.jpg','assets/4520.png'],
- bookBg:['assets/book-bg.png','assets/book-bg.jpg','assets/book-bg.jpeg','assets/Book.jpeg'],
+ portfolioBg:['assets/portfolio-bg.png','assets/portfolio.png','assets/Portfolio.png','assets/4520.png'],
+ bookBg:['assets/book-bg.png','assets/Book.png','assets/book.png','assets/bookbg.png','assets/Book-bg.png','assets/book-background.png','assets/background-book.png'],
  coverFront:['assets/cover-front.png','assets/cover-front.jpg'],
  coverBack:['assets/cover-back.png','assets/cover-back.jpg']
 };
 const probe=u=>new Promise(r=>{const im=new Image();im.onload=()=>r(true);im.onerror=()=>r(false);im.src=u});
-async function setFirst(img,list){for(const u of list){if(await probe(u)){img.src=u;return true}}img.removeAttribute('src');return false}
-setFirst($('portfolioArt'),FILES.portfolioBg);
-setFirst($('bookBg'),FILES.bookBg);
-setFirst($('coverFront'),FILES.coverFront);
-setFirst($('coverBack'),FILES.coverBack);
+async function setFirst(img,list,name){for(const u of list){if(await probe(u)){img.src=u;console.log(name,'->',u);return true}}img.removeAttribute('src');console.warn(name,'NOT FOUND, tried:',list.join(', '));return false}
+setFirst($('portfolioArt'),FILES.portfolioBg,'portfolio background');
+setFirst($('bookBg'),FILES.bookBg,'book background');
+setFirst($('coverFront'),FILES.coverFront,'front cover');
+setFirst($('coverBack'),FILES.coverBack,'back cover');
 
 let notes=JSON.parse(localStorage.getItem('anna_notes_v2')||'null')||['','',''];
 function renderNotes(){document.querySelectorAll('.note-zone').forEach((z,i)=>z.classList.toggle('sel',i===activeNote));$('noteText').textContent=notes[activeNote]||''}
@@ -199,15 +200,16 @@ async function renderPortfolio(){
   const box=$('pdfView');box.replaceChildren();
   let count=0;
   for(let i=1;i<=300;i++){
-    const url='pages/'+String(i).padStart(2,'0')+'.jpg';
-    const ok=await new Promise(r=>{const im=new Image();im.onload=()=>{im.alt='Страница '+i;box.append(im);r(true)};im.onerror=()=>r(false);im.src=url});
-    if(!ok)break;count++;
+    const n=String(i).padStart(2,'0');
+    let url=null;
+    for(const ext of['png','jpg']){const u='pages/'+n+'.'+ext;if(await probe(u)){url=u;break}}
+    if(!url)break;
+    const im=new Image();im.src=url;im.alt='Страница '+i;box.append(im);count++;
   }
   if(!count)box.innerHTML='<div class="pdf-msg">Страницы портфолио не найдены (папка pages).</div>';
   portfolioDone=count>0;
 }
 
-/* ===== BOOK: front cover -> pages (from BOOK_FIRST_PAGE) -> back cover ===== */
 let bookPages=[],state=0;
 async function pageUrl(i){const n=String(i).padStart(2,'0');for(const ext of['png','jpg']){const u='book/'+n+'.'+ext;if(await probe(u))return u}return null}
 async function loadBook(){if(bookPages.length)return;for(let i=BOOK_FIRST_PAGE;i<=300;i++){const u=await pageUrl(i);if(!u)break;bookPages.push(u)}}
@@ -216,7 +218,7 @@ function renderBook(){
   const front=state===0,back=state===lastState(),mid=!front&&!back;
   $('coverFront').classList.toggle('show',front);
   $('coverBack').classList.toggle('show',back);
-  $('spreadWrap').classList.toggle('show',mid);
+  $('bookImg').classList.toggle('show',mid);
   $('bookPrev').classList.toggle('show',!front);
   $('bookNext').classList.toggle('show',mid);
   if(mid){$('bookImg').src=bookPages[state-1];$('bookCount').textContent=state+' / '+bookPages.length}else $('bookCount').textContent='';
