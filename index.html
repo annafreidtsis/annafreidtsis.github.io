@@ -265,10 +265,8 @@ const iconEls=[];
   d.style.left=((ic.x+ic.w/2)/IMG_W*100)+'%';d.style.top=((ic.y+ic.h+4)/IMG_H*100)+'%';
   L.append(d);iconEls.push({b,d,key:ic.key})})})();
 
-/* all spellings of an asset: base name × extensions (upper/lower case) */
 const AEXT=['png','jpg','jpeg','webp','PNG','JPG','JPEG'];
 const variants=(...bases)=>bases.flatMap(b=>AEXT.map(e=>'assets/'+b+'.'+e));
-/* if the exact file name is wrong, the fish files are found by the key words in their names */
 const has=(n,...w)=>w.every(x=>n.includes(x));
 const MATCH={
  bgCover:n=>has(n,'fish','bg','cover'),
@@ -278,6 +276,7 @@ const MATCH={
  coverFront:n=>has(n,'fish','cover')&&!n.includes('bg')&&/front/.test(n),
  coverBack:n=>has(n,'fish','cover')&&!n.includes('bg')&&/back/.test(n)
 };
+/* clean:true = a white (or opaque light) frame around the picture is removed automatically */
 const BOOKS={
  monkey:{
   dir:'book', first:3,
@@ -287,7 +286,7 @@ const BOOKS={
   geo:{px:0.514,py:0.520,pageH:0.578,pageMaxW:0.6815,cx:0.519,cy:0.5195,backingH:0.6315}
  },
  fish:{
-  dir:'book-fish', first:'auto', hintName:'fish',
+  dir:'book-fish', first:'auto', hintName:'fish', clean:true,
   bgCover:variants('fish-bg-cover'), bgPages:variants('fish-bg-pages','fish-bg-page','fish-pages-bg','fish-page-bg'), bgBack:variants('fish-bg-back'),
   spine:variants('fish-spine-shadow'),
   coverFront:variants('fish-cover-front'), coverBack:variants('fish-cover-back'),
@@ -302,10 +301,48 @@ const FILES={
  portfolioBg:['assets/portfolio-bg.png','assets/4520.png']
 };
 const probe=u=>new Promise(r=>{const im=new Image();im.onload=()=>r(true);im.onerror=()=>r(false);im.src=u});
-/* checks all spellings at once and returns the first that exists */
 async function firstOf(list){const res=await Promise.all(list.map(probe));const k=res.indexOf(true);return k<0?null:list[k]}
 
-/* list of files in /assets, asked from GitHub once (only used when a guessed name fails) */
+/* removes a light frame that touches the picture edge: only pixels connected to the border are cleared */
+const cleanCache={};
+function cleanedUrl(u){
+  if(cleanCache[u])return cleanCache[u];
+  cleanCache[u]=new Promise(resolve=>{
+    const im=new Image();
+    im.onload=()=>{
+      try{
+        const sc=Math.min(1,1800/im.naturalWidth);
+        const w=Math.round(im.naturalWidth*sc),h=Math.round(im.naturalHeight*sc);
+        const c=document.createElement('canvas');c.width=w;c.height=h;
+        const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);
+        const d=x.getImageData(0,0,w,h),p=d.data;
+        const light=i=>p[i+3]<12||(p[i]>232&&p[i+1]>232&&p[i+2]>232);
+        const seen=new Uint8Array(w*h),stack=[];
+        const push=(px,py)=>{const k=py*w+px;if(!seen[k]&&light(k*4)){seen[k]=1;stack.push(k)}};
+        for(let i=0;i<w;i++){push(i,0);push(i,h-1)}
+        for(let j=0;j<h;j++){push(0,j);push(w-1,j)}
+        while(stack.length){
+          const k=stack.pop(),px=k%w,py=(k-px)/w;
+          if(px>0)push(px-1,py);if(px<w-1)push(px+1,py);
+          if(py>0)push(px,py-1);if(py<h-1)push(px,py+1);
+        }
+        /* soften the edge: also clear light pixels right next to the removed area */
+        const grow=new Uint8Array(seen);
+        for(let py=1;py<h-1;py++)for(let px=1;px<w-1;px++){
+          const k=py*w+px;if(seen[k])continue;const i=k*4;
+          if((seen[k-1]||seen[k+1]||seen[k-w]||seen[k+w])&&p[i]>205&&p[i+1]>205&&p[i+2]>205)grow[k]=1;
+        }
+        for(let k=0;k<w*h;k++)if(grow[k])p[k*4+3]=0;
+        x.putImageData(d,0,0);
+        c.toBlob(b=>resolve(b?URL.createObjectURL(b):u),'image/png');
+      }catch(e){resolve(u)}
+    };
+    im.onerror=()=>resolve(u);
+    im.src=u;
+  });
+  return cleanCache[u];
+}
+
 let assetListPromise=null;
 function assetNames(){
   if(!assetListPromise)assetListPromise=(async()=>{
@@ -319,14 +356,14 @@ function assetNames(){
   })();
   return assetListPromise;
 }
-async function setFirst(img,list,name,matchKey){
+async function setFirst(img,list,name,matchKey,clean){
   let u=await firstOf(list);
   if(!u&&matchKey){
     const names=await assetNames();
     const hit=names.find(n=>MATCH[matchKey](n.toLowerCase()));
     if(hit)u='assets/'+encodeURIComponent(hit);
   }
-  if(u){img.src=u;img.dataset.ok='1';console.log(name,'->',u)}
+  if(u){img.src=clean?await cleanedUrl(u):u;img.dataset.ok='1';console.log(name,'->',u)}
   else{img.removeAttribute('src');img.dataset.ok='';console.warn(name,'NOT FOUND:',list.slice(0,3).join(', '))}
   return u;
 }
@@ -480,14 +517,14 @@ async function openBook(key){
   ['bgCover','bgPages','bgBack','spineShadow','coverFront','coverBack','bookImg'].forEach(id=>{const e=$(id);e.classList.remove('show');e.removeAttribute('src');e.dataset.ok=''});
   $('bookCount').textContent=t('book_load');
   pagesReady=loadBook(token);
-  const hn=CUR.hintName;
+  const hn=CUR.hintName,cl=!!CUR.clean;
   await Promise.all([
-    setFirst($('bgCover'),CUR.bgCover,'backing: cover',hn&&'bgCover'),
-    setFirst($('bgPages'),CUR.bgPages,'backing: pages',hn&&'bgPages'),
-    setFirst($('bgBack'),CUR.bgBack,'backing: back',hn&&'bgBack'),
-    setFirst($('spineShadow'),CUR.spine,'spine shadow',hn&&'spine'),
-    setFirst($('coverFront'),CUR.coverFront,'front cover',hn&&'coverFront'),
-    setFirst($('coverBack'),CUR.coverBack,'back cover',hn&&'coverBack')
+    setFirst($('bgCover'),CUR.bgCover,'backing: cover',hn&&'bgCover',cl),
+    setFirst($('bgPages'),CUR.bgPages,'backing: pages',hn&&'bgPages',cl),
+    setFirst($('bgBack'),CUR.bgBack,'backing: back',hn&&'bgBack',cl),
+    setFirst($('spineShadow'),CUR.spine,'spine shadow',hn&&'spine',false),
+    setFirst($('coverFront'),CUR.coverFront,'front cover',hn&&'coverFront',false),
+    setFirst($('coverBack'),CUR.coverBack,'back cover',hn&&'coverBack',false)
   ]);
   if(token!==loadToken||current!=='book')return;
   renderBook();$('bookCount').textContent=t('book_load');
