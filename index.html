@@ -53,14 +53,17 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 .l-btn{position:absolute;left:45.8%;width:21.1%;border:0;background:transparent;color:#3d4a3f;font-size:1.5cqw;font-weight:400;line-height:1;padding:0;cursor:pointer;z-index:2;display:flex;align-items:center;justify-content:center;pointer-events:auto}
 .l-btn.sel{font-weight:600;color:#1f3a4d}
 
-/* book: covers and pages share one height (--bh, set by script) */
-.bookstage{position:absolute;inset:0;pointer-events:none;--bh:64%}
+/* book: the backing is full-size; pages sit inside its beige area, covers match the backing height.
+   --bx/--by = centre of the book on the backing (in % of the window) */
+.bookstage{position:absolute;inset:0;pointer-events:none;--bx:51.9%;--by:51.9%;--ph:54.5%;--ch:63%}
 .bookbg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:none;border:0;background:transparent}
 .bookbg.show{display:block}
-.cover,.bookpage{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:var(--bh);width:auto;max-width:none;object-fit:contain;border:0;background:transparent}
-.cover{pointer-events:auto;cursor:pointer}
-.bookpage{max-width:60%}
+.cover,.bookpage{display:none;position:absolute;left:var(--bx);top:var(--by);transform:translate(-50%,-50%);width:auto;max-width:none;object-fit:contain;border:0;background:transparent}
+.cover{height:var(--ch);pointer-events:auto;cursor:pointer}
+.bookpage{height:var(--ph)}
 .cover.show,.bookpage.show{display:block}
+.spine{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:none;border:0;background:transparent;pointer-events:none}
+.spine.show{display:block}
 .bookzone{position:absolute;top:8%;height:84%;width:36%;border:0;background:transparent;cursor:pointer;z-index:16;display:none;padding:0}
 .bookzone.l{left:7%}.bookzone.r{left:57%}
 .bookzone.show{display:block}
@@ -133,6 +136,7 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 <img class="cover" id="coverFront" alt="">
 <img class="cover" id="coverBack" alt="">
 <img class="bookpage" id="bookImg" alt="">
+<img class="spine" id="spineShadow" alt="">
 </div>
 <button class="bookzone l" id="bookPrev"></button>
 <button class="bookzone r" id="bookNext"></button>
@@ -270,6 +274,7 @@ const FILES={
  bgCover:['assets/book-bg-cover.png'],
  bgPages:['assets/book-bg-pages.png'],
  bgBack:['assets/book-bg-back.png'],
+ spine:['assets/book-spine-shadow.png'],
  coverFront:['assets/cover-front.png','assets/cover-front.jpg'],
  coverBack:['assets/cover-back.png','assets/cover-back.jpg']
 };
@@ -286,6 +291,7 @@ setFirst($('portfolioArt'),FILES.portfolioBg,'portfolio background');
 setFirst($('bgCover'),FILES.bgCover,'book backing: cover');
 setFirst($('bgPages'),FILES.bgPages,'book backing: pages');
 setFirst($('bgBack'),FILES.bgBack,'book backing: back cover');
+setFirst($('spineShadow'),FILES.spine,'spine shadow');
 setFirst($('coverFront'),FILES.coverFront,'front cover');
 setFirst($('coverBack'),FILES.coverBack,'back cover');
 
@@ -331,6 +337,13 @@ async function renderPortfolio(){
   portfolioDone=count>0;
 }
 
+/* ===== book geometry (fractions of the book window) – tweak here if needed ===== */
+const BOOK={
+  cx:0.519, cy:0.519,     /* centre of the open book on the backing */
+  backingH:0.63,          /* height of the backing = height of the covers */
+  beigeH:0.545,           /* max page height inside the beige area (small gap top/bottom) */
+  beigeW:0.665            /* max page width inside the beige area (larger gap on the sides) */
+};
 let bookPages=[],state=0,pageRatio=0;
 async function pageUrl(i){const n=String(i).padStart(2,'0');for(const ext of['png','jpg']){const u='book/'+n+'.'+ext;if(await probe(u))return u}return null}
 async function loadBook(){
@@ -338,12 +351,14 @@ async function loadBook(){
   for(let i=BOOK_FIRST_PAGE;i<=300;i++){const u=await pageUrl(i);if(!u)break;bookPages.push(u)}
   if(bookPages.length){await new Promise(r=>{const im=new Image();im.onload=()=>{pageRatio=im.naturalHeight/im.naturalWidth;r()};im.onerror=r;im.src=bookPages[0]})}
 }
-/* one common height for covers and pages = the height a page really gets */
 function setBookH(){
   const s=$('bookStage');const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
-  let h=0.64*H;
-  if(pageRatio)h=Math.min(h,0.60*W*pageRatio);
-  s.style.setProperty('--bh',h+'px');
+  let ph=BOOK.beigeH*H;
+  if(pageRatio)ph=Math.min(ph,BOOK.beigeW*W*pageRatio);
+  s.style.setProperty('--ph',ph+'px');
+  s.style.setProperty('--ch',(BOOK.backingH*H)+'px');
+  s.style.setProperty('--bx',(BOOK.cx*100)+'%');
+  s.style.setProperty('--by',(BOOK.cy*100)+'%');
 }
 window.addEventListener('resize',setBookH);
 function lastState(){return bookPages.length+1}
@@ -352,6 +367,7 @@ function renderBook(){
   const front=state===0,back=state===lastState(),mid=!front&&!back;
   const on=(el,f)=>el.classList.toggle('show',f&&el.dataset.ok==='1');
   on($('bgCover'),front);on($('bgPages'),mid);on($('bgBack'),back);
+  on($('spineShadow'),mid);
   $('coverFront').classList.toggle('show',front);
   $('coverBack').classList.toggle('show',back);
   $('bookImg').classList.toggle('show',mid);
