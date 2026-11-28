@@ -16,10 +16,12 @@ body{margin:0;background:#151a22;min-height:100vh;display:flex;flex-direction:co
 .hotspot{position:absolute;cursor:pointer;background:transparent;border:0;border-radius:18px;z-index:4}
 .hotspot:hover{outline:2px solid #ffffff55;background:#ffffff10}
 body.debug .hotspot{outline:2px dashed #ff0;background:#ffff0033}
-body.debug .hotspot::after{content:attr(title);position:absolute;left:0;top:0;background:#000c;color:#ff0;font:11px Arial;padding:2px 4px;white-space:nowrap}
+.iconlabel{position:absolute;transform:translateX(-50%);z-index:3;color:#fff;font-weight:600;font-size:clamp(8px,1.15vw,14px);text-align:center;white-space:nowrap;text-shadow:0 1px 3px #000c,0 0 6px #0008;pointer-events:none}
 .window{position:absolute;inset:0;z-index:10;display:none}
 .window.active{display:block}
 .window .art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.wintitle{position:absolute;top:5.8%;left:29%;font-size:clamp(11px,1.6vw,20px);font-weight:bold;z-index:15;display:none;color:#192c33}
+.wintitle.show{display:block}
 .folder-content{position:absolute;left:29%;top:16%;width:61%;height:65%;overflow:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-content:start;padding:12px;z-index:14}
 .tile{background:#ffffffb0;border:0;border-radius:8px;padding:6px;cursor:pointer;text-align:left;color:#223}
 .tile img{width:100%;aspect-ratio:1/1;object-fit:contain;background:transparent}
@@ -33,11 +35,10 @@ body.debug .hotspot::after{content:attr(title);position:absolute;left:0;top:0;ba
 .notes-pane{position:absolute;left:35%;top:17%;width:61%;height:64%;z-index:14;overflow:auto;padding:2% 2.3%}
 .note-text{font-size:clamp(11px,1.3vw,17px);line-height:1.5;white-space:pre-wrap;color:#192c33}
 
-.pdf-view{position:absolute;left:9%;top:9%;width:84%;height:82%;z-index:15;background:transparent;overflow-y:auto;overflow-x:hidden;padding:0;-webkit-overflow-scrolling:touch}
+.pdf-view{position:absolute;left:9%;top:9%;width:84%;height:82%;z-index:15;background:transparent;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
 .pdf-view img{display:block;width:min(94%,900px);height:auto;margin:0 auto 10px}
 .pdf-msg{color:#345;text-align:center;padding:30px;font-size:14px}
 
-/* BOOK: transparent PNG background is always visible, covers and pages lie on top */
 .bookstage{position:absolute;inset:0;pointer-events:none}
 .bookbg{position:absolute;inset:5%;width:90%;height:90%;object-fit:contain}
 .cover{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:42%;max-height:68%;object-fit:contain;pointer-events:auto;cursor:pointer;filter:drop-shadow(0 6px 14px #0005)}
@@ -86,28 +87,19 @@ body.debug .hotspot::after{content:attr(title);position:absolute;left:0;top:0;ba
 <img class="layer" src="assets/4493.png" alt="">
 <img class="layer" src="assets/4494.png" alt="">
 <img class="layer" src="assets/4495.png" alt="">
+<div id="iconLayer"></div>
 
-<!-- Clickable zones. Add ?debug to the site address to see them highlighted with names. -->
-<button class="hotspot" style="left:7%;top:12%;width:9%;height:9%" data-open="photos" title="Фото"></button>
-<button class="hotspot" style="left:7%;top:28%;width:9%;height:9%" data-open="ideas" title="Идеи книг"></button>
-<button class="hotspot" style="left:45%;top:18%;width:9%;height:10%" data-open="book" title="Нужен издатель (книга)"></button>
-<button class="hotspot" style="left:56%;top:35%;width:10%;height:10%" data-open="portfolio" title="Портфолио"></button>
-<button class="hotspot" style="left:35%;top:37%;width:10%;height:10%" data-open="brands" title="Идеи для брендов"></button>
-<button class="hotspot" style="left:77%;top:37%;width:10%;height:10%" data-open="sketches" title="Наброски"></button>
-<button class="hotspot" style="left:10%;top:63%;width:9%;height:9%" data-open="characters" title="Персонажи"></button>
-<button class="hotspot" style="left:21%;top:63%;width:9%;height:9%" data-open="personal" title="Личное"></button>
 <button class="hotspot" style="left:65.5%;top:9%;width:29%;height:17%" data-open="notes" title="Заметки"></button>
 <button class="hotspot" style="left:31%;top:86%;width:9%;height:10%" id="waBtn" title="WhatsApp"></button>
 <button class="hotspot" style="left:41%;top:86%;width:9%;height:10%" id="emailBtn" title="Email"></button>
 <button class="hotspot" style="left:58%;top:86%;width:8%;height:10%" id="langBtn" title="Языки"></button>
 <button class="hotspot" style="left:68%;top:86%;width:9%;height:10%" data-open="video" title="Видео"></button>
 
-<div class="window" id="ideas"><img class="art" src="assets/4516.png"><div class="folder-content" id="ideasContent"></div></div>
-<div class="window" id="brands"><img class="art" src="assets/folder-blank.png"><div class="folder-content" id="brandsContent"></div></div>
-<div class="window" id="sketches"><img class="art" src="assets/folder-blank.png"><div class="folder-content" id="sketchesContent"></div></div>
-<div class="window" id="characters"><img class="art" src="assets/folder-blank.png"><div class="folder-content" id="charactersContent"></div></div>
-<div class="window" id="personal"><img class="art" src="assets/folder-blank.png"><div class="folder-content" id="personalContent"></div></div>
-<div class="window" id="photos"><img class="art" src="assets/folder-blank.png"><div class="folder-content" id="photosContent"></div></div>
+<div class="window" id="ideas"><img class="art folderart"><div class="wintitle"></div><div class="folder-content" id="ideasContent"></div></div>
+<div class="window" id="brands"><img class="art folderart"><div class="wintitle"></div><div class="folder-content" id="brandsContent"></div></div>
+<div class="window" id="characters"><img class="art folderart"><div class="wintitle"></div><div class="folder-content" id="charactersContent"></div></div>
+<div class="window" id="personal"><img class="art folderart"><div class="wintitle"></div><div class="folder-content" id="personalContent"></div></div>
+<div class="window" id="photos"><img class="art folderart"><div class="wintitle"></div><div class="folder-content" id="photosContent"></div></div>
 
 <div class="window" id="book">
 <div class="bookstage">
@@ -137,7 +129,8 @@ body.debug .hotspot::after{content:attr(title);position:absolute;left:0;top:0;ba
 </div>
 
 <div class="window" id="video">
-<img class="art" src="assets/folder-blank.png">
+<img class="art folderart">
+<div class="wintitle">Видео</div>
 <div class="folder-content" style="display:grid;place-content:center;text-align:center"><div style="font-size:40px">▶</div><p>Видео пока не загружены</p></div>
 </div>
 
@@ -154,7 +147,6 @@ body.debug .hotspot::after{content:attr(title);position:absolute;left:0;top:0;ba
 <button data-tab="notes">Заметки</button>
 <button data-tab="ideas" class="sel">Идеи книг</button>
 <button data-tab="brands">Идеи для брендов</button>
-<button data-tab="sketches">Наброски</button>
 <button data-tab="characters">Персонажи</button>
 <button data-tab="personal">Личное</button>
 <button data-tab="photos">Фото</button>
@@ -171,20 +163,52 @@ body.debug .hotspot::after{content:attr(title);position:absolute;left:0;top:0;ba
 const $=id=>document.getElementById(id);
 if(location.search.includes('debug'))document.body.classList.add('debug');
 let current=null,photoIndex=0,adminTab='notes',activeNote=0;
-const folders={ideas:[],brands:[],sketches:[],characters:[],personal:[],photos:[]};
+const folders={ideas:[],brands:[],characters:[],personal:[],photos:[]};
 function toast(t){const x=$('toast');x.textContent=t;x.style.display='block';setTimeout(()=>x.style.display='none',2600)}
 
-const BOOK_FIRST_PAGE=3;
+/* ===== ICONS ON THE DESKTOP =====
+   x,y,w,h = position of the icon in the 4494 picture (pixels of a 1420x1080 image).
+   label = caption under the icon (edit the Russian text here).
+   open  = which window opens. */
+const IMG_W=1420,IMG_H=1080;
+const ICONS=[
+ {label:'Фото',             open:'photos',     x:102, y:141, w:95, h:72},
+ {label:'Идеи книг',        open:'ideas',      x:102, y:312, w:95, h:72},
+ {label:'Идеи для брендов', open:'brands',     x:514, y:400, w:95, h:72},
+ {label:'Персонажи',        open:'characters', x:152, y:682, w:95, h:72},
+ {label:'Личное',           open:'personal',   x:310, y:682, w:95, h:72},
+ {label:'Портфолио',        open:'portfolio',  x:1071,y:635, w:95, h:72},
+ {label:'Нужен издатель',   open:'book',       x:643, y:203, w:95, h:72},
+ {label:'Нужен издатель',   open:'book',       x:804, y:380, w:95, h:72}
+];
+const TITLES={ideas:'Идеи книг',brands:'Идеи для брендов',characters:'Персонажи',personal:'Личное',photos:'Фото',notes:'Заметки'};
+(function buildIcons(){const L=$('iconLayer');ICONS.forEach(ic=>{
+  const b=document.createElement('button');b.className='hotspot';b.dataset.open=ic.open;b.title=ic.label;
+  b.style.cssText='left:'+(ic.x/IMG_W*100)+'%;top:'+(ic.y/IMG_H*100)+'%;width:'+(ic.w/IMG_W*100)+'%;height:'+(ic.h/IMG_H*100)+'%';
+  L.append(b);
+  const t=document.createElement('div');t.className='iconlabel';t.textContent=ic.label;
+  t.style.left=((ic.x+ic.w/2)/IMG_W*100)+'%';t.style.top=((ic.y+ic.h+4)/IMG_H*100)+'%';
+  L.append(t)})})();
 
-/* Only transparent PNG files are used for the book background (no JPG, so no white frame). */
+const BOOK_FIRST_PAGE=3;
 const FILES={
- portfolioBg:['assets/portfolio-bg.png','assets/portfolio.png','assets/Portfolio.png','assets/4520.png'],
- bookBg:['assets/book-bg.png','assets/Book.png','assets/book.png','assets/bookbg.png','assets/Book-bg.png','assets/book-background.png','assets/background-book.png'],
+ folderBlank:['assets/folder-blank.png'],
+ folderOld:['assets/4516.png'],
+ portfolioBg:['assets/portfolio-bg.png','assets/4520.png'],
+ bookBg:['assets/book-bg.png','assets/Book.png','assets/book.png','assets/bookbg.png'],
  coverFront:['assets/cover-front.png','assets/cover-front.jpg'],
  coverBack:['assets/cover-back.png','assets/cover-back.jpg']
 };
 const probe=u=>new Promise(r=>{const im=new Image();im.onload=()=>r(true);im.onerror=()=>r(false);im.src=u});
-async function setFirst(img,list,name){for(const u of list){if(await probe(u)){img.src=u;console.log(name,'->',u);return true}}img.removeAttribute('src');console.warn(name,'NOT FOUND, tried:',list.join(', '));return false}
+async function firstOf(list){for(const u of list){if(await probe(u))return u}return null}
+async function setFirst(img,list,name){const u=await firstOf(list);if(u){img.src=u;console.log(name,'->',u)}else{img.removeAttribute('src');console.warn(name,'NOT FOUND:',list.join(', '))}return u}
+(async()=>{
+  const blank=await firstOf(FILES.folderBlank);
+  const src=blank||await firstOf(FILES.folderOld);
+  document.querySelectorAll('.folderart').forEach(i=>{if(src)i.src=src});
+  if(blank)document.querySelectorAll('.wintitle').forEach(t=>t.classList.add('show'));
+})();
+document.querySelectorAll('.window').forEach(w=>{const t=w.querySelector('.wintitle');if(t&&TITLES[w.id])t.textContent=TITLES[w.id]});
 setFirst($('portfolioArt'),FILES.portfolioBg,'portfolio background');
 setFirst($('bookBg'),FILES.bookBg,'book background');
 setFirst($('coverFront'),FILES.coverFront,'front cover');
@@ -200,8 +224,7 @@ async function renderPortfolio(){
   const box=$('pdfView');box.replaceChildren();
   let count=0;
   for(let i=1;i<=300;i++){
-    const n=String(i).padStart(2,'0');
-    let url=null;
+    const n=String(i).padStart(2,'0');let url=null;
     for(const ext of['png','jpg']){const u='pages/'+n+'.'+ext;if(await probe(u)){url=u;break}}
     if(!url)break;
     const im=new Image();im.src=url;im.alt='Страница '+i;box.append(im);count++;
@@ -254,7 +277,6 @@ async function loadFiles(){const db=await dbp;const all=await new Promise(res=>{
 $('adminBtn').onclick=e=>{e.stopPropagation();$('admin').classList.add('active');renderAdmin()};
 $('exitAdmin').onclick=()=>$('admin').classList.remove('active');
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{adminTab=b.dataset.tab;renderAdmin()});
-const TITLES={notes:'Заметки',ideas:'Идеи книг',brands:'Идеи для брендов',sketches:'Наброски',characters:'Персонажи',personal:'Личное',photos:'Фото'};
 function renderAdmin(){document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('sel',b.dataset.tab===adminTab));const c=$('adminBody');c.replaceChildren();const h=document.createElement('h2');h.textContent=TITLES[adminTab];c.append(h);
 if(adminTab==='notes'){const sel=document.createElement('select');['Новый прайс','Черновик письма издателям','Агентствам'].forEach((t,i)=>{const o=document.createElement('option');o.value=i;o.textContent=t;sel.append(o)});sel.value=activeNote;const ta=document.createElement('textarea');const save=document.createElement('button');const fill=()=>{activeNote=Number(sel.value);ta.value=notes[activeNote]||''};sel.onchange=fill;save.textContent='Сохранить';save.onclick=()=>{notes[activeNote]=ta.value;localStorage.setItem('anna_notes_v2',JSON.stringify(notes));renderNotes();toast('Сохранено в этом браузере')};c.append(sel,ta,save);fill();return}
 const p=document.createElement('p');p.textContent='Файлы сохраняются только в этом браузере.';c.append(p);
