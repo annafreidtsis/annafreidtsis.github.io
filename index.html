@@ -5,22 +5,29 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Anna Freidtsis — Portfolio</title>
 <style>
-:root{font-family:Arial,Helvetica,sans-serif;color:#192c33}
-*{box-sizing:border-box}
+:root{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;font-weight:400;color:#192c33}
+button,input,textarea,select{font-family:inherit;font-weight:inherit}
+*{box-sizing:border-box;-webkit-font-smoothing:antialiased}
 body{margin:0;background:#151a22;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px 12px 12px}
 .top{color:#e5eaf0;display:flex;align-items:center;justify-content:space-between;width:min(1120px,98vw);font-size:13px;margin-bottom:10px;gap:10px}
 .top button,.top a{background:#34404f;border:1px solid #596476;color:#fff;padding:9px 12px;border-radius:9px;cursor:pointer;text-decoration:none}
-.tablet{position:relative;width:min(1120px,96vw,calc((100vh - 125px)*1.303));aspect-ratio:5205/3995;border:12px solid #0a0e14;border-radius:33px;box-shadow:0 20px 65px #000b,inset 0 0 0 2px #52606a;overflow:hidden;background:#263d51}
+.tablet{position:relative;container-type:inline-size;width:min(1120px,96vw,calc((100vh - 125px)*1.303));aspect-ratio:5205/3995;border:12px solid #0a0e14;border-radius:33px;box-shadow:0 20px 65px #000b,inset 0 0 0 2px #52606a;overflow:hidden;background:#263d51}
 .desk{position:absolute;inset:0;background:url('assets/4492.jpg') center/100% 100% no-repeat}
 .layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .hotspot{position:absolute;cursor:pointer;background:transparent;border:0;border-radius:18px;z-index:4}
 .hotspot:hover{outline:2px solid #ffffff55;background:#ffffff10}
 body.debug .hotspot{outline:2px dashed #ff0;background:#ffff0033}
-.iconlabel{position:absolute;transform:translateX(-50%);z-index:3;color:#fff;font-weight:600;font-size:clamp(8px,1.15vw,14px);text-align:center;line-height:1.15;text-shadow:0 1px 3px #000c,0 0 6px #0008;pointer-events:none;width:14%}
+.iconlabel{position:absolute;transform:translateX(-50%);z-index:3;color:#fff;font-weight:400;font-size:1.15cqw;text-align:center;line-height:1.2;letter-spacing:.1px;text-shadow:0 1px 3px #000b,0 0 6px #0006;pointer-events:none;width:14%}
+
+/* desktop notes widget captions */
+.wtext{position:absolute;z-index:3;pointer-events:none;color:#3a3a2a;white-space:nowrap}
+.wtitle{transform:translate(-50%,-50%);font-size:1.3cqw;font-weight:500;color:#5b4a00}
+.witem{transform:translateY(-50%);font-size:1.1cqw;font-weight:400}
+
 .window{position:absolute;inset:0;z-index:10;display:none}
 .window.active{display:block}
 .window .art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.wintitle{position:absolute;top:5.8%;left:29%;font-size:clamp(11px,1.6vw,20px);font-weight:bold;z-index:15;display:none;color:#192c33}
+.wintitle{position:absolute;top:5.8%;left:29%;font-size:1.6cqw;font-weight:500;z-index:15;display:none;color:#192c33}
 .wintitle.show{display:block}
 .folder-content{position:absolute;left:29%;top:16%;width:61%;height:65%;overflow:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-content:start;padding:12px;z-index:14}
 .tile{background:#ffffffb0;border:0;border-radius:8px;padding:6px;cursor:pointer;text-align:left;color:#223}
@@ -28,12 +35,13 @@ body.debug .hotspot{outline:2px dashed #ff0;background:#ffff0033}
 .tile span{display:block;font-size:12px;padding:4px;overflow-wrap:anywhere}
 .empty{grid-column:1/-1;color:#345;align-self:center;text-align:center;margin-top:20%;font-size:14px}
 
-.note-zones{position:absolute;left:12%;top:18%;width:20%;height:48%;display:flex;flex-direction:column;z-index:17}
-.note-zone{flex:1;border:0;background:transparent;color:transparent;font-size:0;cursor:pointer;border-radius:14px}
-.note-zone:hover{background:#ffffff22}
-.note-zone.sel{background:#ffffff2a}
-.notes-pane{position:absolute;left:35%;top:17%;width:61%;height:64%;z-index:14;overflow:auto;padding:2% 2.3%}
-.note-text{font-size:clamp(11px,1.3vw,17px);line-height:1.5;white-space:pre-wrap;color:#192c33}
+/* notes window */
+.n-title{position:absolute;left:47%;top:9.3%;transform:translate(-50%,-50%);font-size:1.7cqw;font-weight:500;color:#5b4a00;z-index:15;pointer-events:none;white-space:nowrap}
+.n-btn{position:absolute;border:0;background:transparent;color:#3d4a3f;font-size:1.5cqw;font-weight:400;cursor:pointer;border-radius:16px;z-index:17;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 3%;line-height:1.2}
+.n-btn:hover{background:#00000008}
+.n-btn.sel{background:#0000001a;font-weight:500}
+.notes-pane{position:absolute;left:35.5%;top:15%;width:60.5%;height:70%;z-index:14;overflow:auto;padding:1.2% 1.5%}
+.note-text{font-size:1.35cqw;font-weight:400;line-height:1.5;white-space:pre-wrap;color:#232b25}
 
 .pdf-view{position:absolute;left:9%;top:9%;width:84%;height:82%;z-index:15;background:transparent;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
 .pdf-view img{display:block;width:min(94%,900px);height:auto;margin:0 auto 10px}
@@ -48,7 +56,7 @@ body.debug .hotspot{outline:2px dashed #ff0;background:#ffff0033}
 .bookzone{position:absolute;top:8%;height:84%;width:36%;border:0;background:transparent;cursor:pointer;z-index:16;display:none}
 .bookzone.l{left:7%}.bookzone.r{left:57%}
 .bookzone.show{display:block}
-.bookcount{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);font-size:clamp(10px,1.2vw,14px);color:#e5eaf0;text-shadow:0 1px 3px #000;z-index:16;pointer-events:none}
+.bookcount{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);font-size:1.2cqw;color:#e5eaf0;text-shadow:0 1px 3px #000;z-index:16;pointer-events:none}
 
 .lightbox{position:absolute;inset:0;z-index:30;background:#050505f0;display:none;align-items:center;justify-content:center}
 .lightbox.active{display:flex}
@@ -59,11 +67,13 @@ body.debug .hotspot{outline:2px dashed #ff0;background:#ffff0033}
 .admin{position:absolute;inset:6%;z-index:50;background:#f5f7fa;border-radius:14px;display:none;overflow:hidden;box-shadow:0 8px 30px #0008}
 .admin.active{display:flex}
 .adminnav{background:#263547;color:#fff;width:27%;padding:20px 12px;overflow:auto}
+.adminnav h3{font-weight:500}
 .adminnav button{display:block;width:100%;background:none;color:#fff;border:0;text-align:left;padding:12px;border-radius:8px;cursor:pointer}
 .adminnav button.sel{background:#406d98}
 .adminbody{flex:1;padding:24px;overflow:auto}
-.adminbody h2{margin:0 0 14px}
-.adminbody input,.adminbody textarea,.adminbody select{width:100%;padding:10px;margin:7px 0 13px;border:1px solid #c9d1dc;border-radius:7px;font:inherit}
+.adminbody h2{margin:0 0 14px;font-weight:500}
+.adminbody label{display:block;font-size:12px;color:#647384;margin-top:6px}
+.adminbody input,.adminbody textarea,.adminbody select{width:100%;padding:10px;margin:5px 0 11px;border:1px solid #c9d1dc;border-radius:7px;font:inherit}
 .adminbody textarea{min-height:200px}
 .adminbody button{display:inline-block;background:#2569aa;color:#fff;border:0;border-radius:8px;padding:10px 14px;cursor:pointer;margin:5px 5px 5px 0}
 .adminbody .danger{background:#a43d41}
@@ -89,7 +99,13 @@ body.debug .hotspot{outline:2px dashed #ff0;background:#ffff0033}
 <img class="layer" src="assets/4495.png" alt="">
 <div id="iconLayer"></div>
 
-<button class="hotspot" style="left:65.5%;top:9%;width:29%;height:17%" data-open="notes" title="Заметки"></button>
+<!-- notes widget on the desktop: captions are text, editable in the admin panel -->
+<div class="wtext wtitle" id="wTitle" style="left:79.6%;top:10.9%"></div>
+<div class="wtext witem" id="wItem0" style="left:66.5%;top:14.7%"></div>
+<div class="wtext witem" id="wItem1" style="left:66.5%;top:19.1%"></div>
+<div class="wtext witem" id="wItem2" style="left:66.5%;top:23.4%"></div>
+<button class="hotspot" style="left:65.1%;top:9%;width:28.3%;height:16.7%" data-open="notes" title="Заметки"></button>
+
 <button class="hotspot" style="left:31%;top:86%;width:9%;height:10%" id="waBtn" title="WhatsApp"></button>
 <button class="hotspot" style="left:41%;top:86%;width:9%;height:10%" id="emailBtn" title="Email"></button>
 <button class="hotspot" style="left:58%;top:86%;width:8%;height:10%" id="langBtn" title="Языки"></button>
@@ -116,11 +132,10 @@ body.debug .hotspot{outline:2px dashed #ff0;background:#ffff0033}
 
 <div class="window" id="notes">
 <img class="art" src="assets/4517.png" alt="">
-<div class="note-zones">
-<button class="note-zone" data-note="0" aria-label="Новый прайс"></button>
-<button class="note-zone" data-note="1" aria-label="Черновик письма издателям"></button>
-<button class="note-zone" data-note="2" aria-label="Агентствам"></button>
-</div>
+<div class="n-title" id="nTitle"></div>
+<button class="n-btn" id="nBtn0" style="left:11.3%;top:18.1%;width:21.1%;height:8.8%"></button>
+<button class="n-btn" id="nBtn1" style="left:11.8%;top:32.9%;width:20.3%;height:9.3%"></button>
+<button class="n-btn" id="nBtn2" style="left:12.2%;top:46.9%;width:20.1%;height:9.5%"></button>
 <div class="notes-pane"><div class="note-text" id="noteText"></div></div>
 </div>
 
@@ -214,9 +229,17 @@ setFirst($('bookBg'),FILES.bookBg,'book background');
 setFirst($('coverFront'),FILES.coverFront,'front cover');
 setFirst($('coverBack'),FILES.coverBack,'back cover');
 
-let notes=JSON.parse(localStorage.getItem('anna_notes_v2')||'null')||['','',''];
-function renderNotes(){document.querySelectorAll('.note-zone').forEach((z,i)=>z.classList.toggle('sel',i===activeNote));$('noteText').textContent=notes[activeNote]||''}
-document.querySelectorAll('.note-zone').forEach(z=>z.addEventListener('click',e=>{e.stopPropagation();activeNote=Number(z.dataset.note);renderNotes()}));
+/* ===== NOTES: default texts here; editable in the admin panel ===== */
+const NOTES_DEFAULT={title:'Заметки',labels:['Новый прайс','Черновик письма издателю','Агентство'],texts:['','','']};
+let N=Object.assign({},NOTES_DEFAULT,JSON.parse(localStorage.getItem('anna_notes_v3')||'{}'));
+function saveN(){localStorage.setItem('anna_notes_v3',JSON.stringify(N))}
+function renderNoteLabels(){
+  $('wTitle').textContent=N.title;$('nTitle').textContent=N.title;
+  for(let i=0;i<3;i++){$('wItem'+i).textContent=N.labels[i];$('nBtn'+i).textContent=N.labels[i]}
+}
+function renderNotes(){renderNoteLabels();for(let i=0;i<3;i++)$('nBtn'+i).classList.toggle('sel',i===activeNote);$('noteText').textContent=N.texts[activeNote]||''}
+for(let i=0;i<3;i++)$('nBtn'+i).addEventListener('click',e=>{e.stopPropagation();activeNote=i;renderNotes()});
+renderNoteLabels();
 
 let portfolioDone=false;
 async function renderPortfolio(){
@@ -277,8 +300,18 @@ async function loadFiles(){const db=await dbp;const all=await new Promise(res=>{
 $('adminBtn').onclick=e=>{e.stopPropagation();$('admin').classList.add('active');renderAdmin()};
 $('exitAdmin').onclick=()=>$('admin').classList.remove('active');
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{adminTab=b.dataset.tab;renderAdmin()});
+function field(c,labelText,value){const l=document.createElement('label');l.textContent=labelText;const i=document.createElement('input');i.value=value;c.append(l,i);return i}
 function renderAdmin(){document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('sel',b.dataset.tab===adminTab));const c=$('adminBody');c.replaceChildren();const h=document.createElement('h2');h.textContent=TITLES[adminTab];c.append(h);
-if(adminTab==='notes'){const sel=document.createElement('select');['Новый прайс','Черновик письма издателям','Агентствам'].forEach((t,i)=>{const o=document.createElement('option');o.value=i;o.textContent=t;sel.append(o)});sel.value=activeNote;const ta=document.createElement('textarea');const save=document.createElement('button');const fill=()=>{activeNote=Number(sel.value);ta.value=notes[activeNote]||''};sel.onchange=fill;save.textContent='Сохранить';save.onclick=()=>{notes[activeNote]=ta.value;localStorage.setItem('anna_notes_v2',JSON.stringify(notes));renderNotes();toast('Сохранено в этом браузере')};c.append(sel,ta,save);fill();return}
+if(adminTab==='notes'){
+  const iTitle=field(c,'Заголовок (на жёлтой полоске)',N.title);
+  const iL=[0,1,2].map(i=>field(c,'Название кнопки '+(i+1),N.labels[i]));
+  const l=document.createElement('label');l.textContent='Какую заметку редактировать';const sel=document.createElement('select');
+  const fillSel=()=>{sel.replaceChildren();[0,1,2].forEach(i=>{const o=document.createElement('option');o.value=i;o.textContent=iL[i].value||('Кнопка '+(i+1));sel.append(o)});sel.value=activeNote};fillSel();
+  iL.forEach(x=>x.addEventListener('input',fillSel));
+  const ta=document.createElement('textarea');const fill=()=>{activeNote=Number(sel.value);ta.value=N.texts[activeNote]||''};sel.onchange=()=>{N.texts[activeNote]=ta.value;fill()};
+  const save=document.createElement('button');save.textContent='Сохранить';
+  save.onclick=()=>{N.title=iTitle.value;N.labels=iL.map(x=>x.value);N.texts[activeNote]=ta.value;saveN();renderNotes();toast('Сохранено в этом браузере')};
+  c.append(l,sel,ta,save);fill();return}
 const p=document.createElement('p');p.textContent='Файлы сохраняются только в этом браузере.';c.append(p);
 const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.multiple=true;c.append(inp);
 const save=document.createElement('button');save.textContent='Добавить';save.onclick=async()=>{if(!inp.files.length){toast('Сначала выбери файл');return}for(const f of inp.files){await dbPut({id:crypto.randomUUID(),type:adminTab,name:f.name,blob:f})}await loadFiles();toast('Файл добавлен');renderAdmin()};c.append(save);
