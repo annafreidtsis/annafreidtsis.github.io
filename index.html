@@ -23,11 +23,16 @@ body{margin:0;background:#151a22;min-height:100vh;display:flex;flex-direction:co
 .tile img{width:100%;aspect-ratio:1/1;object-fit:contain;background:transparent}
 .tile span{display:block;font-size:12px;padding:4px;overflow-wrap:anywhere}
 .empty{grid-column:1/-1;color:#345;align-self:center;text-align:center;margin-top:20%;font-size:14px}
-.notes-pane{position:absolute;left:35%;top:17%;width:61%;height:64%;background:#e7ffed;z-index:14;padding:2% 2.3%;overflow:auto;font-size:clamp(11px,1.3vw,17px);line-height:1.5;white-space:pre-wrap}
-.notes-buttons{position:absolute;left:12%;top:18%;width:20%;height:48%;display:flex;flex-direction:column;justify-content:center;gap:4%;z-index:17}
-.notes-buttons button{border:0;border-radius:12px;background:#cde7d4e6;color:#1d3a2a;text-align:center;padding:10px 8px;font-size:clamp(9px,1.15vw,15px);cursor:pointer;min-height:18%;box-shadow:0 1px 4px #0002}
-.notes-buttons button.sel{background:#a9d4b8;box-shadow:inset 0 0 0 2px #83bd9a}
-.notes-heading{font-weight:600;margin-bottom:16px}
+
+/* NOTES: invisible click zones over the drawn buttons, editable text on the right */
+.note-zones{position:absolute;left:12%;top:18%;width:20%;height:48%;display:flex;flex-direction:column;z-index:17}
+.note-zone{flex:1;border:0;background:transparent;color:transparent;font-size:0;cursor:pointer;border-radius:14px}
+.note-zone:hover{background:#ffffff22}
+.note-zone.sel{background:#ffffff2a}
+.notes-pane{position:absolute;left:35%;top:17%;width:61%;height:64%;z-index:14;display:flex;flex-direction:column}
+.note-title{border:0;background:transparent;font:600 clamp(12px,1.5vw,20px) Arial;color:#192c33;padding:2% 2.3% 0;outline:none}
+.note-text{flex:1;border:0;background:transparent;resize:none;padding:1% 2.3% 2%;font:clamp(11px,1.3vw,17px)/1.5 Arial;color:#192c33;outline:none}
+
 .portfolio-view{position:absolute;left:9%;top:9%;width:84%;height:82%;display:flex;overflow:hidden;background:#fff;z-index:15;border-radius:4px}
 .thumbs{width:16%;background:#202020;overflow-y:auto;flex-shrink:0;padding:10px 7px;display:flex;flex-direction:column;gap:10px}
 .thumbs button{padding:3px;background:#333;border:2px solid transparent;border-radius:5px;cursor:pointer}
@@ -37,14 +42,14 @@ body{margin:0;background:#151a22;min-height:100vh;display:flex;flex-direction:co
 .docscroll img{display:block;width:100%;max-width:850px;height:auto;margin:0 auto 10px;background:#fff;box-shadow:0 2px 6px #0007}
 .docbar{position:absolute;right:9%;top:5%;z-index:20;display:flex;gap:8px}
 .docbar button,.docbar a{border:0;border-radius:7px;background:#ffffffdf;color:#222;padding:6px 9px;cursor:pointer;font-size:12px;text-decoration:none}
-.close{position:absolute;right:5%;top:4.5%;z-index:40;border:0;border-radius:50%;background:#16222dd9;color:#fff;width:34px;height:34px;font-size:23px;cursor:pointer}
-.book-spread{position:absolute;inset:0;z-index:14;pointer-events:none}
-.bookpage{position:absolute;top:23%;height:57%;width:30%;display:flex;align-items:center;justify-content:center}
-.bookpage.left{left:17.5%}.bookpage.right{left:52.5%}
-.bookpage img{max-width:100%;max-height:100%;object-fit:contain;display:block;box-shadow:0 1px 5px #0003}
-.bookzone{position:absolute;top:15%;height:70%;width:36%;border:0;background:transparent;cursor:pointer;z-index:16}
+
+/* BOOK: one page at a time inside the frame */
+.bookpage{position:absolute;left:18%;top:23%;width:64%;height:57%;display:flex;align-items:center;justify-content:center;z-index:14;pointer-events:none}
+.bookpage img{max-width:100%;max-height:100%;object-fit:contain;display:block;box-shadow:0 1px 6px #0004}
+.bookzone{position:absolute;top:15%;height:72%;width:36%;border:0;background:transparent;cursor:pointer;z-index:16}
 .bookzone.l{left:14%}.bookzone.r{left:50%}
 .bookcount{position:absolute;bottom:7%;left:50%;transform:translateX(-50%);font-size:clamp(10px,1.2vw,14px);color:#4a6670;z-index:16;pointer-events:none}
+
 .lightbox{position:absolute;inset:0;z-index:30;background:#050505f0;display:none;align-items:center;justify-content:center}
 .lightbox.active{display:flex}
 .lightbox img{max-width:83%;max-height:88%;object-fit:contain}
@@ -58,8 +63,7 @@ body{margin:0;background:#151a22;min-height:100vh;display:flex;flex-direction:co
 .adminnav button.sel{background:#406d98}
 .adminbody{flex:1;padding:24px;overflow:auto}
 .adminbody h2{margin:0 0 14px}
-.adminbody input,.adminbody textarea{width:100%;padding:10px;margin:7px 0 13px;border:1px solid #c9d1dc;border-radius:7px;font:inherit}
-.adminbody textarea{min-height:180px}
+.adminbody input{width:100%;padding:10px;margin:7px 0 13px;border:1px solid #c9d1dc;border-radius:7px;font:inherit}
 .adminbody button{display:inline-block;background:#2569aa;color:#fff;border:0;border-radius:8px;padding:10px 14px;cursor:pointer;margin:5px 5px 5px 0}
 .adminbody .danger{background:#a43d41}
 .adminbody .entry{padding:8px;border-bottom:1px solid #ddd;display:flex;justify-content:space-between;gap:10px}
@@ -67,7 +71,7 @@ body{margin:0;background:#151a22;min-height:100vh;display:flex;flex-direction:co
 .footer{font-size:12px;color:#b3bfce;max-width:1120px;margin-top:10px;text-align:center}
 .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#102331;color:#fff;padding:11px 20px;border-radius:12px;z-index:100;display:none}
 .mobilehint{display:none}
-@media(max-width:650px){body{padding:10px 4px}.tablet{border-width:5px;border-radius:14px;width:99vw}.top{font-size:10px}.top button,.top a{padding:5px}.mobilehint{display:block;color:#e4d69a;font-size:11px;margin:7px}.close{width:24px;height:24px;font-size:17px}.folder-content{gap:4px;padding:3px}.tile span{font-size:8px}.notes-pane{font-size:8px}.notes-buttons button{font-size:8px;padding:4px}.adminnav{padding:7px;width:31%}.adminnav button{padding:7px;font-size:10px}.adminbody{padding:9px;font-size:12px}.adminbody textarea{min-height:100px}.thumbs{padding:4px}.docscroll{padding:4px}}
+@media(max-width:650px){body{padding:10px 4px}.tablet{border-width:5px;border-radius:14px;width:99vw}.top{font-size:10px}.top button,.top a{padding:5px}.mobilehint{display:block;color:#e4d69a;font-size:11px;margin:7px}.folder-content{gap:4px;padding:3px}.tile span{font-size:8px}.adminnav{padding:7px;width:31%}.adminnav button{padding:7px;font-size:10px}.adminbody{padding:9px;font-size:12px}.thumbs{padding:4px}.docscroll{padding:4px}}
 </style>
 </head>
 <body>
@@ -107,19 +111,23 @@ body{margin:0;background:#151a22;min-height:100vh;display:flex;flex-direction:co
 
 <div class="window" id="book">
 <img class="art" src="assets/book-bg.jpg" alt="">
-<div class="book-spread">
-<div class="bookpage left"><img id="bookL" alt=""></div>
-<div class="bookpage right"><img id="bookR" alt=""></div>
-</div>
+<div class="bookpage"><img id="bookImg" alt=""></div>
 <button class="bookzone l" id="bookPrev" title="Назад"></button>
 <button class="bookzone r" id="bookNext" title="Вперёд"></button>
 <div class="bookcount" id="bookCount"></div>
 </div>
 
 <div class="window" id="notes">
-<img class="art" src="assets/4517.png">
-<div class="notes-buttons" id="noteButtons"></div>
-<div class="notes-pane"><div class="notes-heading" id="noteHeading"></div><div id="noteText"></div></div>
+<img class="art" src="assets/4517.png" alt="">
+<div class="note-zones" id="noteZones">
+<button class="note-zone" data-note="0" aria-label="Новый прайс"></button>
+<button class="note-zone" data-note="1" aria-label="Черновик письма издателям"></button>
+<button class="note-zone" data-note="2" aria-label="Агентствам"></button>
+</div>
+<div class="notes-pane">
+<input class="note-title" id="noteTitle" aria-label="Название заметки">
+<textarea class="note-text" id="noteText" placeholder="Текст заметки..."></textarea>
+</div>
 </div>
 
 <div class="window" id="portfolio">
@@ -130,7 +138,7 @@ body{margin:0;background:#151a22;min-height:100vh;display:flex;flex-direction:co
 
 <div class="window" id="video">
 <img class="art" src="assets/folder-blank.png">
-<div class="folder-content" style="display:grid;place-content:center;text-align:center"><div style="font-size:40px">▶</div><p>Видео пока не загружены</p><video id="videoPlayer" controls style="display:none;max-width:100%;max-height:50vh"></video></div>
+<div class="folder-content" style="display:grid;place-content:center;text-align:center"><div style="font-size:40px">▶</div><p>Видео пока не загружены</p></div>
 </div>
 
 <div class="lightbox" id="lightbox">
@@ -149,7 +157,6 @@ body{margin:0;background:#151a22;min-height:100vh;display:flex;flex-direction:co
 <button data-tab="characters">Персонажи</button>
 <button data-tab="personal">Личное</button>
 <button data-tab="photos">Фото</button>
-<button data-tab="notes">Заметки</button>
 <button id="exitAdmin">← Вернуться</button>
 </div>
 <div class="adminbody" id="adminBody"></div>
@@ -161,32 +168,35 @@ body{margin:0;background:#151a22;min-height:100vh;display:flex;flex-direction:co
 
 <script>
 const $=id=>document.getElementById(id);
-let current=null,activeNote=0,photoIndex=0,pdfScale=100,adminTab='ideas';
+let current=null,photoIndex=0,pdfScale=100,adminTab='ideas',activeNote=0;
 const folders={ideas:[],brands:[],sketches:[],characters:[],personal:[],photos:[]};
-const defaultNotes=[{title:'Новый прайс',text:''},{title:'Черновик письма издателям',text:''},{title:'Агентствам',text:''}];
-let notes=JSON.parse(localStorage.getItem('ocean_notes')||'null')||defaultNotes;
-const saveNotes=()=>localStorage.setItem('ocean_notes',JSON.stringify(notes));
 function toast(t){const x=$('toast');x.textContent=t;x.style.display='block';setTimeout(()=>x.style.display='none',2600)}
 
-let bookPages=[],bookSpread=0;
+/* NOTES */
+const defaultNotes=[{title:'Новый прайс',text:''},{title:'Черновик письма издателям',text:''},{title:'Агентствам',text:''}];
+let notes=JSON.parse(localStorage.getItem('anna_notes')||'null')||defaultNotes;
+function renderNotes(){document.querySelectorAll('.note-zone').forEach((z,i)=>z.classList.toggle('sel',i===activeNote));$('noteTitle').value=notes[activeNote].title;$('noteText').value=notes[activeNote].text}
+document.querySelectorAll('.note-zone').forEach(z=>z.addEventListener('click',e=>{e.stopPropagation();activeNote=Number(z.dataset.note);renderNotes()}));
+$('noteTitle').addEventListener('input',()=>{notes[activeNote].title=$('noteTitle').value;localStorage.setItem('anna_notes',JSON.stringify(notes))});
+$('noteText').addEventListener('input',()=>{notes[activeNote].text=$('noteText').value;localStorage.setItem('anna_notes',JSON.stringify(notes))});
+
+/* BOOK: one page at a time */
+let bookPages=[],bookIndex=0;
 const bookUrl=i=>'book/'+String(i).padStart(2,'0')+'.jpg';
 async function loadBook(){if(bookPages.length)return;for(let i=1;i<=300;i++){const ok=await new Promise(r=>{const im=new Image();im.onload=()=>r(true);im.onerror=()=>r(false);im.src=bookUrl(i)});if(!ok)break;bookPages.push(bookUrl(i))}}
-function spreadPages(n){return n===0?[null,bookPages[0]]:[bookPages[2*n-1]||null,bookPages[2*n]||null]}
-function maxSpread(){return Math.max(0,Math.ceil((bookPages.length-1)/2))}
-function renderBook(){const [l,r]=spreadPages(bookSpread);const L=$('bookL'),R=$('bookR');L.style.visibility=l?'visible':'hidden';R.style.visibility=r?'visible':'hidden';if(l)L.src=l;if(r)R.src=r;$('bookCount').textContent=bookPages.length?(bookSpread+1)+' / '+(maxSpread()+1):'Страницы не найдены'}
-async function openBook(){bookSpread=0;await loadBook();renderBook()}
-function bookStep(d){const n=bookSpread+d;if(n<0||n>maxSpread())return;bookSpread=n;renderBook()}
+function renderBook(){const im=$('bookImg');if(!bookPages.length){im.style.visibility='hidden';$('bookCount').textContent='Страницы не найдены';return}im.style.visibility='visible';im.src=bookPages[bookIndex];$('bookCount').textContent=(bookIndex+1)+' / '+bookPages.length}
+async function openBook(){bookIndex=0;await loadBook();renderBook()}
+function bookStep(d){const n=bookIndex+d;if(n<0||n>=bookPages.length)return;bookIndex=n;renderBook()}
 $('bookPrev').addEventListener('click',e=>{e.stopPropagation();bookStep(-1)});
 $('bookNext').addEventListener('click',e=>{e.stopPropagation();bookStep(1)});
 
-function openWin(id){document.querySelectorAll('.window').forEach(w=>w.classList.remove('active'));$(id).classList.add('active');current=id;if(id==='book')openBook();if(id==='notes')renderNotes();if(id==='portfolio')renderPortfolio();if(id==='video')renderVideo();if(folders.hasOwnProperty(id))renderFolder(id)}
-function closeAll(){document.querySelectorAll('.window').forEach(w=>w.classList.remove('active'));$('admin').classList.remove('active');$('lightbox').classList.remove('active');const v=$('videoPlayer');if(v)v.pause();current=null}
+function openWin(id){document.querySelectorAll('.window').forEach(w=>w.classList.remove('active'));$(id).classList.add('active');current=id;if(id==='book')openBook();if(id==='notes')renderNotes();if(id==='portfolio')renderPortfolio();if(folders.hasOwnProperty(id))renderFolder(id)}
+function closeAll(){document.querySelectorAll('.window').forEach(w=>w.classList.remove('active'));$('admin').classList.remove('active');$('lightbox').classList.remove('active');current=null}
 document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();openWin(b.dataset.open)}));
 $('homeBtn').addEventListener('click',closeAll);
 document.addEventListener('click',e=>{if(!current)return;if(e.target.closest('.admin')||e.target.closest('.lightbox'))return;if(e.target.classList.contains('window')||!e.target.closest('.window.active'))closeAll()});
 
 function renderFolder(id){const c=$(id+'Content');if(!c)return;c.replaceChildren();const arr=folders[id];if(!arr.length){c.innerHTML='<div class="empty">Здесь пока нет работ.</div>';return}arr.forEach((item,i)=>{const b=document.createElement('button');b.className='tile';const img=document.createElement('img');img.src=item.url;const span=document.createElement('span');span.textContent=item.name;b.append(img,span);b.addEventListener('click',e=>{e.stopPropagation();showLight(arr,i)});c.append(b)})}
-function renderNotes(){const b=$('noteButtons');b.replaceChildren();notes.forEach((n,i)=>{const x=document.createElement('button');x.textContent=n.title;x.className=i===activeNote?'sel':'';x.addEventListener('click',e=>{e.stopPropagation();activeNote=i;renderNotes()});b.append(x)});$('noteHeading').textContent=notes[activeNote].title;$('noteText').textContent=notes[activeNote].text||'Текст пока не добавлен.'}
 let lightItems=[];
 function showLight(arr,i){lightItems=arr;photoIndex=i;$('lightImg').src=arr[i].url;$('lightbox').classList.add('active')}
 function stepLight(d){if(!lightItems.length)return;photoIndex=(photoIndex+d+lightItems.length)%lightItems.length;$('lightImg').src=lightItems[photoIndex].url}
@@ -200,16 +210,15 @@ $('pdfZoomOut').onclick=e=>{e.stopPropagation();pdfScale=Math.max(55,pdfScale-15
 $('waBtn').onclick=e=>{e.stopPropagation();toast('WhatsApp: номер будет подключён перед публикацией')};
 $('emailBtn').onclick=()=>location.href='mailto:freidtsis.art@gmail.com';
 $('langBtn').onclick=e=>{e.stopPropagation();toast('Переключение языков будет подключено позже')};
-function renderVideo(){const v=$('videoPlayer');if(window.videoURL){v.src=window.videoURL;v.style.display='block'}else v.style.display='none'}
+
 const dbp=new Promise((res,rej)=>{const r=indexedDB.open('anna-portfolio',1);r.onupgradeneeded=()=>r.result.createObjectStore('files',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 async function dbPut(o){const db=await dbp;return new Promise((res,rej)=>{const t=db.transaction('files','readwrite');t.objectStore('files').put(o);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
 async function dbDelete(id){const db=await dbp;return new Promise(res=>{const t=db.transaction('files','readwrite');t.objectStore('files').delete(id);t.oncomplete=res})}
 async function loadFiles(){const db=await dbp;const all=await new Promise(res=>{const t=db.transaction('files','readonly'),r=t.objectStore('files').getAll();r.onsuccess=()=>res(r.result)});Object.keys(folders).forEach(k=>{folders[k]=all.filter(x=>x.type===k).map(x=>({...x,url:URL.createObjectURL(x.blob)}))})}
-$('adminBtn').onclick=()=>{$('admin').classList.add('active');renderAdmin()};
+$('adminBtn').onclick=e=>{e.stopPropagation();$('admin').classList.add('active');renderAdmin()};
 $('exitAdmin').onclick=()=>$('admin').classList.remove('active');
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{adminTab=b.dataset.tab;renderAdmin()});
-function renderAdmin(){document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('sel',b.dataset.tab===adminTab));const c=$('adminBody');c.replaceChildren();const h=document.createElement('h2');h.textContent={ideas:'Идеи книг',brands:'Идеи для брендов',sketches:'Наброски',characters:'Персонажи',personal:'Личное',photos:'Фото',notes:'Редактор заметок'}[adminTab];c.append(h);
-if(adminTab==='notes'){const sel=document.createElement('select');sel.style.cssText='padding:10px;width:100%';notes.forEach((n,i)=>{const o=document.createElement('option');o.value=i;o.textContent=n.title;sel.append(o)});sel.value=activeNote;const title=document.createElement('input'),body=document.createElement('textarea'),save=document.createElement('button');const fill=()=>{activeNote=Number(sel.value);title.value=notes[activeNote].title;body.value=notes[activeNote].text};sel.onchange=fill;save.textContent='Сохранить заметку';save.onclick=()=>{notes[activeNote]={title:title.value,text:body.value};saveNotes();renderNotes();toast('Заметка сохранена в этом браузере')};c.append(sel,title,body,save);fill();return}
+function renderAdmin(){document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('sel',b.dataset.tab===adminTab));const c=$('adminBody');c.replaceChildren();const h=document.createElement('h2');h.textContent={ideas:'Идеи книг',brands:'Идеи для брендов',sketches:'Наброски',characters:'Персонажи',personal:'Личное',photos:'Фото'}[adminTab];c.append(h);
 const p=document.createElement('p');p.textContent='Файлы сохраняются только в этом браузере.';c.append(p);
 const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.multiple=true;c.append(inp);
 const save=document.createElement('button');save.textContent='Добавить';save.onclick=async()=>{if(!inp.files.length){toast('Сначала выбери файл');return}for(const f of inp.files){await dbPut({id:crypto.randomUUID(),type:adminTab,name:f.name,blob:f})}await loadFiles();toast('Файл добавлен');renderAdmin()};c.append(save);
