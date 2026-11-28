@@ -276,7 +276,9 @@ const MATCH={
  coverFront:n=>has(n,'fish','cover')&&!n.includes('bg')&&/front/.test(n),
  coverBack:n=>has(n,'fish','cover')&&!n.includes('bg')&&/back/.test(n)
 };
-/* clean:true = a white (or opaque light) frame around the picture is removed automatically */
+/* geo: all numbers are fractions of the book window, measured on the backing picture
+   px/py = centre of the page area, pageH/pageMaxW = its size
+   cx/cy = centre of the whole backing, backingH = its height (covers get the same height) */
 const BOOKS={
  monkey:{
   dir:'book', first:3,
@@ -290,7 +292,7 @@ const BOOKS={
   bgCover:variants('fish-bg-cover'), bgPages:variants('fish-bg-pages','fish-bg-page','fish-pages-bg','fish-page-bg'), bgBack:variants('fish-bg-back'),
   spine:variants('fish-spine-shadow'),
   coverFront:variants('fish-cover-front'), coverBack:variants('fish-cover-back'),
-  geo:{px:0.514,py:0.520,pageH:0.578,pageMaxW:0.6815,cx:0.519,cy:0.5195,backingH:0.6315}
+  geo:{px:0.5108,py:0.523,pageH:0.566,pageMaxW:0.868,cx:0.513,cy:0.5234,backingH:0.604}
  }
 };
 let CUR=BOOKS.monkey;
@@ -303,7 +305,6 @@ const FILES={
 const probe=u=>new Promise(r=>{const im=new Image();im.onload=()=>r(true);im.onerror=()=>r(false);im.src=u});
 async function firstOf(list){const res=await Promise.all(list.map(probe));const k=res.indexOf(true);return k<0?null:list[k]}
 
-/* removes a light frame that touches the picture edge: only pixels connected to the border are cleared */
 const cleanCache={};
 function cleanedUrl(u){
   if(cleanCache[u])return cleanCache[u];
@@ -326,7 +327,6 @@ function cleanedUrl(u){
           if(px>0)push(px-1,py);if(px<w-1)push(px+1,py);
           if(py>0)push(px,py-1);if(py<h-1)push(px,py+1);
         }
-        /* soften the edge: also clear light pixels right next to the removed area */
         const grow=new Uint8Array(seen);
         for(let py=1;py<h-1;py++)for(let px=1;px<w-1;px++){
           const k=py*w+px;if(seen[k])continue;const i=k*4;
@@ -417,7 +417,6 @@ async function renderPortfolio(){
   portfolioDone=count>0;
 }
 
-/* ===== book logic ===== */
 let bookPages=[],state=0,pageRatio=0,pagesReady=Promise.resolve(),loadToken=0;
 const EXTS=['png','jpg','jpeg','webp','PNG','JPG','JPEG'];
 const IMG_RE=/\.(png|jpe?g|webp)$/i;
