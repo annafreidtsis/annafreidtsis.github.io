@@ -8,7 +8,6 @@
 :root{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;font-weight:400;color:#192c33}
 button,input,textarea,select{font-family:inherit;font-weight:inherit}
 *{box-sizing:border-box;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
-/* no visible click/focus frames anywhere on the desktop */
 .tablet button,.tablet a,.tablet img,.tablet div{outline:none!important}
 .tablet button:focus,.tablet button:focus-visible,.tablet button:active{outline:none!important;box-shadow:none}
 .tablet button{-webkit-appearance:none;appearance:none}
@@ -43,8 +42,9 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 .notes-pane{position:absolute;left:35.5%;top:15%;width:60.5%;height:70%;z-index:14;overflow:auto;padding:1.2% 1.5%}
 .note-text{font-size:1.35cqw;font-weight:400;line-height:1.5;white-space:pre-wrap;color:#232b25;user-select:text;-webkit-user-select:text}
 
-.pdf-view{position:absolute;left:9%;top:9%;width:84%;height:82%;z-index:15;background:transparent;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
-.pdf-view img{display:block;width:min(94%,900px);height:auto;margin:0 auto 10px}
+/* portfolio pages: fitted inside the plate with a gap on every side */
+.pdf-view{position:absolute;left:11%;top:10%;width:78%;height:74%;z-index:15;background:transparent;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;border-radius:6px}
+.pdf-view img{display:block;width:100%;height:auto;margin:0 0 8px}
 .pdf-msg{color:#345;text-align:center;padding:30px;font-size:14px}
 
 .bookstage{position:absolute;inset:0;pointer-events:none}
@@ -181,7 +181,6 @@ if(location.search.includes('debug'))document.body.classList.add('debug');
 let current=null,photoIndex=0,adminTab='notes',activeNote=0;
 const folders={ideas:[],brands:[],sketches:[],characters:[],personal:[],photos:[]};
 function toast(t){const x=$('toast');x.textContent=t;x.style.display='block';setTimeout(()=>x.style.display='none',2600)}
-/* remove focus frame after every click */
 document.addEventListener('mouseup',e=>{const b=e.target.closest('button');if(b&&b.closest('.tablet'))b.blur()});
 
 const IMG_W=1420,IMG_H=1080;
