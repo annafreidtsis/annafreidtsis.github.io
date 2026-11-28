@@ -28,8 +28,8 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 .window{position:absolute;inset:0;z-index:10;display:none}
 .window.active{display:block}
 .window .art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-/* folder title: twice as large, same visual centre */
-.wintitle{position:absolute;top:7.05%;left:29%;transform:translateY(-50%);font-size:3.2cqw;font-weight:500;line-height:1.2;white-space:nowrap;z-index:15;display:none;color:#192c33}
+/* folder title: centred on the denser white strip (moved down) */
+.wintitle{position:absolute;top:8.6%;left:29%;transform:translateY(-50%);font-size:3.2cqw;font-weight:500;line-height:1.2;white-space:nowrap;z-index:15;display:none;color:#192c33}
 .wintitle.show{display:block}
 .folder-content{position:absolute;left:29%;top:16%;width:61%;height:65%;overflow:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-content:start;padding:12px;z-index:14}
 .tile{background:#ffffffb0;border:0;border-radius:8px;padding:6px;cursor:pointer;text-align:left;color:#223}
@@ -43,11 +43,11 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 .notes-pane{position:absolute;left:35.5%;top:15%;width:60.5%;height:70%;z-index:14;overflow:auto;padding:1.2% 1.5%}
 .note-text{font-size:1.35cqw;font-weight:400;line-height:1.5;white-space:pre-wrap;color:#232b25;user-select:text;-webkit-user-select:text}
 
-.pdf-view{position:absolute;left:13%;top:12%;width:74%;height:69%;z-index:15;background:transparent;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;border-radius:6px}
+/* portfolio pages: moved down a little so top and bottom gaps are even */
+.pdf-view{position:absolute;left:13%;top:13.4%;width:74%;height:71%;z-index:15;background:transparent;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;border-radius:6px}
 .pdf-view img{display:block;width:100%;height:auto;margin:0 0 8px}
 .pdf-msg{color:#345;text-align:center;padding:30px;font-size:14px}
 
-/* language menu: only the card and its buttons catch clicks; the rest of the screen stays free */
 .langmenu{position:absolute;inset:0;z-index:40;display:none;pointer-events:none}
 .langmenu.active{display:block}
 .l-card{position:absolute;left:45.3%;top:68.4%;width:20.9%;height:16.7%;pointer-events:auto;z-index:1}
@@ -217,7 +217,6 @@ es:{portfolio_word:'Portafolio',home:'Escritorio',admin:'⚙ Panel de administra
  wa:'WhatsApp: el número se añadirá antes de publicar',nostorage:'El almacenamiento del navegador no está disponible',
  adm_title:'⚙ Gestión',adm_back:'← Volver',adm_note_title:'Título (en la franja amarilla)',adm_btn:'Nombre del botón ',adm_which:'Qué nota editar',adm_save:'Guardar',adm_saved:'Guardado en este navegador',adm_editlang:'Idioma en edición: ',adm_files:'Los archivos se guardan solo en este navegador.',adm_add:'Añadir',adm_pick:'Primero elige un archivo',adm_added:'Archivo añadido',adm_del:'Eliminar',adm_button:'Botón '}
 };
-/* English is always the default on every visit */
 let LANG='en';
 const t=k=>(T[LANG]&&T[LANG][k]!==undefined)?T[LANG][k]:T.en[k];
 
@@ -309,7 +308,6 @@ function applyLang(){
 document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',e=>{
   e.stopPropagation();LANG=b.dataset.lang;applyLang();$('langMenu').classList.remove('active')}));
 $('langBtn').addEventListener('click',e=>{e.stopPropagation();$('langMenu').classList.toggle('active')});
-/* click on any free space closes the language menu */
 document.addEventListener('click',e=>{if(!e.target.closest('#langMenu'))$('langMenu').classList.remove('active')});
 
 let portfolioDone=false;
