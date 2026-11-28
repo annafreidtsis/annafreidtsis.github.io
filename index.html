@@ -24,23 +24,23 @@ body{margin:0;background:#151a22;min-height:100vh;display:flex;flex-direction:co
 .tile span{display:block;font-size:12px;padding:4px;overflow-wrap:anywhere}
 .empty{grid-column:1/-1;color:#345;align-self:center;text-align:center;margin-top:20%;font-size:14px}
 
+/* NOTES (read-only for visitors) */
 .note-zones{position:absolute;left:12%;top:18%;width:20%;height:48%;display:flex;flex-direction:column;z-index:17}
 .note-zone{flex:1;border:0;background:transparent;color:transparent;font-size:0;cursor:pointer;border-radius:14px}
 .note-zone:hover{background:#ffffff22}
 .note-zone.sel{background:#ffffff2a}
-.notes-pane{position:absolute;left:35%;top:17%;width:61%;height:64%;z-index:14;display:flex;flex-direction:column}
-.note-title{border:0;background:transparent;font:600 clamp(12px,1.5vw,20px) Arial;color:#192c33;padding:2% 2.3% 0;outline:none}
-.note-text{flex:1;border:0;background:transparent;resize:none;padding:1% 2.3% 2%;font:clamp(11px,1.3vw,17px)/1.5 Arial;color:#192c33;outline:none}
+.notes-pane{position:absolute;left:35%;top:17%;width:61%;height:64%;z-index:14;overflow:auto;padding:2% 2.3%}
+.note-title{font-weight:600;font-size:clamp(12px,1.5vw,20px);margin-bottom:14px;color:#192c33}
+.note-text{font-size:clamp(11px,1.3vw,17px);line-height:1.5;white-space:pre-wrap;color:#192c33}
 
-/* PORTFOLIO: scrollable PDF */
+/* PORTFOLIO: vertical scroll of JPG pages */
 .pdf-view{position:absolute;left:9%;top:9%;width:84%;height:82%;z-index:15;background:#3a3f47;border-radius:4px;overflow-y:auto;overflow-x:hidden;padding:12px 0;-webkit-overflow-scrolling:touch}
-.pdf-view canvas{display:block;width:min(94%,900px);height:auto;margin:0 auto 12px;background:#fff;box-shadow:0 2px 8px #0008}
+.pdf-view img{display:block;width:min(94%,900px);height:auto;margin:0 auto 12px;background:#fff;box-shadow:0 2px 8px #0008}
 .pdf-msg{color:#e5eaf0;text-align:center;padding:30px;font-size:14px}
-.pdf-msg a{color:#f5d759}
-.docbar{position:absolute;right:9%;top:5%;z-index:20;display:flex;gap:8px}
-.docbar a{border:0;border-radius:7px;background:#ffffffdf;color:#222;padding:6px 9px;font-size:12px;text-decoration:none}
 
-.bookpage{position:absolute;left:18%;top:23%;width:64%;height:57%;display:flex;align-items:center;justify-content:center;z-index:14;pointer-events:none}
+/* BOOK */
+.bookbg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
+.bookpage{position:absolute;left:19%;top:24%;width:62%;height:55%;display:flex;align-items:center;justify-content:center;z-index:14;pointer-events:none}
 .bookpage img{max-width:100%;max-height:100%;object-fit:contain;display:block;box-shadow:0 1px 6px #0004}
 .bookzone{position:absolute;top:15%;height:72%;width:36%;border:0;background:transparent;cursor:pointer;z-index:16}
 .bookzone.l{left:14%}.bookzone.r{left:50%}
@@ -106,7 +106,7 @@ body{margin:0;background:#151a22;min-height:100vh;display:flex;flex-direction:co
 <div class="window" id="photos"><img class="art" src="assets/folder-blank.png"><div class="folder-content" id="photosContent"></div></div>
 
 <div class="window" id="book">
-<img class="art" src="assets/book-bg.jpg" alt="">
+<img class="bookbg" id="bookBg" alt="">
 <div class="bookpage"><img id="bookImg" alt=""></div>
 <button class="bookzone l" id="bookPrev" title="Назад"></button>
 <button class="bookzone r" id="bookNext" title="Вперёд"></button>
@@ -115,21 +115,20 @@ body{margin:0;background:#151a22;min-height:100vh;display:flex;flex-direction:co
 
 <div class="window" id="notes">
 <img class="art" src="assets/4517.png" alt="">
-<div class="note-zones" id="noteZones">
+<div class="note-zones">
 <button class="note-zone" data-note="0" aria-label="Новый прайс"></button>
 <button class="note-zone" data-note="1" aria-label="Черновик письма издателям"></button>
 <button class="note-zone" data-note="2" aria-label="Агентствам"></button>
 </div>
 <div class="notes-pane">
-<input class="note-title" id="noteTitle" aria-label="Название заметки">
-<textarea class="note-text" id="noteText" placeholder="Текст заметки..."></textarea>
+<div class="note-title" id="noteTitle"></div>
+<div class="note-text" id="noteText"></div>
 </div>
 </div>
 
 <div class="window" id="portfolio">
 <img class="art" src="assets/4520.png" alt="">
 <div class="pdf-view" id="pdfView"></div>
-<div class="docbar"><a href="assets/portfolio.pdf" target="_blank">Открыть PDF</a></div>
 </div>
 
 <div class="window" id="video">
@@ -162,48 +161,53 @@ body{margin:0;background:#151a22;min-height:100vh;display:flex;flex-direction:co
 <div class="footer">Портфолио Anna Freidtsis</div>
 <div class="toast" id="toast"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 let current=null,photoIndex=0,adminTab='ideas',activeNote=0;
 const folders={ideas:[],brands:[],sketches:[],characters:[],personal:[],photos:[]};
 function toast(t){const x=$('toast');x.textContent=t;x.style.display='block';setTimeout(()=>x.style.display='none',2600)}
 
-/* NOTES */
-const defaultNotes=[{title:'Новый прайс',text:''},{title:'Черновик письма издателям',text:''},{title:'Агентствам',text:''}];
-let notes=JSON.parse(localStorage.getItem('anna_notes')||'null')||defaultNotes;
-function renderNotes(){document.querySelectorAll('.note-zone').forEach((z,i)=>z.classList.toggle('sel',i===activeNote));$('noteTitle').value=notes[activeNote].title;$('noteText').value=notes[activeNote].text}
-document.querySelectorAll('.note-zone').forEach(z=>z.addEventListener('click',e=>{e.stopPropagation();activeNote=Number(z.dataset.note);renderNotes()}));
-$('noteTitle').addEventListener('input',()=>{notes[activeNote].title=$('noteTitle').value;localStorage.setItem('anna_notes',JSON.stringify(notes))});
-$('noteText').addEventListener('input',()=>{notes[activeNote].text=$('noteText').value;localStorage.setItem('anna_notes',JSON.stringify(notes))});
+/* ===== NOTES: edit the text here (between the backticks). Visitors cannot change it. ===== */
+const NOTES=[
+{title:'Новый прайс',text:`Цены на отдельную иллюстрацию (как в портфолио)
+120€ (если надо срочно 48 часов, то 180€)
 
-/* PORTFOLIO PDF: render all pages, scroll down like a normal PDF */
-let pdfLoaded=false;
-async function renderPdf(){
-  const box=$('pdfView');
-  if(pdfLoaded)return;
-  box.innerHTML='<div class="pdf-msg">Загрузка PDF…</div>';
-  try{
-    if(typeof pdfjsLib==='undefined')throw new Error('no pdfjs');
-    pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-    const pdf=await pdfjsLib.getDocument('assets/portfolio.pdf').promise;
-    box.replaceChildren();
-    const scale=Math.min(2,(window.devicePixelRatio||1)*1.4);
-    for(let n=1;n<=pdf.numPages;n++){
-      const page=await pdf.getPage(n);
-      const vp=page.getViewport({scale:scale*1.2});
-      const cv=document.createElement('canvas');
-      cv.width=vp.width;cv.height=vp.height;
-      box.append(cv);
-      await page.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
-    }
-    pdfLoaded=true;
-  }catch(err){
-    box.innerHTML='<div class="pdf-msg">Не удалось показать PDF здесь.<br><a href="assets/portfolio.pdf" target="_blank">Открыть PDF в новой вкладке</a></div>';
+Цены для издателя на книги:
+Зависит от объема и лицензии
+Минимальный минимум 80€ за иллюстрацию при условии большого объема работы, не исключительной лицензии, не загруженной деталями картинки.
+
+За стандартные простые 12 разворотов плюс обложка, титул, форзац, в моей технике с эскизами раскадровками 3 раунда правок 3500€
+
+Сложные иллюстрации с большим количеством деталей и версткой
+Минимум 4500 за стандартный объем, индивидуально обсуждается количество персонажей, количество иллюстраций без фона и иллюстративных вставок
+
+Дополнительные правки оплачиваются отдельно
+
+Открыта к предложениям с роялти, тут индивидуально обсуждаем аванс и процент, планируемый первый тираж, сроки лицензии`},
+{title:'Черновик письма издателям',text:``},
+{title:'Агентствам',text:``}
+];
+function renderNotes(){document.querySelectorAll('.note-zone').forEach((z,i)=>z.classList.toggle('sel',i===activeNote));$('noteTitle').textContent=NOTES[activeNote].title;$('noteText').textContent=NOTES[activeNote].text}
+document.querySelectorAll('.note-zone').forEach(z=>z.addEventListener('click',e=>{e.stopPropagation();activeNote=Number(z.dataset.note);renderNotes()}));
+
+/* ===== PORTFOLIO: JPG pages pages/01.jpg, 02.jpg ... scroll down ===== */
+let portfolioDone=false;
+async function renderPortfolio(){
+  if(portfolioDone)return;
+  const box=$('pdfView');box.innerHTML='<div class="pdf-msg">Загрузка…</div>';
+  let count=0;box.replaceChildren();
+  for(let i=1;i<=300;i++){
+    const url='pages/'+String(i).padStart(2,'0')+'.jpg';
+    const ok=await new Promise(r=>{const im=new Image();im.onload=()=>{im.alt='Страница '+i;box.append(im);r(true)};im.onerror=()=>r(false);im.src=url});
+    if(!ok)break;count++;
   }
+  if(!count)box.innerHTML='<div class="pdf-msg">Страницы портфолио не найдены (папка pages).</div>';
+  portfolioDone=count>0;
 }
 
-/* BOOK */
+/* ===== BOOK ===== */
+const BOOK_BG=['assets/book-bg.jpg','assets/book-bg.jpeg','assets/Book.jpeg','assets/Book.jpg','assets/book.jpg','assets/book-bg.png'];
+(async()=>{for(const u of BOOK_BG){const ok=await new Promise(r=>{const im=new Image();im.onload=()=>r(true);im.onerror=()=>r(false);im.src=u});if(ok){$('bookBg').src=u;break}}})();
 let bookPages=[],bookIndex=0;
 const bookUrl=i=>'book/'+String(i).padStart(2,'0')+'.jpg';
 async function loadBook(){if(bookPages.length)return;for(let i=1;i<=300;i++){const ok=await new Promise(r=>{const im=new Image();im.onload=()=>r(true);im.onerror=()=>r(false);im.src=bookUrl(i)});if(!ok)break;bookPages.push(bookUrl(i))}}
@@ -213,7 +217,7 @@ function bookStep(d){const n=bookIndex+d;if(n<0||n>=bookPages.length)return;book
 $('bookPrev').addEventListener('click',e=>{e.stopPropagation();bookStep(-1)});
 $('bookNext').addEventListener('click',e=>{e.stopPropagation();bookStep(1)});
 
-function openWin(id){document.querySelectorAll('.window').forEach(w=>w.classList.remove('active'));$(id).classList.add('active');current=id;if(id==='book')openBook();if(id==='notes')renderNotes();if(id==='portfolio')renderPdf();if(folders.hasOwnProperty(id))renderFolder(id)}
+function openWin(id){document.querySelectorAll('.window').forEach(w=>w.classList.remove('active'));$(id).classList.add('active');current=id;if(id==='book')openBook();if(id==='notes')renderNotes();if(id==='portfolio')renderPortfolio();if(folders.hasOwnProperty(id))renderFolder(id)}
 function closeAll(){document.querySelectorAll('.window').forEach(w=>w.classList.remove('active'));$('admin').classList.remove('active');$('lightbox').classList.remove('active');current=null}
 document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();openWin(b.dataset.open)}));
 $('homeBtn').addEventListener('click',closeAll);
