@@ -53,14 +53,14 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 .l-btn{position:absolute;left:45.8%;width:21.1%;border:0;background:transparent;color:#3d4a3f;font-size:1.5cqw;font-weight:400;line-height:1;padding:0;cursor:pointer;z-index:2;display:flex;align-items:center;justify-content:center;pointer-events:auto}
 .l-btn.sel{font-weight:600;color:#1f3a4d}
 
-/* book: backing is full size like the other windows (no inset, so no white frame); one backing per state */
-.bookstage{position:absolute;inset:0;pointer-events:none}
+/* book: covers and pages share one height (--bh, set by script) */
+.bookstage{position:absolute;inset:0;pointer-events:none;--bh:64%}
 .bookbg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:none;border:0;background:transparent}
 .bookbg.show{display:block}
-.cover{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:42%;max-height:68%;object-fit:contain;pointer-events:auto;cursor:pointer;border:0;background:transparent}
-.cover.show{display:block}
-.bookpage{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:60%;max-height:64%;object-fit:contain;border:0;background:transparent}
-.bookpage.show{display:block}
+.cover,.bookpage{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:var(--bh);width:auto;max-width:none;object-fit:contain;border:0;background:transparent}
+.cover{pointer-events:auto;cursor:pointer}
+.bookpage{max-width:60%}
+.cover.show,.bookpage.show{display:block}
 .bookzone{position:absolute;top:8%;height:84%;width:36%;border:0;background:transparent;cursor:pointer;z-index:16;display:none;padding:0}
 .bookzone.l{left:7%}.bookzone.r{left:57%}
 .bookzone.show{display:block}
@@ -126,7 +126,7 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 <div class="window" id="photos"><img class="art folderart"><div class="wintitle"></div><div class="folder-content" id="photosContent"></div></div>
 
 <div class="window" id="book">
-<div class="bookstage">
+<div class="bookstage" id="bookStage">
 <img class="bookbg" id="bgCover" alt="">
 <img class="bookbg" id="bgPages" alt="">
 <img class="bookbg" id="bgBack" alt="">
@@ -331,11 +331,24 @@ async function renderPortfolio(){
   portfolioDone=count>0;
 }
 
-let bookPages=[],state=0;
+let bookPages=[],state=0,pageRatio=0;
 async function pageUrl(i){const n=String(i).padStart(2,'0');for(const ext of['png','jpg']){const u='book/'+n+'.'+ext;if(await probe(u))return u}return null}
-async function loadBook(){if(bookPages.length)return;for(let i=BOOK_FIRST_PAGE;i<=300;i++){const u=await pageUrl(i);if(!u)break;bookPages.push(u)}}
+async function loadBook(){
+  if(bookPages.length)return;
+  for(let i=BOOK_FIRST_PAGE;i<=300;i++){const u=await pageUrl(i);if(!u)break;bookPages.push(u)}
+  if(bookPages.length){await new Promise(r=>{const im=new Image();im.onload=()=>{pageRatio=im.naturalHeight/im.naturalWidth;r()};im.onerror=r;im.src=bookPages[0]})}
+}
+/* one common height for covers and pages = the height a page really gets */
+function setBookH(){
+  const s=$('bookStage');const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  let h=0.64*H;
+  if(pageRatio)h=Math.min(h,0.60*W*pageRatio);
+  s.style.setProperty('--bh',h+'px');
+}
+window.addEventListener('resize',setBookH);
 function lastState(){return bookPages.length+1}
 function renderBook(){
+  setBookH();
   const front=state===0,back=state===lastState(),mid=!front&&!back;
   const on=(el,f)=>el.classList.toggle('show',f&&el.dataset.ok==='1');
   on($('bgCover'),front);on($('bgPages'),mid);on($('bgBack'),back);
