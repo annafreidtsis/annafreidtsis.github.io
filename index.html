@@ -38,6 +38,13 @@ body{margin:0;background:#151a22;min-height:100vh;display:flex;flex-direction:co
 .docbar{position:absolute;right:9%;top:5%;z-index:20;display:flex;gap:8px}
 .docbar button,.docbar a{border:0;border-radius:7px;background:#ffffffdf;color:#222;padding:6px 9px;cursor:pointer;font-size:12px;text-decoration:none}
 .close{position:absolute;right:5%;top:4.5%;z-index:40;border:0;border-radius:50%;background:#16222dd9;color:#fff;width:34px;height:34px;font-size:23px;cursor:pointer}
+.book-spread{position:absolute;inset:0;z-index:14;pointer-events:none}
+.bookpage{position:absolute;top:23%;height:57%;width:30%;display:flex;align-items:center;justify-content:center}
+.bookpage.left{left:17.5%}.bookpage.right{left:52.5%}
+.bookpage img{max-width:100%;max-height:100%;object-fit:contain;display:block;box-shadow:0 1px 5px #0003}
+.bookzone{position:absolute;top:15%;height:70%;width:36%;border:0;background:transparent;cursor:pointer;z-index:16}
+.bookzone.l{left:14%}.bookzone.r{left:50%}
+.bookcount{position:absolute;bottom:7%;left:50%;transform:translateX(-50%);font-size:clamp(10px,1.2vw,14px);color:#4a6670;z-index:16;pointer-events:none}
 .lightbox{position:absolute;inset:0;z-index:30;background:#050505f0;display:none;align-items:center;justify-content:center}
 .lightbox.active{display:flex}
 .lightbox img{max-width:83%;max-height:88%;object-fit:contain}
@@ -79,29 +86,38 @@ body{margin:0;background:#151a22;min-height:100vh;display:flex;flex-direction:co
 <button class="hotspot" style="left:7%;top:12%;width:9%;height:9%" data-open="photos" title="Фото"></button>
 <button class="hotspot" style="left:7%;top:28%;width:9%;height:9%" data-open="ideas" title="Идеи книг"></button>
 <button class="hotspot" style="left:45%;top:18%;width:9%;height:10%" data-open="portfolio" title="Портфолио"></button>
-<button class="hotspot" style="left:56%;top:35%;width:10%;height:10%" data-open="project" title="Проект книги"></button>
+<button class="hotspot" style="left:56%;top:35%;width:10%;height:10%" data-open="book" title="Издатель"></button>
 <button class="hotspot" style="left:35%;top:37%;width:10%;height:10%" data-open="brands" title="Идеи для брендов"></button>
 <button class="hotspot" style="left:77%;top:37%;width:10%;height:10%" data-open="sketches" title="Наброски"></button>
 <button class="hotspot" style="left:10%;top:63%;width:9%;height:9%" data-open="characters" title="Персонажи"></button>
 <button class="hotspot" style="left:21%;top:63%;width:9%;height:9%" data-open="personal" title="Личное"></button>
-<button class="hotspot" style="left:76%;top:58%;width:10%;height:10%" data-open="project" title="Проект книги"></button>
+<button class="hotspot" style="left:76%;top:58%;width:10%;height:10%" data-open="book" title="Издатель"></button>
 <button class="hotspot" style="left:65.5%;top:9%;width:29%;height:17%" data-open="notes" title="Заметки"></button>
 <button class="hotspot" style="left:31%;top:86%;width:9%;height:10%" id="waBtn" title="WhatsApp"></button>
 <button class="hotspot" style="left:41%;top:86%;width:9%;height:10%" id="emailBtn" title="Email"></button>
 <button class="hotspot" style="left:58%;top:86%;width:8%;height:10%" id="langBtn" title="Языки"></button>
 <button class="hotspot" style="left:68%;top:86%;width:9%;height:10%" data-open="video" title="Видео"></button>
 
-<div class="window" id="ideas"><img class="art" src="assets/4516.png"><button class="close" data-close>×</button><div class="folder-content" id="ideaContent"></div></div>
-<div class="window" id="brands"><img class="art" src="assets/folder-blank.png"><button class="close" data-close>×</button><div class="folder-content" id="brandContent"></div></div>
-<div class="window" id="sketches"><img class="art" src="assets/folder-blank.png"><button class="close" data-close>×</button><div class="folder-content" id="sketchContent"></div></div>
-<div class="window" id="characters"><img class="art" src="assets/folder-blank.png"><button class="close" data-close>×</button><div class="folder-content" id="characterContent"></div></div>
-<div class="window" id="personal"><img class="art" src="assets/folder-blank.png"><button class="close" data-close>×</button><div class="folder-content" id="personalContent"></div></div>
-<div class="window" id="photos"><img class="art" src="assets/folder-blank.png"><button class="close" data-close>×</button><div class="folder-content" id="photoContent"></div></div>
-<div class="window" id="project"><img class="art" src="assets/folder-blank.png"><button class="close" data-close>×</button><div class="folder-content" id="projectContent"></div></div>
+<div class="window" id="ideas"><img class="art" src="assets/4516.png"><div class="folder-content" id="ideasContent"></div></div>
+<div class="window" id="brands"><img class="art" src="assets/folder-blank.png"><div class="folder-content" id="brandsContent"></div></div>
+<div class="window" id="sketches"><img class="art" src="assets/folder-blank.png"><div class="folder-content" id="sketchesContent"></div></div>
+<div class="window" id="characters"><img class="art" src="assets/folder-blank.png"><div class="folder-content" id="charactersContent"></div></div>
+<div class="window" id="personal"><img class="art" src="assets/folder-blank.png"><div class="folder-content" id="personalContent"></div></div>
+<div class="window" id="photos"><img class="art" src="assets/folder-blank.png"><div class="folder-content" id="photosContent"></div></div>
+
+<div class="window" id="book">
+<img class="art" src="assets/book-bg.jpg" alt="">
+<div class="book-spread">
+<div class="bookpage left"><img id="bookL" alt=""></div>
+<div class="bookpage right"><img id="bookR" alt=""></div>
+</div>
+<button class="bookzone l" id="bookPrev" title="Назад"></button>
+<button class="bookzone r" id="bookNext" title="Вперёд"></button>
+<div class="bookcount" id="bookCount"></div>
+</div>
 
 <div class="window" id="notes">
 <img class="art" src="assets/4517.png">
-<button class="close" data-close>×</button>
 <div class="notes-buttons" id="noteButtons"></div>
 <div class="notes-pane"><div class="notes-heading" id="noteHeading"></div><div id="noteText"></div></div>
 </div>
@@ -110,11 +126,10 @@ body{margin:0;background:#151a22;min-height:100vh;display:flex;flex-direction:co
 <img class="art" src="assets/4520.png">
 <div class="portfolio-view"><div class="thumbs" id="thumbs"></div><div class="docscroll" id="docscroll"></div></div>
 <div class="docbar"><a href="assets/portfolio.pdf" target="_blank">Открыть PDF</a><button id="pdfZoomOut">−</button><button id="pdfZoomIn">+</button></div>
-<button class="close" data-close>×</button>
 </div>
 
 <div class="window" id="video">
-<img class="art" src="assets/folder-blank.png"><button class="close" data-close>×</button>
+<img class="art" src="assets/folder-blank.png">
 <div class="folder-content" style="display:grid;place-content:center;text-align:center"><div style="font-size:40px">▶</div><p>Видео пока не загружены</p><video id="videoPlayer" controls style="display:none;max-width:100%;max-height:50vh"></video></div>
 </div>
 
@@ -135,7 +150,6 @@ body{margin:0;background:#151a22;min-height:100vh;display:flex;flex-direction:co
 <button data-tab="personal">Личное</button>
 <button data-tab="photos">Фото</button>
 <button data-tab="notes">Заметки</button>
-<button data-tab="video">Видео</button>
 <button id="exitAdmin">← Вернуться</button>
 </div>
 <div class="adminbody" id="adminBody"></div>
@@ -148,45 +162,57 @@ body{margin:0;background:#151a22;min-height:100vh;display:flex;flex-direction:co
 <script>
 const $=id=>document.getElementById(id);
 let current=null,activeNote=0,photoIndex=0,pdfScale=100,adminTab='ideas';
-const folders={ideas:[],brands:[],sketches:[],characters:[],personal:[],photos:[],project:[]};
+const folders={ideas:[],brands:[],sketches:[],characters:[],personal:[],photos:[]};
 const defaultNotes=[{title:'Новый прайс',text:''},{title:'Черновик письма издателям',text:''},{title:'Агентствам',text:''}];
 let notes=JSON.parse(localStorage.getItem('ocean_notes')||'null')||defaultNotes;
 const saveNotes=()=>localStorage.setItem('ocean_notes',JSON.stringify(notes));
 function toast(t){const x=$('toast');x.textContent=t;x.style.display='block';setTimeout(()=>x.style.display='none',2600)}
-function openWin(id){document.querySelectorAll('.window').forEach(w=>w.classList.remove('active'));$(id).classList.add('active');current=id;if(id==='notes')renderNotes();if(folders.hasOwnProperty(id))renderFolder(id)}
+
+let bookPages=[],bookSpread=0;
+const bookUrl=i=>'book/'+String(i).padStart(2,'0')+'.jpg';
+async function loadBook(){if(bookPages.length)return;for(let i=1;i<=300;i++){const ok=await new Promise(r=>{const im=new Image();im.onload=()=>r(true);im.onerror=()=>r(false);im.src=bookUrl(i)});if(!ok)break;bookPages.push(bookUrl(i))}}
+function spreadPages(n){return n===0?[null,bookPages[0]]:[bookPages[2*n-1]||null,bookPages[2*n]||null]}
+function maxSpread(){return Math.max(0,Math.ceil((bookPages.length-1)/2))}
+function renderBook(){const [l,r]=spreadPages(bookSpread);const L=$('bookL'),R=$('bookR');L.style.visibility=l?'visible':'hidden';R.style.visibility=r?'visible':'hidden';if(l)L.src=l;if(r)R.src=r;$('bookCount').textContent=bookPages.length?(bookSpread+1)+' / '+(maxSpread()+1):'Страницы не найдены'}
+async function openBook(){bookSpread=0;await loadBook();renderBook()}
+function bookStep(d){const n=bookSpread+d;if(n<0||n>maxSpread())return;bookSpread=n;renderBook()}
+$('bookPrev').addEventListener('click',e=>{e.stopPropagation();bookStep(-1)});
+$('bookNext').addEventListener('click',e=>{e.stopPropagation();bookStep(1)});
+
+function openWin(id){document.querySelectorAll('.window').forEach(w=>w.classList.remove('active'));$(id).classList.add('active');current=id;if(id==='book')openBook();if(id==='notes')renderNotes();if(id==='portfolio')renderPortfolio();if(id==='video')renderVideo();if(folders.hasOwnProperty(id))renderFolder(id)}
 function closeAll(){document.querySelectorAll('.window').forEach(w=>w.classList.remove('active'));$('admin').classList.remove('active');$('lightbox').classList.remove('active');const v=$('videoPlayer');if(v)v.pause();current=null}
 document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();openWin(b.dataset.open)}));
-document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();closeAll()}));
 $('homeBtn').addEventListener('click',closeAll);
-document.addEventListener('click',e=>{if(!current)return;if(e.target.closest('.window.active')||e.target.closest('.hotspot')||e.target.closest('.admin'))return;closeAll()});
-function renderFolder(id){const c=$(id+'Content');if(!c)return;c.replaceChildren();const arr=folders[id];if(!arr.length){c.innerHTML='<div class="empty">Здесь пока нет работ.<br>Добавь их через ⚙ Админ-панель.</div>';return}arr.forEach((item,i)=>{const b=document.createElement('button');b.className='tile';const img=document.createElement('img');img.src=item.url;const span=document.createElement('span');span.textContent=item.name;b.append(img,span);b.addEventListener('click',e=>{e.stopPropagation();showLight(arr,i)});c.append(b)})}
+document.addEventListener('click',e=>{if(!current)return;if(e.target.closest('.admin')||e.target.closest('.lightbox'))return;if(e.target.classList.contains('window')||!e.target.closest('.window.active'))closeAll()});
+
+function renderFolder(id){const c=$(id+'Content');if(!c)return;c.replaceChildren();const arr=folders[id];if(!arr.length){c.innerHTML='<div class="empty">Здесь пока нет работ.</div>';return}arr.forEach((item,i)=>{const b=document.createElement('button');b.className='tile';const img=document.createElement('img');img.src=item.url;const span=document.createElement('span');span.textContent=item.name;b.append(img,span);b.addEventListener('click',e=>{e.stopPropagation();showLight(arr,i)});c.append(b)})}
 function renderNotes(){const b=$('noteButtons');b.replaceChildren();notes.forEach((n,i)=>{const x=document.createElement('button');x.textContent=n.title;x.className=i===activeNote?'sel':'';x.addEventListener('click',e=>{e.stopPropagation();activeNote=i;renderNotes()});b.append(x)});$('noteHeading').textContent=notes[activeNote].title;$('noteText').textContent=notes[activeNote].text||'Текст пока не добавлен.'}
 let lightItems=[];
 function showLight(arr,i){lightItems=arr;photoIndex=i;$('lightImg').src=arr[i].url;$('lightbox').classList.add('active')}
 function stepLight(d){if(!lightItems.length)return;photoIndex=(photoIndex+d+lightItems.length)%lightItems.length;$('lightImg').src=lightItems[photoIndex].url}
-$('lightClose').onclick=()=>$('lightbox').classList.remove('active');
-$('lightPrev').onclick=()=>stepLight(-1);
-$('lightNext').onclick=()=>stepLight(1);
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll();if($('lightbox').classList.contains('active')){if(e.key==='ArrowRight')stepLight(1);if(e.key==='ArrowLeft')stepLight(-1)}});
-function renderPortfolio(){const th=$('thumbs'),sc=$('docscroll');th.replaceChildren();sc.replaceChildren();for(let i=1;i<=17;i++){const url='pages/'+String(i).padStart(2,'0')+'.jpg';const b=document.createElement('button'),im=document.createElement('img');im.src=url;b.append(im);b.onclick=()=>{document.getElementById('page'+i).scrollIntoView({block:'start',behavior:'smooth'});th.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel')};if(i===1)b.classList.add('sel');th.append(b);const page=document.createElement('img');page.id='page'+i;page.src=url;page.alt='Страница '+i;page.style.width=pdfScale+'%';sc.append(page)}sc.scrollTop=0}
-$('pdfZoomIn').onclick=()=>{pdfScale=Math.min(180,pdfScale+15);renderPortfolio()};
-$('pdfZoomOut').onclick=()=>{pdfScale=Math.max(55,pdfScale-15);renderPortfolio()};
-$('waBtn').onclick=()=>toast('WhatsApp: номер будет подключён перед публикацией');
+$('lightClose').onclick=e=>{e.stopPropagation();$('lightbox').classList.remove('active')};
+$('lightPrev').onclick=e=>{e.stopPropagation();stepLight(-1)};
+$('lightNext').onclick=e=>{e.stopPropagation();stepLight(1)};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll();if($('lightbox').classList.contains('active')){if(e.key==='ArrowRight')stepLight(1);if(e.key==='ArrowLeft')stepLight(-1)}else if(current==='book'){if(e.key==='ArrowRight')bookStep(1);if(e.key==='ArrowLeft')bookStep(-1)}});
+function renderPortfolio(){const th=$('thumbs'),sc=$('docscroll');th.replaceChildren();sc.replaceChildren();for(let i=1;i<=17;i++){const url='pages/'+String(i).padStart(2,'0')+'.jpg';const b=document.createElement('button'),im=document.createElement('img');im.src=url;b.append(im);b.onclick=e=>{e.stopPropagation();document.getElementById('page'+i).scrollIntoView({block:'start',behavior:'smooth'});th.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel')};if(i===1)b.classList.add('sel');th.append(b);const page=document.createElement('img');page.id='page'+i;page.src=url;page.alt='Страница '+i;page.style.width=pdfScale+'%';sc.append(page)}sc.scrollTop=0}
+$('pdfZoomIn').onclick=e=>{e.stopPropagation();pdfScale=Math.min(180,pdfScale+15);renderPortfolio()};
+$('pdfZoomOut').onclick=e=>{e.stopPropagation();pdfScale=Math.max(55,pdfScale-15);renderPortfolio()};
+$('waBtn').onclick=e=>{e.stopPropagation();toast('WhatsApp: номер будет подключён перед публикацией')};
 $('emailBtn').onclick=()=>location.href='mailto:freidtsis.art@gmail.com';
-$('langBtn').onclick=()=>toast('Переключение языков будет подключено позже');
+$('langBtn').onclick=e=>{e.stopPropagation();toast('Переключение языков будет подключено позже')};
 function renderVideo(){const v=$('videoPlayer');if(window.videoURL){v.src=window.videoURL;v.style.display='block'}else v.style.display='none'}
 const dbp=new Promise((res,rej)=>{const r=indexedDB.open('anna-portfolio',1);r.onupgradeneeded=()=>r.result.createObjectStore('files',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 async function dbPut(o){const db=await dbp;return new Promise((res,rej)=>{const t=db.transaction('files','readwrite');t.objectStore('files').put(o);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
 async function dbDelete(id){const db=await dbp;return new Promise(res=>{const t=db.transaction('files','readwrite');t.objectStore('files').delete(id);t.oncomplete=res})}
-async function loadFiles(){const db=await dbp;const all=await new Promise(res=>{const t=db.transaction('files','readonly'),r=t.objectStore('files').getAll();r.onsuccess=()=>res(r.result)});Object.keys(folders).forEach(k=>{folders[k]=all.filter(x=>x.type===k).map(x=>({...x,url:URL.createObjectURL(x.blob)}))});const v=all.find(x=>x.type==='video');if(v){window.videoURL=URL.createObjectURL(v.blob);renderVideo()}}
+async function loadFiles(){const db=await dbp;const all=await new Promise(res=>{const t=db.transaction('files','readonly'),r=t.objectStore('files').getAll();r.onsuccess=()=>res(r.result)});Object.keys(folders).forEach(k=>{folders[k]=all.filter(x=>x.type===k).map(x=>({...x,url:URL.createObjectURL(x.blob)}))})}
 $('adminBtn').onclick=()=>{$('admin').classList.add('active');renderAdmin()};
 $('exitAdmin').onclick=()=>$('admin').classList.remove('active');
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{adminTab=b.dataset.tab;renderAdmin()});
-function renderAdmin(){document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('sel',b.dataset.tab===adminTab));const c=$('adminBody');c.replaceChildren();const h=document.createElement('h2');h.textContent={ideas:'Идеи книг',brands:'Идеи для брендов',sketches:'Наброски',characters:'Персонажи',personal:'Личное',photos:'Фото',notes:'Редактор заметок',video:'Видео'}[adminTab];c.append(h);
+function renderAdmin(){document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('sel',b.dataset.tab===adminTab));const c=$('adminBody');c.replaceChildren();const h=document.createElement('h2');h.textContent={ideas:'Идеи книг',brands:'Идеи для брендов',sketches:'Наброски',characters:'Персонажи',personal:'Личное',photos:'Фото',notes:'Редактор заметок'}[adminTab];c.append(h);
 if(adminTab==='notes'){const sel=document.createElement('select');sel.style.cssText='padding:10px;width:100%';notes.forEach((n,i)=>{const o=document.createElement('option');o.value=i;o.textContent=n.title;sel.append(o)});sel.value=activeNote;const title=document.createElement('input'),body=document.createElement('textarea'),save=document.createElement('button');const fill=()=>{activeNote=Number(sel.value);title.value=notes[activeNote].title;body.value=notes[activeNote].text};sel.onchange=fill;save.textContent='Сохранить заметку';save.onclick=()=>{notes[activeNote]={title:title.value,text:body.value};saveNotes();renderNotes();toast('Заметка сохранена в этом браузере')};c.append(sel,title,body,save);fill();return}
-const p=document.createElement('p');p.textContent='Добавляй изображения в эту папку. Файлы сохраняются только в этом браузере.';c.append(p);
+const p=document.createElement('p');p.textContent='Файлы сохраняются только в этом браузере.';c.append(p);
 const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.multiple=true;c.append(inp);
-const save=document.createElement('button');save.textContent='Добавить';save.onclick=async()=>{if(!inp.files.length){toast('Сначала выбери файл');return}for(const f of inp.files){await dbPut({id:crypto.randomUUID(),type:adminTab,name:f.name,blob:f})}await loadFiles();if(current===adminTab)renderFolder(adminTab);toast('Файл добавлен');renderAdmin()};c.append(save);
+const save=document.createElement('button');save.textContent='Добавить';save.onclick=async()=>{if(!inp.files.length){toast('Сначала выбери файл');return}for(const f of inp.files){await dbPut({id:crypto.randomUUID(),type:adminTab,name:f.name,blob:f})}await loadFiles();toast('Файл добавлен');renderAdmin()};c.append(save);
 folders[adminTab].forEach(x=>{const row=document.createElement('div');row.className='entry';const span=document.createElement('span');span.textContent=x.name;const del=document.createElement('button');del.className='danger';del.textContent='Удалить';del.onclick=async()=>{await dbDelete(x.id);await loadFiles();renderAdmin()};row.append(span,del);c.append(row)})}
 loadFiles().catch(()=>toast('Хранилище браузера недоступно'));
 </script>
