@@ -1,0 +1,54 @@
+name: Optimize images
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'photos/**'
+      - 'illustrations/**'
+      - 'vector-illustrations/**'
+      - 'sketches/**'
+      - 'characters/**'
+      - 'book-ideas/**'
+      - 'personal/**'
+      - 'book/**'
+      - 'book-fish/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  optimize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create web-optimised copies
+        run: |
+          mkdir -p web
+          for dir in photos illustrations vector-illustrations sketches characters book-ideas personal book book-fish; do
+            if [ -d "$dir" ]; then
+              mkdir -p "web/$dir"
+              find "$dir" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) -print0 |
+              while IFS= read -r -d '' file; do
+                name="$(basename "$file")"
+                base="${name%.*}"
+                magick "$file" -resize '1800x1800>' -quality 78 "web/$dir/$base.webp"
+              done
+            fi
+          done
+
+      - name: Commit optimised images
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web
+          if git diff --cached --quiet; then
+            echo "No new optimised images"
+          else
+            git commit -m "Create web-optimised images"
+            git push
+          fi
