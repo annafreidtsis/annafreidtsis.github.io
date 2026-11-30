@@ -5,7 +5,7 @@
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Anna Freidtsis — Portfolio</title>
-<!-- RULE: the phone desktop NEVER scrolls. It is always scaled so that everything fits on the screen. -->
+<!-- RULE: the phone / tablet-portrait desktop NEVER scrolls. It is always re-arranged / scaled so that everything fits on the screen. -->
 <style>
 :root{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;font-weight:400;color:#192c33}
 button,input,textarea,select{font-family:inherit;font-weight:inherit}
@@ -26,16 +26,17 @@ body{margin:0;background:#0a0e14;min-height:100vh;min-height:100dvh;overflow:hid
 .homeD{position:absolute;inset:0}
 /* ===== Phone / portrait desktop: tiles are cut from the SAME layers as the wide desktop (assets/4493, 4494, 4495) ===== */
 .mhome{display:none;position:absolute;inset:0;z-index:5;overflow:hidden}
-.mfit{width:min(100vw,560px);margin:0 auto;container-type:inline-size;transform-origin:top center}
-.minner{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:max(13cqw,var(--pt,52px)) 0 6cqw}
+.mfit{width:min(100vw,1000px);margin:0 auto;container-type:inline-size;transform-origin:top center}
+.minner{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:max(min(13cqw,90px),var(--pt,52px)) 0 6cqw}
 .mnotes{position:relative;flex:none;width:72cqw;aspect-ratio:2.2;margin-bottom:6cqw;cursor:pointer;container-type:inline-size;background-position:center;background-size:100% 100%;background-repeat:no-repeat}
 .mtext{position:absolute;pointer-events:none;color:#3a3a2a;white-space:nowrap;transform:translateY(-50%)}
 .mtitle{font-size:5cqw;font-weight:500;color:#5b4a00}
 .mitem{font-size:4cqw}
-.mgrid{width:98cqw;flex:none;display:grid;grid-template-columns:repeat(3,1fr);row-gap:1cqw;align-content:start;margin-bottom:5cqw}
-.mcell{grid-column:var(--c);grid-row:var(--r);display:flex;flex-direction:column;align-items:center;background:none;border:0;padding:0;cursor:pointer;color:#fff;min-width:0}
-.mcell img{display:block;height:auto;pointer-events:none}
-.mlab{margin-top:.2cqw;width:100%;padding:0 1cqw;font-size:2.7cqw;font-weight:500;line-height:1.2;text-align:center;white-space:pre-line;text-shadow:0 0 2px #000,0 0 3px #000,0 1px 4px #000,0 0 8px #000a,0 0 14px #0008;pointer-events:none}
+.mgrid{width:98cqw;flex:none;display:grid;grid-template-columns:repeat(3,1fr);row-gap:1cqw;align-content:start;justify-items:center;margin-bottom:5cqw}
+.mcell{grid-column:var(--c);grid-row:var(--r);display:flex;flex-direction:column;align-items:center;background:none;border:0;padding:0;cursor:pointer;color:#fff;min-width:0;width:100%}
+.mgrid.auto .mcell{grid-column:auto;grid-row:auto}
+.mcell img{display:block;height:auto;max-width:100%;pointer-events:none}
+.mlab{margin-top:.2cqw;width:100%;padding:0 .5cqw;font-size:min(2.7cqw,15px);font-weight:500;line-height:1.2;text-align:center;white-space:pre-line;text-shadow:0 0 2px #000,0 0 3px #000,0 1px 4px #000,0 0 8px #000a,0 0 14px #0008;pointer-events:none}
 .mdock{position:relative;flex:none;width:90cqw;aspect-ratio:5;margin-top:auto;background-position:center;background-size:100% 100%;background-repeat:no-repeat}
 .mdock button{position:absolute;top:0;height:100%;background:transparent;border:0;padding:0;cursor:pointer}
 .mpanel{display:none;position:absolute;left:0;top:0;pointer-events:none;z-index:0}
@@ -43,7 +44,7 @@ body{margin:0;background:#0a0e14;min-height:100vh;min-height:100dvh;overflow:hid
  .mob-ok .homeD{display:none}
  .mob-ok .mhome{display:block}
  .mob-ok .langmenu{--lw:min(340vw,1900px);inset:auto;left:calc(50% - var(--lw)*.5635);top:calc(50% - var(--lw)*.5845);width:var(--lw);height:calc(var(--lw)*1080/1420);container-type:inline-size}
- /* phone windows: the SAME background pictures as on the wide version, only made taller (the plain middle band is extended) */
+ /* phone windows: the SAME background pictures as on the wide version, only the plain middle band is extended so the window gets taller */
  .mob-ok .pstage{left:0;top:0;transform:none;width:100vw;height:100dvh;aspect-ratio:auto;--galh:27cqw}
  .mob-ok .mpanel{display:block}
  .mob-ok .fwin .art,.mob-ok #portfolioArt{display:none}
@@ -187,14 +188,6 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 <button class="bookzone r" id="bookNext"></button>
 <div class="bookcount" id="bookCount"></div>
 </div>
-<div class="window" id="notes">
-<img class="art" src="assets/4517.png" alt="">
-<div class="n-title" id="nTitle"></div>
-<button class="n-btn" id="nBtn0" style="left:11.3%;top:18.1%;width:21.1%;height:8.8%"></button>
-<button class="n-btn" id="nBtn1" style="left:11.8%;top:32.9%;width:20.3%;height:9.3%"></button>
-<button class="n-btn" id="nBtn2" style="left:12.2%;top:46.9%;width:20.1%;height:9.5%"></button>
-<div class="notes-pane"><div class="note-text" id="noteText"></div></div>
-</div>
 <div class="langmenu" id="langMenu">
 <img class="layer" id="langArt" src="assets/Dlia-perevoda.png" alt="">
 <div class="l-card"></div>
@@ -205,6 +198,14 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 </div>
 </div>
 <div class="pstage" id="pstage">
+<div class="window fwin" id="notes">
+<img class="art" src="assets/4517.png" alt="">
+<div class="n-title" id="nTitle"></div>
+<button class="n-btn" id="nBtn0" style="left:11.3%;top:18.1%;width:21.1%;height:8.8%"></button>
+<button class="n-btn" id="nBtn1" style="left:11.8%;top:32.9%;width:20.3%;height:9.3%"></button>
+<button class="n-btn" id="nBtn2" style="left:12.2%;top:46.9%;width:20.1%;height:9.5%"></button>
+<div class="notes-pane"><div class="note-text" id="noteText"></div></div>
+</div>
 <div class="window fwin" id="ideas"><img class="art folderart"><div class="wintitle"></div><div class="folder-content" id="ideasContent"></div></div>
 <div class="window fwin" id="vectors"><img class="art folderart"><div class="wintitle"></div><div class="folder-content" id="vectorsContent"></div></div>
 <div class="window fwin" id="brands"><img class="art folderart"><div class="wintitle"></div><div class="folder-content" id="brandsContent"></div></div>
@@ -285,9 +286,15 @@ const MCELLS=[
 const loadIm=u=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=u});
 const isMob=()=>document.documentElement.classList.contains('mob-ok')&&matchMedia('(max-aspect-ratio:1/1)').matches;
 const mIconEls=[];
-(function buildMobileGrid(){const G=$('mGrid');MCELLS.forEach(mc=>{const ic=ICONS.find(i=>i.key===mc.key);const b=document.createElement('div');b.className='mcell';b.setAttribute('role','button');b.dataset.open=ic.open;if(ic.book)b.dataset.book=ic.book;b.style.setProperty('--c',mc.c);b.style.setProperty('--r',mc.r);const im=document.createElement('img');im.alt='';im.draggable=false;im.style.width=((ic.w+2*MPAD)*F)+'cqw';im.style.aspectRatio=(ic.w+2*MPAD)+'/'+(ic.h+2*MPAD);const d=document.createElement('div');d.className='mlab';b.append(im,d);G.append(b);mIconEls.push({b,d,im,ic,key:ic.key})})})();
-/* The phone desktop is cut from the very same pictures as the wide desktop (4494 = icons with tiles, 4493 = notes, 4495 = dock), at their full quality. */
-function fitMobile(){const hm=$('mhome');if(!hm||getComputedStyle(hm).display==='none')return;const f=$('mfit'),inner=$('minner');f.style.transform='';inner.style.minHeight='0';inner.style.setProperty('--pt','52px');const H=window.innerHeight;const Hc=inner.offsetHeight||1;const s=Math.min(1,H/Hc);inner.style.minHeight=(H/s)+'px';inner.style.setProperty('--pt',(52/s)+'px');f.style.transform=s<1?'scale('+s+')':''}
+(function buildMobileGrid(){const G=$('mGrid');MCELLS.forEach(mc=>{const ic=ICONS.find(i=>i.key===mc.key);const b=document.createElement('div');b.className='mcell';b.setAttribute('role','button');b.dataset.open=ic.open;if(ic.book)b.dataset.book=ic.book;b.style.setProperty('--c',mc.c);b.style.setProperty('--r',mc.r);const im=document.createElement('img');im.alt='';im.draggable=false;const wc=(ic.w+2*MPAD)*F;im.style.width='min('+wc+'cqw,150px)';im.style.aspectRatio=(ic.w+2*MPAD)+'/'+(ic.h+2*MPAD);const d=document.createElement('div');d.className='mlab';b.append(im,d);G.append(b);mIconEls.push({b,d,im,ic,key:ic.key})})})();
+/* The phone desktop is cut from the very same pictures as the wide desktop (4494 = icons with tiles, 4493 = notes, 4495 = dock), at their full quality.
+   Layout: narrow screens -> 3 columns (like the picture); wider portrait screens (tablet / half-width browser) -> 5 columns spread over the whole width.
+   It never scrolls: if it does not fit, everything is scaled down. */
+function fitMobile(){const hm=$('mhome');if(!hm||getComputedStyle(hm).display==='none')return;const f=$('mfit'),inner=$('minner'),g=$('mGrid');f.style.transform='';inner.style.minHeight='0';inner.style.setProperty('--pt','52px');const H=window.innerHeight;
+ const setCols=n=>{g.classList.toggle('auto',n!==3);g.style.gridTemplateColumns='repeat('+n+',1fr)'};
+ setCols(3);let Hc=inner.offsetHeight||1;
+ if(Hc>H){setCols(5);Hc=inner.offsetHeight||1}
+ const s=Math.min(1,H/Hc);inner.style.minHeight=(H/s)+'px';inner.style.setProperty('--pt',(52/s)+'px');f.style.transform=s<1?'scale('+s+')':''}
 async function buildMobileDesk(){
  const [i4,i3,i5]=await Promise.all(['assets/4494.png','assets/4493.png','assets/4495.png'].map(loadIm));
  if(!i4||!i3||!i5){console.warn('4493/4494/4495.png not found: the wide desktop is shown on phones as well');return}
@@ -297,17 +304,18 @@ async function buildMobileDesk(){
   const g4=geo(i4);mIconEls.forEach(o=>{const ic=o.ic;o.im.src=cutU(i4,g4,ic.x-MPAD,ic.y-MPAD,ic.w+2*MPAD,ic.h+2*MPAD)});
   const boxCut=async(im,url)=>{const g=geo(im),b=await opaqueBox(url);if(!b)throw new Error('no box');const m=4;const x0=Math.max(0,b.x0-m),y0=Math.max(0,b.y0-m),x1=Math.min(b.w,b.x1+m),y1=Math.min(b.h,b.y1+m);const L=g.ox+x0*g.s0,T=g.oy+y0*g.s0,W=(x1-x0)*g.s0,H=(y1-y0)*g.s0;const c=document.createElement('canvas');c.width=Math.round(x1-x0);c.height=Math.round(y1-y0);c.getContext('2d').drawImage(im,x0,y0,x1-x0,y1-y0,0,0,c.width,c.height);return{url:c.toDataURL('image/png'),L,T,W,H}};
   const n=await boxCut(i3,'assets/4493.png');
-  $('mNotes').style.backgroundImage='url('+n.url+')';$('mNotes').style.width=Math.min(n.W*F,80)+'cqw';$('mNotes').style.aspectRatio=n.W+'/'+n.H;
+  $('mNotes').style.backgroundImage='url('+n.url+')';$('mNotes').style.width='min('+Math.min(n.W*F,80)+'cqw,520px)';$('mNotes').style.aspectRatio=n.W+'/'+n.H;
   const place=(el,xU,yU,fU)=>{el.style.left=((xU-n.L)/n.W*100)+'%';el.style.top=((yU-n.T)/n.H*100)+'%';el.style.fontSize=(fU/n.W*100)+'cqw'};
   place($('mTitle'),.718*IMG_W,.109*IMG_H,.014*IMG_W);
   [.147,.191,.234].forEach((y,i)=>place($('mItem'+i),.688*IMG_W,y*IMG_H,.011*IMG_W));
   const d=await boxCut(i5,'assets/4495.png');
-  $('mDock').style.backgroundImage='url('+d.url+')';$('mDock').style.width=Math.min(d.W*F,92)+'cqw';$('mDock').style.aspectRatio=d.W+'/'+d.H;
+  $('mDock').style.backgroundImage='url('+d.url+')';$('mDock').style.width='min('+Math.min(d.W*F,92)+'cqw,760px)';$('mDock').style.aspectRatio=d.W+'/'+d.H;
   [['mWa',.31,.09],['mMail',.41,.09],['mLang',.58,.08],['mVideo',.68,.09]].forEach(([id,x,w])=>{const b=$(id);b.style.left=((x*IMG_W-d.L)/d.W*100)+'%';b.style.width=(w*IMG_W/d.W*100)+'%'});
   document.documentElement.classList.add('mob-ok');fitMobile();setTimeout(fitMobile,300)
  }catch(e){console.warn('phone desktop failed',e)}}
 /* ===== PHONE WINDOWS: the same background pictures as on the wide version; only the plain middle band is extended so the window gets taller ===== */
 let FOLDER_ART_URL=null,PORTFOLIO_URL=null;
+const NOTES_ART_URL='assets/4517.png';
 const ARTS={};
 function getArt(url){if(!ARTS[url])ARTS[url]=(async()=>{const im=await loadIm(url);if(!im)return null;const box=await opaqueBox(url);if(!box)return null;
   const bw=box.x1-box.x0,bh=box.y1-box.y0,sc=Math.min(1,1500/bw),cw=Math.max(2,Math.round(bw*sc)),ch=Math.max(2,Math.round(bh*sc));
@@ -320,14 +328,23 @@ function getArt(url){if(!ARTS[url])ARTS[url]=(async()=>{const im=await loadIm(ur
   return{cv,cw,ch,ya,yb,L:ox+box.x0*s0,T:oy+box.y0*s0,R:ox+box.x1*s0,B:oy+box.y1*s0}})();return ARTS[url]}
 function drawPanel(cv,art,pw,ph){const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(pw*dpr);cv.height=Math.round(ph*dpr);cv.style.width=pw+'px';cv.style.height=ph+'px';const g=cv.getContext('2d');g.imageSmoothingQuality='high';const sc=cv.width/art.cw,topH=art.ya*sc,botH=(art.ch-art.yb)*sc,midH=Math.max(2,cv.height-topH-botH);
   g.drawImage(art.cv,0,0,art.cw,art.ya,0,0,cv.width,topH);g.drawImage(art.cv,0,art.ya,art.cw,art.yb-art.ya,0,topH,cv.width,midH);g.drawImage(art.cv,0,art.yb,art.cw,art.ch-art.yb,0,topH+midH,cv.width,botH)}
-function clearMStyles(){document.querySelectorAll('.fwin').forEach(w=>{const a=w.querySelector('.wintitle'),b=w.querySelector('.folder-content');if(a){a.style.left=a.style.top=a.style.fontSize=''}if(b){b.style.left=b.style.top=b.style.width=b.style.height=''}});const v=$('pdfView');v.style.left=v.style.top=v.style.width=v.style.height=''}
+function clearMStyles(){document.querySelectorAll('.fwin').forEach(w=>{const a=w.querySelector('.wintitle'),b=w.querySelector('.folder-content');if(a){a.style.left=a.style.top=a.style.fontSize=''}if(b){b.style.left=b.style.top=b.style.width=b.style.height=''}});
+  const v=$('pdfView');v.style.left=v.style.top=v.style.width=v.style.height='';
+  const nt=$('nTitle');nt.style.left=nt.style.top=nt.style.fontSize='';[0,1,2].forEach(i=>{const b=$('nBtn'+i);b.style.left=b.style.top=b.style.width=b.style.height=b.style.fontSize=''});
+  const np=document.querySelector('.notes-pane');np.style.left=np.style.top=np.style.width=np.style.height='';$('noteText').style.fontSize=''}
+const NBTN=[[11.3,18.1,21.1,8.8],[11.8,32.9,20.3,9.3],[12.2,46.9,20.1,9.5]];
 async function layoutMWindow(id){const win=$(id);if(!win||!isMob())return;const isPf=id==='portfolio';if(!isPf&&!win.classList.contains('fwin'))return;
-  const url=isPf?PORTFOLIO_URL:FOLDER_ART_URL;if(!url)return;const art=await getArt(url);if(!art||!isMob()||current!==id)return;
-  const P=$('pstage'),W=P.clientWidth,H=P.clientHeight,pw=Math.min(.96*W,820),ph=Math.max(240,H-64-.12*H),left=(W-pw)/2,top=64;
+  const url=isPf?PORTFOLIO_URL:(id==='notes'?NOTES_ART_URL:FOLDER_ART_URL);if(!url)return;const art=await getArt(url);if(!art||!isMob()||current!==id)return;
+  const P=$('pstage'),W=P.clientWidth,H=P.clientHeight,base=H-64-.12*H,ph=Math.max(220,(isPf?.90:.88)*base),pw=Math.min(.96*W,820),left=(W-pw)/2,top=56+(H-56-ph)/2;
   let cv=win.querySelector('canvas.mpanel');if(!cv){cv=document.createElement('canvas');cv.className='mpanel';win.prepend(cv)}
   cv.style.left=left+'px';cv.style.top=top+'px';drawPanel(cv,art,pw,ph);
   if(isPf){const E=PF_EXTRA*IMG_W,k=pw/(.74*IMG_W+2*E),v=$('pdfView');v.style.left=(left+E*k)+'px';v.style.top=(top+E*k)+'px';v.style.width=(pw-2*E*k)+'px';v.style.height=(ph-2*E*k)+'px';return}
-  const k=pw/(art.R-art.L),tt=win.querySelector('.wintitle'),cc=win.querySelector('.folder-content');
+  const k=pw/(art.R-art.L);
+  if(id==='notes'){const rx=p=>left+(p*IMG_W/100-art.L)*k,ry=p=>top+(p*IMG_H/100-art.T)*k;
+    const nt=$('nTitle');nt.style.left=rx(39.8)+'px';nt.style.top=ry(9.3)+'px';nt.style.fontSize=(.024*IMG_W*k)+'px';
+    NBTN.forEach((s,i)=>{const b=$('nBtn'+i);b.style.left=rx(s[0])+'px';b.style.top=ry(s[1])+'px';b.style.width=(s[2]*IMG_W/100*k)+'px';b.style.height=(s[3]*IMG_H/100*k)+'px';b.style.fontSize=(.015*IMG_W*k)+'px'});
+    const np=document.querySelector('.notes-pane'),pt=ry(15),pb=top+ph-(art.B-.85*IMG_H)*k;np.style.left=rx(35.5)+'px';np.style.top=pt+'px';np.style.width=(60.5*IMG_W/100*k)+'px';np.style.height=Math.max(60,pb-pt)+'px';$('noteText').style.fontSize=(.0135*IMG_W*k)+'px';return}
+  const tt=win.querySelector('.wintitle'),cc=win.querySelector('.folder-content');
   const Lc=.29*IMG_W,Tc=.16*IMG_H,Wc=.61*IMG_W,Hc=.65*IMG_H;
   const cl=(Lc-art.L)*k,ct=(Tc-art.T)*k,cb=(art.B-(Tc+Hc))*k;
   cc.style.left=(left+cl)+'px';cc.style.top=(top+ct)+'px';cc.style.width=(Wc*k)+'px';cc.style.height=Math.max(60,ph-ct-cb)+'px';
