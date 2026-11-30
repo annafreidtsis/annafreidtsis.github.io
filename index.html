@@ -29,10 +29,11 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 .wintitle{position:absolute;top:8.6%;left:29%;transform:translateY(-50%);font-size:3.2cqw;font-weight:500;line-height:1.2;white-space:nowrap;z-index:15;display:none;color:#192c33}
 .wintitle.show{display:block}
 .folder-content{position:absolute;left:29%;top:16%;width:61%;height:65%;overflow:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-content:start;padding:12px;z-index:14}
+/* gallery: every row is stretched to the full width of the panel, so there is no empty strip on the right */
 .folder-content.gallery{display:flex;flex-wrap:wrap;gap:1.1cqw;align-content:flex-start;align-items:flex-start;-webkit-overflow-scrolling:touch}
-.gimg{display:block;height:13cqw;width:auto;max-width:100%;object-fit:contain;border:0;background:transparent;border-radius:.5cqw;cursor:pointer}
-.gvid{position:relative;display:block;height:13cqw;min-width:9cqw;max-width:100%;border-radius:.5cqw;overflow:hidden;cursor:pointer;background:#0003}
-.gvid video{display:block;height:100%;width:auto;max-width:100%;pointer-events:none;background:transparent}
+.gimg{display:block;height:13cqw;width:auto;min-width:0;object-fit:cover;object-position:center;border:0;background:transparent;border-radius:.5cqw;cursor:pointer}
+.gvid{position:relative;display:block;height:13cqw;width:auto;min-width:0;border-radius:.5cqw;overflow:hidden;cursor:pointer;background:#0003}
+.gvid video{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;background:transparent}
 .gvid .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:3.6cqw;height:3.6cqw;border-radius:50%;background:#000a;color:#fff;font-size:1.5cqw;display:flex;align-items:center;justify-content:center;padding-left:.25cqw;pointer-events:none;box-shadow:0 0 0 .2cqw #fff8}
 .empty{grid-column:1/-1;width:100%;color:#345;align-self:center;text-align:center;margin-top:20%;font-size:14px}
 .n-title{position:absolute;left:39.8%;top:9.3%;transform:translateY(-50%);font-size:2.4cqw;font-weight:500;color:#5b4a00;z-index:15;pointer-events:none;white-space:nowrap}
@@ -74,7 +75,10 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 .lbframe{position:relative;flex:0 0 auto;padding:var(--lbpad)}
 .lbphoto{position:relative;display:block;max-width:52cqw;max-height:46cqw;width:auto;height:auto;object-fit:contain;border-radius:6px}
 #lightVid{display:none;background:#000}
-.lightbox .arrow{position:absolute;padding:0;border:0;background:transparent;cursor:pointer;overflow:visible;visibility:hidden}
+/* Arrows are fixed at the left and right edges of the screen, vertically centred, and never move while paging */
+.lightbox .arrow{position:absolute;top:50%;transform:translateY(-50%);padding:0;border:0;background:transparent;cursor:pointer;overflow:visible;visibility:hidden;z-index:2}
+.lightbox .prev{left:1.2cqw}
+.lightbox .next{right:1.2cqw}
 .lightbox .arrow img{position:absolute;display:block;max-width:none;pointer-events:none}
 .lightbox .prev img{transform:scaleX(-1)}
 .lightbox.ready .lbpanel,.lightbox.ready .arrow{visibility:visible}
@@ -227,7 +231,10 @@ const MATCH={bgCover:n=>has(n,'fish','bg','cover'),bgPages:n=>has(n,'fish')&&/pa
 const TAPHINT={dx:0,dy:0.08,w:0.42};
 const FLIP_MS=900,FLIP_ON=true,FLIP_SOFT=14,FLIP_STRIPS=90;
 const PF_EXTRA=0.024;
-const ARROW_IMG=0.60, ARROW_MAX=0.22;
+/* ARROW_IMG = width of the arrow picture as a fraction of the screen width, ARROW_MAX = the visible arrow is never wider than this */
+const ARROW_IMG=0.50, ARROW_MAX=0.17;
+/* gallery rows: GAL_H = thumbnail height (in cqw), GAL_STRETCH = how much a picture may grow to fill its row (1.6 = up to 60% wider) */
+const GAL_H=13, GAL_STRETCH=1.6;
 const FOLDER_DIRS={photos:{dir:'photos',word:'photo'},ideas:{dir:'illustrations',word:'illustration'},vectors:{dir:'vector-illustrations',word:'vector'},sketches:{dir:'sketches',word:'sketch'},characters:{dir:'characters',word:'character'},brands:{dir:'book-ideas',word:'book-idea'},personal:{dir:'personal',word:'personal'}};
 const BOOKS={monkey:{dir:'book',first:3,bgCover:['assets/book-bg-cover.png'],bgPages:['assets/book-bg-pages.png'],bgBack:['assets/book-bg-back.png'],spine:['assets/book-spine-shadow.png'],coverFront:['assets/cover-front.png','assets/cover-front.jpg'],coverBack:['assets/cover-back.png','assets/cover-back.jpg'],geo:{px:0.514,py:0.520,pageH:0.578,pageMaxW:0.6815,cx:0.519,cy:0.5195,backingH:0.6315}},fish:{dir:'book-fish',first:'auto',hintName:'fish',clean:true,bgCover:variants('fish-bg-cover'),bgPages:variants('fish-bg-pages','fish-bg-page','fish-pages-bg','fish-page-bg'),bgBack:variants('fish-bg-back'),spine:variants('fish-spine-shadow'),coverFront:variants('fish-cover-front'),coverBack:variants('fish-cover-back'),geo:{px:0.5125,py:0.5231,pageH:0.5684,pageMaxW:0.869,cx:0.513,cy:0.5234,backingH:0.604}}};
 let CUR=BOOKS.monkey;
@@ -252,10 +259,11 @@ async function layoutLight(){const lb=$('lightbox');if(!lb.classList.contains('a
   const R=lb.getBoundingClientRect(),F=$('lbFrame').getBoundingClientRect();
   fitCard($('lbPanel'),PANEL_BOX,F.left-R.left,F.top-R.top,F.width,F.height);
   const A=await opaqueBox('assets/arrow-right.png');
-  if(A){const f=(A.x1-A.x0)/A.w;let iw=ARROW_IMG*R.width;if(iw*f>ARROW_MAX*R.width)iw=ARROW_MAX*R.width/f;const k=iw/A.w,gw=(A.x1-A.x0)*k,gh=(A.y1-A.y0)*k,cy=F.top-R.top+F.height/2,gap=.004*R.width;
-    const place=(btn,left,mirror)=>{const l=Math.max(0,Math.min(R.width-gw,left));btn.style.left=l+'px';btn.style.top=(cy-gh/2)+'px';btn.style.width=gw+'px';btn.style.height=gh+'px';const im=btn.firstElementChild;im.style.width=iw+'px';im.style.height=(A.h*k)+'px';im.style.left=(-(mirror?(A.w-A.x1):A.x0)*k)+'px';im.style.top=(-A.y0*k)+'px'};
-    place($('lightNext'),F.right-R.left+gap,false);
-    place($('lightPrev'),F.left-R.left-gap-gw,true)}
+  if(A){const f=(A.x1-A.x0)/A.w;let iw=ARROW_IMG*R.width;if(iw*f>ARROW_MAX*R.width)iw=ARROW_MAX*R.width/f;const k=iw/A.w,gw=(A.x1-A.x0)*k,gh=(A.y1-A.y0)*k;
+    /* position (left/right edge, vertical centre) comes from the CSS and does not depend on the picture; only the size is set here */
+    const size=(btn,mirror)=>{btn.style.width=gw+'px';btn.style.height=gh+'px';const im=btn.firstElementChild;im.style.width=iw+'px';im.style.height=(A.h*k)+'px';im.style.left=(-(mirror?(A.w-A.x1):A.x0)*k)+'px';im.style.top=(-A.y0*k)+'px'};
+    size($('lightNext'),false);
+    size($('lightPrev'),true)}
   lb.classList.add('ready')}
 window.addEventListener('resize',()=>{layoutPortfolio();layoutLight()});
 function renderNoteLabels(){const n=N();$('wTitle').textContent=n.title;$('nTitle').textContent=n.title;for(let i=0;i<3;i++){$('wItem'+i).textContent=n.labels[i];$('nBtn'+i).textContent=n.labels[i]}}
@@ -301,7 +309,9 @@ document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',e
 $('homeBtn').addEventListener('click',closeAll);
 document.addEventListener('click',e=>{if(!current)return;if(e.target.closest('.admin')||e.target.closest('#langMenu')||e.target.closest('#langBtn'))return;if(e.target.classList.contains('window')||e.target.classList.contains('bookstage')||!e.target.closest('.window.active'))closeAll()});
 $('lightbox').addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('.arrow')||e.target.closest('.lbframe'))return;closeAll()});
-async function renderFolder(id){const c=$(id+'Content');if(!c)return;const token=(c._tok=(c._tok||0)+1);c.classList.add('gallery');const repo=await repoImages(id);if(c._tok!==token)return;const items=[...repo,...folders[id]];c.replaceChildren();if(!items.length){c.innerHTML='<div class="empty">'+t('empty')+'</div>';return}items.forEach((item,i)=>{let el;if(item.video){el=document.createElement('div');el.className='gvid';const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='metadata';v.src=item.url+'#t=0.1';v.addEventListener('error',()=>el.remove());const p=document.createElement('span');p.className='play';p.textContent='▶';el.append(v,p)}else{el=document.createElement('img');el.className='gimg';el.alt='';el.draggable=false;el.loading='lazy';el.decoding='async';el.src=item.url;el.addEventListener('error',()=>el.remove())}el.addEventListener('click',e=>{e.stopPropagation();showLight(items,i)});c.append(el)})}
+/* each thumbnail gets a flex "weight" equal to its width/height ratio: the rows are filled to the full width of the panel and every picture keeps its natural proportions (very slightly cropped at most) */
+function sizeThumb(el,r){if(!(r>0))r=1.4;el.style.flex=(r*100)+' 1 '+(r*GAL_H)+'cqw';el.style.maxWidth=(r*GAL_H*GAL_STRETCH)+'cqw'}
+async function renderFolder(id){const c=$(id+'Content');if(!c)return;const token=(c._tok=(c._tok||0)+1);c.classList.add('gallery');const repo=await repoImages(id);if(c._tok!==token)return;const items=[...repo,...folders[id]];c.replaceChildren();if(!items.length){c.innerHTML='<div class="empty">'+t('empty')+'</div>';return}items.forEach((item,i)=>{let el;if(item.video){el=document.createElement('div');el.className='gvid';sizeThumb(el,1.78);const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='metadata';v.src=item.url+'#t=0.1';v.addEventListener('loadedmetadata',()=>sizeThumb(el,v.videoWidth/v.videoHeight));v.addEventListener('error',()=>el.remove());const p=document.createElement('span');p.className='play';p.textContent='▶';el.append(v,p)}else{el=document.createElement('img');el.className='gimg';sizeThumb(el,1.4);el.alt='';el.draggable=false;el.decoding='async';el.addEventListener('load',()=>sizeThumb(el,el.naturalWidth/el.naturalHeight));el.src=item.url;el.addEventListener('error',()=>el.remove())}el.addEventListener('click',e=>{e.stopPropagation();showLight(items,i)});c.append(el)})}
 let lightItems=[];
 $('lightImg').addEventListener('load',layoutLight);
 $('lightVid').addEventListener('loadedmetadata',layoutLight);
