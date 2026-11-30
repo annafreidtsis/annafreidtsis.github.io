@@ -18,8 +18,9 @@
      (12) Instagram: a button in the dock, in the free space between the mail icon and the translation icon (wide: #instaBtn, phone: #mInsta). It opens https://www.instagram.com/anna.freidtsis/ in a new tab.
      (13) Phone version only: the monkey book (class .monkeybook on #book) is made 1.27 times bigger so that its width equals the fish book, and it is centered on the screen.
           It is done with a REAL bigger window box (width/height 127%, negative left/top), NOT with a CSS transform: with a transform the page-turn animation was drawn in a different pixel grid than the page and jumped up/down. The wide version is not changed.
-     (14) BOOKS BY LANGUAGE (function getBook in the script). Monkey book: ru = folder book/ (as before) + assets/cover-front-ru, en = folder book-en/ + assets/cover-front-en, es = folder book-es/ + assets/cover-front-es; back covers cover-back-xx the same way.
-          If the pages of en / es are not uploaded yet, the Russian pages are shown. Fish book: the pages are the same for all languages (folder book-fish/), only the covers change: assets/fish-cover-front-xx and fish-cover-back-xx (xx = ru, en, es).
+     (14) BOOKS BY LANGUAGE (function getBook in the script). Monkey book: only Russian and Spanish exist. ru = folder book/ (as before) + assets/cover-front-ru; es = folder book-es/ + assets/cover-front-es; back covers cover-back-xx the same way.
+          WHEN THE SITE LANGUAGE IS ENGLISH THE MONKEY BOOK OPENS IN SPANISH (book-es/ and the es covers). If the pages of book-es/ are not uploaded yet, the Russian pages (book/) are shown.
+          Fish book: the pages are the same for all languages (folder book-fish/), only the covers change: assets/fish-cover-front-xx and fish-cover-back-xx (xx = ru, en, es).
           Old file names without the language ending (cover-front, fish-cover-front, fish-cover-back) are still used as a fallback. Changing the language while a book is open reloads that book.
      (15) Page-turn animation: the animation canvas is placed with the SAME css (left/top = --px/--py and translate(-50%,-50%)) and the same size as the page, so it lies exactly on the page. The page never moves during a turn.
      (16) The main frame can never scroll (overflow: clip + a scroll reset), and the book buttons lose the focus after a tap: a tap can no longer shift the whole picture. -->
@@ -372,10 +373,14 @@ const THUMB_RE=/\.(png|jpe?g|webp)$/i;
 const webOf=u=>WEB_DIR+u.replace(/\.[^./]+$/,'.webp');
 const FOLDER_DIRS={photos:{dir:'photos',word:'photo'},ideas:{dir:'illustrations',word:'illustration'},vectors:{dir:'vector-illustrations',word:'vector'},sketches:{dir:'sketches',word:'sketch'},characters:{dir:'characters',word:'character'},brands:{dir:'book-ideas',word:'book-idea'},personal:{dir:'personal',word:'personal'}};
 const BOOKS={monkey:{dir:'book',first:3,bgCover:['assets/book-bg-cover.png'],bgPages:['assets/book-bg-pages.png'],bgBack:['assets/book-bg-back.png'],spine:['assets/book-spine-shadow.png'],coverFront:['assets/cover-front.png','assets/cover-front.jpg'],coverBack:['assets/cover-back.png','assets/cover-back.jpg'],geo:{px:0.514,py:0.520,pageH:0.578,pageMaxW:0.6815,cx:0.519,cy:0.5195,backingH:0.6315}},fish:{dir:'book-fish',first:'auto',hintName:'fish',clean:true,bgCover:variants('fish-bg-cover'),bgPages:variants('fish-bg-pages','fish-bg-page','fish-pages-bg','fish-page-bg'),bgBack:variants('fish-bg-back'),spine:variants('fish-spine-shadow'),coverFront:variants('fish-cover-front'),coverBack:variants('fish-cover-back'),geo:{px:0.5125,py:0.5231,pageH:0.5684,pageMaxW:0.869,cx:0.513,cy:0.5234,backingH:0.604}}};
+/* getBook: the book of the CURRENT language.
+   monkey: only Russian and Spanish exist. ru -> book/ ; es -> book-es/ ; ENGLISH SITE -> the Spanish book (book-es/, es covers).
+   If book-es/ is empty, the Russian pages (book/) are shown.
+   fish: the pages are the same (book-fish/), only the covers depend on the language: fish-cover-front-xx / fish-cover-back-xx. */
 function getBook(key){const l=LANG;
   if(key==='fish'){const b=BOOKS.fish;return{...b,coverFront:[...variants('fish-cover-front-'+l),...variants('fish-cover-front')],coverBack:[...variants('fish-cover-back-'+l),...variants('fish-cover-back')]}}
-  const b=BOOKS.monkey,ru=l==='ru';
-  return{...b,dir:ru?'book':'book-'+l,first:ru?3:'auto',alt:ru?null:{dir:'book',first:3},coverFront:[...variants('cover-front-'+l),...variants('cover-front')],coverBack:[...variants('cover-back-'+l),...variants('cover-back')]}}
+  const b=BOOKS.monkey,ml=(l==='en')?'es':l,ru=ml==='ru';
+  return{...b,dir:ru?'book':'book-'+ml,first:ru?3:'auto',alt:ru?null:{dir:'book',first:3},coverFront:[...variants('cover-front-'+ml),...variants('cover-front')],coverBack:[...variants('cover-back-'+ml),...variants('cover-back')]}}
 let CUR=getBook('monkey'),curBookKey='monkey';
 const FILES={folderBlank:['assets/folder-blank.png'],folderOld:['assets/4516.png'],portfolioBg:['assets/portfolio-bg.png','assets/4520.png']};
 async function firstOf(list){const res=await Promise.all(list.map(probe));const k=res.indexOf(true);return k<0?null:list[k]}
