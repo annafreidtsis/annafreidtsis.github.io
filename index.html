@@ -25,9 +25,8 @@
      (15) Page-turn animation: the animation canvas is placed with the SAME css (left/top = --px/--py and translate(-50%,-50%)) and the same size as the page, so it lies exactly on the page. The page never moves during a turn.
      (16) The main frame can never scroll (overflow: clip + a scroll reset), and the book buttons lose the focus after a tap: a tap can no longer shift the whole picture.
      (17) Phone version: every opened window (folders, portfolio, notes) with the half-transparent panel is centered VERTICALLY on the screen (layoutMWindow: top = (H - panel height) / 2).
-     (18) VEIL: while ANY window is open (folder, book, notes, portfolio, video; class "inwin" on #tablet) the desktop is covered by a veil = the half-transparent portfolio background (assets/portfolio-bg), stretched over the whole screen.
-          Two copies lie on top of each other, so the veil is about twice less transparent than the original. The veil sits inside .stage (z-index 9): above the desktop (wide and phone) but below the windows. The desktop stays where it is, only paler.
-          A tap on the veil (anywhere outside the open window) closes the window and the veil fades away. The size of the veil is set in layoutVeil(); the strength can be changed with VEIL_B (opacity of the second copy, 0..1). -->
+     (18) VEIL: while ANY window is open (class "inwin" on #tablet) the desktop is covered by a veil = the half-transparent portfolio background (assets/portfolio-bg), stretched over the whole screen. It sits inside .stage (z-index 9): above the desktop but below the windows.
+          A tap on the veil (anywhere outside the open window) closes the window. THE STRENGTH of the veil is ONE number in the css rule ".tablet.inwin .veil{opacity:.33}" (1 = strongest, 0 = invisible). It is now 3 times weaker than the first version (.33). Make it even weaker, e.g. .15, if needed. -->
 <style>
 :root{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;font-weight:400;color:#192c33;--note-fs:16px}
 button,input,textarea,select{font-family:inherit;font-weight:inherit}
@@ -46,7 +45,7 @@ body{margin:0;background:#0a0e14;min-height:100vh;min-height:100dvh;overflow:hid
 .homeD{position:absolute;inset:0}
 .veil{position:absolute;z-index:9;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .28s ease,visibility .28s;pointer-events:auto}
 .veil img{position:absolute;max-width:none;pointer-events:none;border:0}
-.tablet.inwin .veil{opacity:1;visibility:visible}
+.tablet.inwin .veil{opacity:.33;visibility:visible}
 .mhome{display:none;position:absolute;inset:0;z-index:5;overflow:hidden;--fit:1;--u:calc(min(1vw,calc(1dvh/1.82))*var(--fit))}
 .mfit{width:100vw;height:100vh;height:100dvh}
 .minner{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;padding:max(calc(var(--u)*6),28px) 0 calc(var(--u)*3)}
@@ -403,7 +402,6 @@ function opaqueBox(u){if(!boxCache[u])boxCache[u]=(async()=>{let r=null;for(let 
 function fitCard(img,box,l,tp,w,h){const sx=w/(box.x1-box.x0),sy=h/(box.y1-box.y0);const s=img.style;s.position='absolute';s.inset='auto';s.transform='none';s.left=(l-box.x0*sx)+'px';s.top=(tp-box.y0*sy)+'px';s.width=(box.w*sx)+'px';s.height=(box.h*sy)+'px'}
 let PANEL_BOX=null;
 function layoutPortfolio(){if(!PANEL_BOX)return;const tb=$('pstage'),W=tb.clientWidth,H=tb.clientHeight,E=PF_EXTRA*W;fitCard($('portfolioArt'),PANEL_BOX,.13*W-E,.134*H-E,.74*W+2*E,.71*H+2*E)}
-/* layoutVeil: the veil = two copies of the portfolio background stretched over the whole screen (a little bigger than the screen, so that no rounded corner is visible). */
 function layoutVeil(){if(!PANEL_BOX)return;const v=$('veil'),r=$('stage').getBoundingClientRect(),s=viewSize(),W=s.W,H=s.H;if(W<50||H<50)return;v.style.left=(-r.left)+'px';v.style.top=(-r.top)+'px';v.style.width=W+'px';v.style.height=H+'px';const ex=.03;['veilA','veilB'].forEach(id=>fitCard($(id),PANEL_BOX,-ex*W,-ex*H,(1+2*ex)*W,(1+2*ex)*H));$('veilB').style.opacity=String(VEIL_B)}
 (async()=>{const u=await firstOf(FILES.portfolioBg);if(!u){console.warn('portfolio-bg.png NOT FOUND');return}PORTFOLIO_URL=u;$('portfolioArt').src=u;$('lbPanel').src=u;$('veilA').src=u;$('veilB').src=u;PANEL_BOX=await opaqueBox(u);layoutPortfolio();layoutVeil();layoutLight();if(current&&isMob())layoutMWindow(current)})();
 async function layoutLight(){const lb=$('lightbox');if(!lb.classList.contains('active')||!PANEL_BOX)return;
