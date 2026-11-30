@@ -6,7 +6,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Anna Freidtsis — Portfolio</title>
 <!-- RULES: (1) the phone / tablet-portrait desktop NEVER scrolls. (2) Folder layout: ALWAYS 3 vertical columns as in the first picture.
-     (3) The layout re-arranges itself in BOTH directions when the window gets narrower or wider: sizes follow --u, spacing fills the free room. -->
+     (3) The layout re-arranges itself in BOTH directions when the window gets narrower or wider: --u is recomputed from the window, spacing fills the free room.
+     (4) Tiles must NEVER overlap the bottom dock: if the composition does not fit, --u shrinks until it fits; it grows back when the window grows. -->
 <style>
 :root{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;font-weight:400;color:#192c33}
 button,input,textarea,select{font-family:inherit;font-weight:inherit}
@@ -26,19 +27,19 @@ body{margin:0;background:#0a0e14;min-height:100vh;min-height:100dvh;overflow:hid
 .pstage>*{pointer-events:auto}
 .homeD{position:absolute;inset:0}
 /* ===== Phone / portrait desktop: tiles are cut from the SAME layers as the wide desktop (assets/4493, 4494, 4495) =====
-   --u = one design unit: the biggest size at which the whole composition (100 x 182 units) still fits the window. Items spread over the free room. */
+   --u = one design unit. It is recomputed on every resize so the composition always fits and never overlaps the dock. */
 .mhome{display:none;position:absolute;inset:0;z-index:5;overflow:hidden;--u:min(1vw,calc(1dvh/1.82))}
 .mfit{width:100vw;height:100vh;height:100dvh}
 .minner{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;padding:max(calc(var(--u)*13),52px) 0 calc(var(--u)*5)}
-.mnotes{position:relative;flex:none;width:calc(var(--u)*72);aspect-ratio:2.2;margin-bottom:calc(var(--u)*3);cursor:pointer;container-type:inline-size;background-position:center;background-size:100% 100%;background-repeat:no-repeat}
+.mnotes{position:relative;flex:none;width:min(calc(var(--u)*72),94vw);aspect-ratio:2.2;margin-bottom:calc(var(--u)*3);cursor:pointer;container-type:inline-size;background-position:center;background-size:100% 100%;background-repeat:no-repeat}
 .mtext{position:absolute;pointer-events:none;color:#3a3a2a;white-space:nowrap;transform:translateY(-50%)}
 .mtitle{font-size:5cqw;font-weight:500;color:#5b4a00}
 .mitem{font-size:4cqw}
-.mgrid{flex:1 1 0;min-height:0;width:98vw;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);justify-items:center;align-items:center;margin-bottom:calc(var(--u)*2)}
-.mcell{grid-column:var(--c);grid-row:var(--r);display:flex;flex-direction:column;align-items:center;justify-content:center;background:none;border:0;padding:0;cursor:pointer;color:#fff;min-width:0;max-width:100%}
+.mgrid{flex:1 1 0;min-height:0;width:98vw;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,minmax(min-content,1fr));justify-items:center;align-items:center;margin-bottom:calc(var(--u)*2)}
+.mcell{grid-column:var(--c);grid-row:var(--r);display:flex;flex-direction:column;align-items:center;justify-content:center;background:none;border:0;padding:0;cursor:pointer;color:#fff;min-width:0;width:100%;max-width:100%}
 .mcell img{display:block;height:auto;max-width:100%;pointer-events:none}
 .mlab{margin-top:calc(var(--u)*.2);width:100%;padding:0 .5vw;font-size:calc(var(--u)*2.7);font-weight:500;line-height:1.2;text-align:center;white-space:pre-line;text-shadow:0 0 2px #000,0 0 3px #000,0 1px 4px #000,0 0 8px #000a,0 0 14px #0008;pointer-events:none}
-.mdock{position:relative;flex:none;width:calc(var(--u)*90);max-width:94vw;aspect-ratio:5;background-position:center;background-size:100% 100%;background-repeat:no-repeat}
+.mdock{position:relative;flex:none;width:min(calc(var(--u)*90),94vw);aspect-ratio:5;background-position:center;background-size:100% 100%;background-repeat:no-repeat}
 .mdock button{position:absolute;top:0;height:100%;background:transparent;border:0;padding:0;cursor:pointer}
 .mpanel{display:none;position:absolute;left:0;top:0;pointer-events:none;z-index:0}
 @media (max-aspect-ratio:1/1){
@@ -294,8 +295,11 @@ const isMob=()=>document.documentElement.classList.contains('mob-ok')&&MQ.matche
 const mIconEls=[];
 (function buildMobileGrid(){const G=$('mGrid');MCELLS.forEach(mc=>{const ic=ICONS.find(i=>i.key===mc.key);const b=document.createElement('div');b.className='mcell';b.setAttribute('role','button');b.dataset.open=ic.open;if(ic.book)b.dataset.book=ic.book;b.style.setProperty('--c',mc.c);b.style.setProperty('--r',mc.r);const im=document.createElement('img');im.alt='';im.draggable=false;const wc=(ic.w+2*MPAD)*F;im.style.width='calc(var(--u)*'+wc+')';im.style.aspectRatio=(ic.w+2*MPAD)+'/'+(ic.h+2*MPAD);const d=document.createElement('div');d.className='mlab';b.append(im,d);G.append(b);mIconEls.push({b,d,im,ic,key:ic.key})})})();
 /* The phone desktop is cut from the very same pictures as the wide desktop (4494 = icons with tiles, 4493 = notes, 4495 = dock), at their full quality.
-   Sizes follow --u (CSS), so it re-arranges itself automatically when the window gets narrower OR wider. Nothing scrolls. */
-function fitMobile(){}
+   fitMobile(): --u starts at the biggest size allowed by the window and is shrunk until the content (notes + 4 rows + dock) really fits,
+   so tiles can NEVER lie on top of the dock buttons. It is recomputed from scratch on every resize, so it also grows back. */
+function fitMobile(){const hm=$('mhome');if(!hm||getComputedStyle(hm).display==='none')return;const inner=$('minner'),g=$('mGrid');const W=window.innerWidth,H=window.innerHeight;let u=Math.min(W/100,H/182);hm.style.setProperty('--u',u+'px');g.style.flex='none';
+  for(let i=0;i<5;i++){const need=inner.scrollHeight;if(need<=H+0.5)break;u=u*(H/need)*0.99;hm.style.setProperty('--u',u+'px')}
+  g.style.flex=''}
 async function buildMobileDesk(){
  const [i4,i3,i5]=await Promise.all(['assets/4494.png','assets/4493.png','assets/4495.png'].map(loadIm));
  if(!i4||!i3||!i5){console.warn('4493/4494/4495.png not found: the wide desktop is shown on phones as well');return}
@@ -312,13 +316,12 @@ async function buildMobileDesk(){
   const d=await boxCut(i5,'assets/4495.png');
   $('mDock').style.backgroundImage='url('+d.url+')';$('mDock').style.width='min(calc(var(--u)*'+Math.min(d.W*F,92)+'),94vw)';$('mDock').style.aspectRatio=d.W+'/'+d.H;
   [['mWa',.31,.09],['mMail',.41,.09],['mLang',.58,.08],['mVideo',.68,.09]].forEach(([id,x,w])=>{const b=$(id);b.style.left=((x*IMG_W-d.L)/d.W*100)+'%';b.style.width=(w*IMG_W/d.W*100)+'%'});
-  document.documentElement.classList.add('mob-ok');refreshMode()
+  document.documentElement.classList.add('mob-ok');refreshMode();setTimeout(refreshMode,300)
  }catch(e){console.warn('phone desktop failed',e)}}
 /* ===== PHONE WINDOWS: the same background pictures as on the wide version; only the plain middle band is extended so the window gets taller ===== */
 let FOLDER_ART_URL=null,PORTFOLIO_URL=null;
 const NOTES_ART_URL='assets/4517.png';
 const ARTS={};
-/* minStageY: the plain band is searched only BELOW this height (stage units), so buttons / slots drawn in the picture are never stretched */
 function getArt(url,minStageY){const key=url+'|'+(minStageY||0);if(!ARTS[key])ARTS[key]=(async()=>{const im=await loadIm(url);if(!im)return null;const box=await opaqueBox(url);if(!box)return null;
   const bw=box.x1-box.x0,bh=box.y1-box.y0,sc=Math.min(1,1500/bw),cw=Math.max(2,Math.round(bw*sc)),ch=Math.max(2,Math.round(bh*sc));
   const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;cv.getContext('2d').drawImage(im,box.x0,box.y0,bw,bh,0,0,cw,ch);
@@ -355,7 +358,7 @@ async function layoutMWindow(id){const win=$(id);if(!win||!isMob())return;const 
   tt.style.left=(left+(.29*IMG_W-art.L)*k)+'px';tt.style.top=(top+(.086*IMG_H-art.T)*k)+'px';tt.style.fontSize=(.032*IMG_W*k)+'px'}
 /* switching between phone and wide layout, and resizing, in BOTH directions */
 let _rt=0;
-function refreshMode(){if(isMob()){if(current)layoutMWindow(current)}else clearMStyles();layoutPortfolio();layoutLight()}
+function refreshMode(){if(isMob()){fitMobile();if(current)layoutMWindow(current)}else clearMStyles();layoutPortfolio();layoutLight()}
 window.addEventListener('resize',()=>{refreshMode();clearTimeout(_rt);_rt=setTimeout(refreshMode,120)});
 window.addEventListener('orientationchange',()=>setTimeout(refreshMode,200));
 if(MQ.addEventListener)MQ.addEventListener('change',refreshMode);
@@ -403,7 +406,7 @@ async function layoutLight(){const lb=$('lightbox');if(!lb.classList.contains('a
 function renderNoteLabels(){const n=N();$('wTitle').textContent=n.title;$('nTitle').textContent=n.title;$('mTitle').textContent=n.title;for(let i=0;i<3;i++){$('wItem'+i).textContent=n.labels[i];$('mItem'+i).textContent=n.labels[i];$('nBtn'+i).textContent=n.labels[i]}}
 function renderNotes(){renderNoteLabels();for(let i=0;i<3;i++)$('nBtn'+i).classList.toggle('sel',i===activeNote);$('noteText').textContent=N().texts[activeNote]||''}
 for(let i=0;i<3;i++)$('nBtn'+i).addEventListener('click',e=>{e.stopPropagation();activeNote=i;renderNotes()});
-function applyLang(){document.documentElement.lang=LANG;document.querySelectorAll('[data-i18n]').forEach(e=>{e.textContent=t(e.dataset.i18n)});document.querySelectorAll('.window').forEach(w=>{const x=w.querySelector('.wintitle');if(x)x.textContent=t('t_'+w.id).replace('\n',' ')});iconEls.forEach(o=>{const s=t(o.key);o.d.textContent=s;o.b.title=s.replace('\n',' ')});mIconEls.forEach(o=>{const s=t(o.key);o.d.textContent=s;o.b.title=s.replace('\n',' ')});$('lTitle').textContent=t('langs');$('langBtn').title=t('langs');$('mLang').title=t('langs');document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('sel',b.dataset.lang===LANG));renderNotes();if(current&&folders.hasOwnProperty(current))renderFolder(current);if($('admin').classList.contains('active'))renderAdmin();const pm=document.querySelector('.pdf-msg');if(pm)pm.textContent=t('pdf_none')}
+function applyLang(){document.documentElement.lang=LANG;document.querySelectorAll('[data-i18n]').forEach(e=>{e.textContent=t(e.dataset.i18n)});document.querySelectorAll('.window').forEach(w=>{const x=w.querySelector('.wintitle');if(x)x.textContent=t('t_'+w.id).replace('\n',' ')});iconEls.forEach(o=>{const s=t(o.key);o.d.textContent=s;o.b.title=s.replace('\n',' ')});mIconEls.forEach(o=>{const s=t(o.key);o.d.textContent=s;o.b.title=s.replace('\n',' ')});$('lTitle').textContent=t('langs');$('langBtn').title=t('langs');$('mLang').title=t('langs');document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('sel',b.dataset.lang===LANG));renderNotes();if(current&&folders.hasOwnProperty(current))renderFolder(current);if($('admin').classList.contains('active'))renderAdmin();const pm=document.querySelector('.pdf-msg');if(pm)pm.textContent=t('pdf_none');if(isMob())fitMobile()}
 document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();LANG=b.dataset.lang;applyLang();$('langMenu').classList.remove('active')}));
 $('langBtn').addEventListener('click',e=>{e.stopPropagation();$('langMenu').classList.toggle('active')});
 $('mLang').addEventListener('click',e=>{e.stopPropagation();$('langMenu').classList.toggle('active')});
