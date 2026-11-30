@@ -24,7 +24,10 @@
           Old file names without the language ending (cover-front, fish-cover-front, fish-cover-back) are still used as a fallback. Changing the language while a book is open reloads that book.
      (15) Page-turn animation: the animation canvas is placed with the SAME css (left/top = --px/--py and translate(-50%,-50%)) and the same size as the page, so it lies exactly on the page. The page never moves during a turn.
      (16) The main frame can never scroll (overflow: clip + a scroll reset), and the book buttons lose the focus after a tap: a tap can no longer shift the whole picture.
-     (17) Phone version: every opened window (folders, portfolio, notes) with the half-transparent panel is centered VERTICALLY on the screen (layoutMWindow: top = (H - panel height) / 2). There is no top strip for buttons any more, so nothing is reserved at the top. -->
+     (17) Phone version: every opened window (folders, portfolio, notes) with the half-transparent panel is centered VERTICALLY on the screen (layoutMWindow: top = (H - panel height) / 2).
+     (18) VEIL: while ANY window is open (folder, book, notes, portfolio, video; class "inwin" on #tablet) the desktop is covered by a veil = the half-transparent portfolio background (assets/portfolio-bg), stretched over the whole screen.
+          Two copies lie on top of each other, so the veil is about twice less transparent than the original. The veil sits inside .stage (z-index 9): above the desktop (wide and phone) but below the windows. The desktop stays where it is, only paler.
+          A tap on the veil (anywhere outside the open window) closes the window and the veil fades away. The size of the veil is set in layoutVeil(); the strength can be changed with VEIL_B (opacity of the second copy, 0..1). -->
 <style>
 :root{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;font-weight:400;color:#192c33;--note-fs:16px}
 button,input,textarea,select{font-family:inherit;font-weight:inherit}
@@ -41,6 +44,9 @@ body{margin:0;background:#0a0e14;min-height:100vh;min-height:100dvh;overflow:hid
 .pstage{z-index:12;pointer-events:none;--galh:13cqw}
 .pstage>*{pointer-events:auto}
 .homeD{position:absolute;inset:0}
+.veil{position:absolute;z-index:9;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .28s ease,visibility .28s;pointer-events:auto}
+.veil img{position:absolute;max-width:none;pointer-events:none;border:0}
+.tablet.inwin .veil{opacity:1;visibility:visible}
 .mhome{display:none;position:absolute;inset:0;z-index:5;overflow:hidden;--fit:1;--u:calc(min(1vw,calc(1dvh/1.82))*var(--fit))}
 .mfit{width:100vw;height:100vh;height:100dvh}
 .minner{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;padding:max(calc(var(--u)*6),28px) 0 calc(var(--u)*3)}
@@ -170,6 +176,7 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 <button class="hotspot" style="left:58%;top:86%;width:8%;height:10%" id="langBtn"></button>
 <button class="hotspot" style="left:68%;top:86%;width:9%;height:10%" data-open="video"></button>
 </div>
+<div class="veil" id="veil"><img id="veilA" alt=""><img id="veilB" alt=""></div>
 <div class="window" id="book">
 <div class="bookstage" id="bookStage">
 <img class="bookbg" id="bgCover" alt="">
@@ -350,7 +357,7 @@ async function layoutMWindow(id){const win=$(id);if(!win||!isMob())return;const 
   cc.style.left=(left+cl)+'px';cc.style.top=(top+ct)+'px';cc.style.width=(Wc*k)+'px';cc.style.height=Math.max(60,ph-ct-cb)+'px';
   tt.style.left=(left+(.29*IMG_W-art.L)*k)+'px';tt.style.top=(top+(.086*IMG_H-art.T)*k)+'px';tt.style.fontSize=(.032*IMG_W*k)+'px'}
 const _timers=[];
-function refreshMode(){if(updateMode()){fitMobile();if(current)layoutMWindow(current)}else clearMStyles();layoutPortfolio();layoutLight()}
+function refreshMode(){if(updateMode()){fitMobile();if(current)layoutMWindow(current)}else clearMStyles();layoutPortfolio();layoutLight();layoutVeil()}
 function scheduleRefresh(){refreshMode();_timers.forEach(clearTimeout);_timers.length=0;[80,250,600,1200].forEach(ms=>_timers.push(setTimeout(refreshMode,ms)))}
 window.addEventListener('resize',scheduleRefresh);
 window.addEventListener('orientationchange',scheduleRefresh);
@@ -368,16 +375,13 @@ const FLIP_MS=1150,FLIP_ON=true,FLIP_SOFT=17,FLIP_STRIPS=110;
 const PF_EXTRA=0.024;
 const ARROW_IMG=0.50, ARROW_MAX=0.17;
 const GAL_STRETCH=1.6;
+const VEIL_B=1;
 const THUMBS_DIR='thumbs/';
 const WEB_DIR='web/';
 const THUMB_RE=/\.(png|jpe?g|webp)$/i;
 const webOf=u=>WEB_DIR+u.replace(/\.[^./]+$/,'.webp');
 const FOLDER_DIRS={photos:{dir:'photos',word:'photo'},ideas:{dir:'illustrations',word:'illustration'},vectors:{dir:'vector-illustrations',word:'vector'},sketches:{dir:'sketches',word:'sketch'},characters:{dir:'characters',word:'character'},brands:{dir:'book-ideas',word:'book-idea'},personal:{dir:'personal',word:'personal'}};
 const BOOKS={monkey:{dir:'book',first:3,bgCover:['assets/book-bg-cover.png'],bgPages:['assets/book-bg-pages.png'],bgBack:['assets/book-bg-back.png'],spine:['assets/book-spine-shadow.png'],coverFront:['assets/cover-front.png','assets/cover-front.jpg'],coverBack:['assets/cover-back.png','assets/cover-back.jpg'],geo:{px:0.514,py:0.520,pageH:0.578,pageMaxW:0.6815,cx:0.519,cy:0.5195,backingH:0.6315}},fish:{dir:'book-fish',first:'auto',hintName:'fish',clean:true,bgCover:variants('fish-bg-cover'),bgPages:variants('fish-bg-pages','fish-bg-page','fish-pages-bg','fish-page-bg'),bgBack:variants('fish-bg-back'),spine:variants('fish-spine-shadow'),coverFront:variants('fish-cover-front'),coverBack:variants('fish-cover-back'),geo:{px:0.5125,py:0.5231,pageH:0.5684,pageMaxW:0.869,cx:0.513,cy:0.5234,backingH:0.604}}};
-/* getBook: the book of the CURRENT language.
-   monkey: only Russian and Spanish exist. ru -> book/ ; es -> book-es/ ; ENGLISH SITE -> the Spanish book (book-es/, es covers).
-   If book-es/ is empty, the Russian pages (book/) are shown.
-   fish: the pages are the same (book-fish/), only the covers depend on the language: fish-cover-front-xx / fish-cover-back-xx. */
 function getBook(key){const l=LANG;
   if(key==='fish'){const b=BOOKS.fish;return{...b,coverFront:[...variants('fish-cover-front-'+l),...variants('fish-cover-front')],coverBack:[...variants('fish-cover-back-'+l),...variants('fish-cover-back')]}}
   const b=BOOKS.monkey,ml=(l==='en')?'es':l,ru=ml==='ru';
@@ -399,7 +403,9 @@ function opaqueBox(u){if(!boxCache[u])boxCache[u]=(async()=>{let r=null;for(let 
 function fitCard(img,box,l,tp,w,h){const sx=w/(box.x1-box.x0),sy=h/(box.y1-box.y0);const s=img.style;s.position='absolute';s.inset='auto';s.transform='none';s.left=(l-box.x0*sx)+'px';s.top=(tp-box.y0*sy)+'px';s.width=(box.w*sx)+'px';s.height=(box.h*sy)+'px'}
 let PANEL_BOX=null;
 function layoutPortfolio(){if(!PANEL_BOX)return;const tb=$('pstage'),W=tb.clientWidth,H=tb.clientHeight,E=PF_EXTRA*W;fitCard($('portfolioArt'),PANEL_BOX,.13*W-E,.134*H-E,.74*W+2*E,.71*H+2*E)}
-(async()=>{const u=await firstOf(FILES.portfolioBg);if(!u){console.warn('portfolio-bg.png NOT FOUND');return}PORTFOLIO_URL=u;$('portfolioArt').src=u;$('lbPanel').src=u;PANEL_BOX=await opaqueBox(u);layoutPortfolio();layoutLight();if(current&&isMob())layoutMWindow(current)})();
+/* layoutVeil: the veil = two copies of the portfolio background stretched over the whole screen (a little bigger than the screen, so that no rounded corner is visible). */
+function layoutVeil(){if(!PANEL_BOX)return;const v=$('veil'),r=$('stage').getBoundingClientRect(),s=viewSize(),W=s.W,H=s.H;if(W<50||H<50)return;v.style.left=(-r.left)+'px';v.style.top=(-r.top)+'px';v.style.width=W+'px';v.style.height=H+'px';const ex=.03;['veilA','veilB'].forEach(id=>fitCard($(id),PANEL_BOX,-ex*W,-ex*H,(1+2*ex)*W,(1+2*ex)*H));$('veilB').style.opacity=String(VEIL_B)}
+(async()=>{const u=await firstOf(FILES.portfolioBg);if(!u){console.warn('portfolio-bg.png NOT FOUND');return}PORTFOLIO_URL=u;$('portfolioArt').src=u;$('lbPanel').src=u;$('veilA').src=u;$('veilB').src=u;PANEL_BOX=await opaqueBox(u);layoutPortfolio();layoutVeil();layoutLight();if(current&&isMob())layoutMWindow(current)})();
 async function layoutLight(){const lb=$('lightbox');if(!lb.classList.contains('active')||!PANEL_BOX)return;
   const R=lb.getBoundingClientRect(),F=$('lbFrame').getBoundingClientRect();
   fitCard($('lbPanel'),PANEL_BOX,F.left-R.left,F.top-R.top,F.width,F.height);
@@ -457,7 +463,7 @@ $('bookPrev').addEventListener('click',e=>{e.stopPropagation();e.currentTarget.b
 $('bookNext').addEventListener('click',e=>{e.stopPropagation();e.currentTarget.blur();if(!pageHit(e)){closeAll();return}bookStep(1)});
 function stopVid(){const v=$('lightVid');try{v.pause()}catch(e){}v.removeAttribute('src');v.load()}
 function hideLight(){stopVid();$('lightbox').classList.remove('active','ready');$('tablet').classList.remove('lbopen')}
-function openWin(id,bk){clearFlip();hideLight();document.querySelectorAll('.window').forEach(w=>w.classList.remove('active'));$(id).classList.add('active');$('tablet').classList.add('inwin');current=id;if(id==='book')openBook(bk);if(id==='notes')renderNotes();if(id==='portfolio'){renderPortfolio();layoutPortfolio()}if(folders.hasOwnProperty(id))renderFolder(id);if(isMob())layoutMWindow(id)}
+function openWin(id,bk){clearFlip();hideLight();document.querySelectorAll('.window').forEach(w=>w.classList.remove('active'));$(id).classList.add('active');$('tablet').classList.add('inwin');layoutVeil();current=id;if(id==='book')openBook(bk);if(id==='notes')renderNotes();if(id==='portfolio'){renderPortfolio();layoutPortfolio()}if(folders.hasOwnProperty(id))renderFolder(id);if(isMob())layoutMWindow(id)}
 function closeAll(){clearFlip();document.querySelectorAll('.window').forEach(w=>w.classList.remove('active'));$('tablet').classList.remove('inwin');hideLight();$('langMenu').classList.remove('active');current=null}
 function noteRow(e,el){const rows=String(el.dataset.rows||'').split(',').map(Number);if(rows.length<3||rows.some(isNaN))return null;const r=el.getBoundingClientRect();if(!r.height)return null;const f=(e.clientY-r.top)/r.height;const gap=rows[1]-rows[0];if(f<rows[0]-gap/2)return null;let best=0;rows.forEach((y,i)=>{if(Math.abs(f-y)<Math.abs(f-rows[best]))best=i});return best}
 document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();$('langMenu').classList.remove('active');if(b.dataset.open==='notes'&&b.dataset.rows){const idx=noteRow(e,b);if(idx!==null)activeNote=idx}openWin(b.dataset.open,b.dataset.book)}));
