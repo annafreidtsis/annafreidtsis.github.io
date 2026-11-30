@@ -5,7 +5,7 @@
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Anna Freidtsis — Portfolio</title>
-<!-- RULE: the phone / tablet-portrait desktop NEVER scrolls. It is always re-arranged / scaled so that everything fits on the screen. -->
+<!-- RULE: the phone / tablet-portrait desktop NEVER scrolls. It is always scaled so that everything fits on the screen. Folder layout: ALWAYS 3 vertical columns as in the first picture. -->
 <style>
 :root{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;font-weight:400;color:#192c33}
 button,input,textarea,select{font-family:inherit;font-weight:inherit}
@@ -34,7 +34,6 @@ body{margin:0;background:#0a0e14;min-height:100vh;min-height:100dvh;overflow:hid
 .mitem{font-size:4cqw}
 .mgrid{width:98cqw;flex:none;display:grid;grid-template-columns:repeat(3,1fr);row-gap:1cqw;align-content:start;justify-items:center;margin-bottom:5cqw}
 .mcell{grid-column:var(--c);grid-row:var(--r);display:flex;flex-direction:column;align-items:center;background:none;border:0;padding:0;cursor:pointer;color:#fff;min-width:0;width:100%}
-.mgrid.auto .mcell{grid-column:auto;grid-row:auto}
 .mcell img{display:block;height:auto;max-width:100%;pointer-events:none}
 .mlab{margin-top:.2cqw;width:100%;padding:0 .5cqw;font-size:min(2.7cqw,15px);font-weight:500;line-height:1.2;text-align:center;white-space:pre-line;text-shadow:0 0 2px #000,0 0 3px #000,0 1px 4px #000,0 0 8px #000a,0 0 14px #0008;pointer-events:none}
 .mdock{position:relative;flex:none;width:90cqw;aspect-ratio:5;margin-top:auto;background-position:center;background-size:100% 100%;background-repeat:no-repeat}
@@ -277,6 +276,10 @@ const iconEls=[];
 (function buildIcons(){const L=$('iconLayer');ICONS.forEach(ic=>{const b=document.createElement('button');b.className='hotspot';b.dataset.open=ic.open;if(ic.book)b.dataset.book=ic.book;b.style.cssText='left:'+(ic.x/IMG_W*100)+'%;top:'+(ic.y/IMG_H*100)+'%;width:'+(ic.w/IMG_W*100)+'%;height:'+(ic.h/IMG_H*100)+'%';L.append(b);const d=document.createElement('div');d.className='iconlabel';d.style.left=((ic.x+ic.w/2)/IMG_W*100)+'%';d.style.top=((ic.y+ic.h+4+(ic.ly||0))/IMG_H*100)+'%';L.append(d);iconEls.push({b,d,key:ic.key})})})();
 const F=0.1937;
 const MPAD=8;
+/* Phone / portrait layout: ALWAYS three vertical columns, exactly the places of the first picture:
+   left column: Photos, Illustrations, Vector illustrations, Characters
+   middle column: Portfolio, fish book, monkey book, Book ideas
+   right column: Sketches (3rd row), Personal (4th row) */
 const MCELLS=[
  {key:'t_photos',c:1,r:1},{key:'t_portfolio',c:2,r:1},
  {key:'t_ideas',c:1,r:2},{key:'ic_fish',c:2,r:2},
@@ -288,13 +291,9 @@ const isMob=()=>document.documentElement.classList.contains('mob-ok')&&matchMedi
 const mIconEls=[];
 (function buildMobileGrid(){const G=$('mGrid');MCELLS.forEach(mc=>{const ic=ICONS.find(i=>i.key===mc.key);const b=document.createElement('div');b.className='mcell';b.setAttribute('role','button');b.dataset.open=ic.open;if(ic.book)b.dataset.book=ic.book;b.style.setProperty('--c',mc.c);b.style.setProperty('--r',mc.r);const im=document.createElement('img');im.alt='';im.draggable=false;const wc=(ic.w+2*MPAD)*F;im.style.width='min('+wc+'cqw,150px)';im.style.aspectRatio=(ic.w+2*MPAD)+'/'+(ic.h+2*MPAD);const d=document.createElement('div');d.className='mlab';b.append(im,d);G.append(b);mIconEls.push({b,d,im,ic,key:ic.key})})})();
 /* The phone desktop is cut from the very same pictures as the wide desktop (4494 = icons with tiles, 4493 = notes, 4495 = dock), at their full quality.
-   Layout: narrow screens -> 3 columns (like the picture); wider portrait screens (tablet / half-width browser) -> 5 columns spread over the whole width.
    It never scrolls: if it does not fit, everything is scaled down. */
-function fitMobile(){const hm=$('mhome');if(!hm||getComputedStyle(hm).display==='none')return;const f=$('mfit'),inner=$('minner'),g=$('mGrid');f.style.transform='';inner.style.minHeight='0';inner.style.setProperty('--pt','52px');const H=window.innerHeight;
- const setCols=n=>{g.classList.toggle('auto',n!==3);g.style.gridTemplateColumns='repeat('+n+',1fr)'};
- setCols(3);let Hc=inner.offsetHeight||1;
- if(Hc>H){setCols(5);Hc=inner.offsetHeight||1}
- const s=Math.min(1,H/Hc);inner.style.minHeight=(H/s)+'px';inner.style.setProperty('--pt',(52/s)+'px');f.style.transform=s<1?'scale('+s+')':''}
+function fitMobile(){const hm=$('mhome');if(!hm||getComputedStyle(hm).display==='none')return;const f=$('mfit'),inner=$('minner');f.style.transform='';inner.style.minHeight='0';inner.style.setProperty('--pt','52px');const H=window.innerHeight;
+ const Hc=inner.offsetHeight||1;const s=Math.min(1,H/Hc);inner.style.minHeight=(H/s)+'px';inner.style.setProperty('--pt',(52/s)+'px');f.style.transform=s<1?'scale('+s+')':''}
 async function buildMobileDesk(){
  const [i4,i3,i5]=await Promise.all(['assets/4494.png','assets/4493.png','assets/4495.png'].map(loadIm));
  if(!i4||!i3||!i5){console.warn('4493/4494/4495.png not found: the wide desktop is shown on phones as well');return}
