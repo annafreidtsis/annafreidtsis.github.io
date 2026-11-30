@@ -6,9 +6,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Anna Freidtsis — Portfolio</title>
 <!-- RULES: (1) the phone / tablet-portrait desktop NEVER scrolls. (2) Folder layout: ALWAYS 3 vertical columns as in the first picture.
-     (3) The layout re-arranges itself in BOTH directions when the window gets narrower or wider: --u is recomputed from the window on EVERY resize.
-     (4) Everything on the phone desktop scales with the SAME unit --u (notes, tiles, labels, dock). No vw caps -> no shrinking bug when the window gets wider.
-     (5) Folder labels are centered under their folder icon; the label "PORTFOLIO" is always in capital letters (all languages, all versions). -->
+     (3) The size of the phone desktop comes from CSS alone (--u = min(width/100, height/182)), so it follows the window in BOTH directions with no JS memory.
+         JS only adds a safety factor --fit (never below 0.55) when the content would not fit in height. A resize observer re-checks after every size change.
+     (4) Folder labels are centered under their folder icon; the label "PORTFOLIO" is always in capital letters (all languages, all versions). -->
 <style>
 :root{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;font-weight:400;color:#192c33}
 button,input,textarea,select{font-family:inherit;font-weight:inherit}
@@ -27,10 +27,8 @@ body{margin:0;background:#0a0e14;min-height:100vh;min-height:100dvh;overflow:hid
 .pstage{z-index:12;pointer-events:none;--galh:13cqw}
 .pstage>*{pointer-events:auto}
 .homeD{position:absolute;inset:0}
-/* ===== Phone / portrait desktop: tiles are cut from the SAME layers as the wide desktop (assets/4493, 4494, 4495) =====
-   --u = one design unit. u = min(width/100, height/182): the biggest size at which the whole composition fits BOTH by width and height.
-   It is set again on every resize, so it grows back automatically when the window becomes wider. */
-.mhome{display:none;position:absolute;inset:0;z-index:5;overflow:hidden;--u:min(1vw,calc(1dvh/1.82))}
+/* ===== Phone / portrait desktop: tiles are cut from the SAME layers as the wide desktop (assets/4493, 4494, 4495) ===== */
+.mhome{display:none;position:absolute;inset:0;z-index:5;overflow:hidden;--fit:1;--u:calc(min(1vw,calc(1dvh/1.82))*var(--fit))}
 .mfit{width:100vw;height:100vh;height:100dvh}
 .minner{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;padding:max(calc(var(--u)*13),52px) 0 calc(var(--u)*5)}
 .mnotes{position:relative;flex:none;width:calc(var(--u)*72);aspect-ratio:2.2;margin-bottom:calc(var(--u)*3);cursor:pointer;container-type:inline-size;background-position:center;background-size:100% 100%;background-repeat:no-repeat}
@@ -44,19 +42,19 @@ body{margin:0;background:#0a0e14;min-height:100vh;min-height:100dvh;overflow:hid
 .mdock{position:relative;flex:none;width:calc(var(--u)*90);aspect-ratio:5;background-position:center;background-size:100% 100%;background-repeat:no-repeat}
 .mdock button{position:absolute;top:0;height:100%;background:transparent;border:0;padding:0;cursor:pointer}
 .mpanel{display:none;position:absolute;left:0;top:0;pointer-events:none;z-index:0}
-/* mobile layout: switched by JS (class mob-on on <html>) with ONE rule for both directions: narrow window OR small stage -> mobile */
- .mob-on .homeD{display:none}
- .mob-on .mhome{display:block}
- .mob-on .langmenu{--lw:min(340vw,1900px);inset:auto;left:calc(50% - var(--lw)*.5635);top:calc(50% - var(--lw)*.5845);width:var(--lw);height:calc(var(--lw)*1080/1420);container-type:inline-size}
- /* phone windows: the SAME background pictures as on the wide version, only the plain middle band is extended so the window gets taller */
- .mob-on .pstage{left:0;top:0;transform:none;width:100vw;height:100dvh;aspect-ratio:auto;--galh:27cqw}
- .mob-on .mpanel{display:block}
- .mob-on .fwin .art,.mob-on #portfolioArt{display:none}
- .mob-on .fwin .wintitle{display:block}
- .mob-on .lightbox{--lbpad:4.5cqw}
- .mob-on .lbphoto{max-width:86cqw;max-height:72dvh}
- .mob-on .admin{inset:56px 3vw 2vw}
- .mob-on .gvid .play{width:9cqw;height:9cqw;font-size:4cqw}
+/* mobile layout: switched by JS (class mob-on on <html>) */
+.mob-on .homeD{display:none}
+.mob-on .mhome{display:block}
+.mob-on .langmenu{--lw:min(340vw,1900px);inset:auto;left:calc(50% - var(--lw)*.5635);top:calc(50% - var(--lw)*.5845);width:var(--lw);height:calc(var(--lw)*1080/1420);container-type:inline-size}
+/* phone windows: the SAME background pictures as on the wide version, only the plain middle band is extended so the window gets taller */
+.mob-on .pstage{left:0;top:0;transform:none;width:100vw;height:100dvh;aspect-ratio:auto;--galh:27cqw}
+.mob-on .mpanel{display:block}
+.mob-on .fwin .art,.mob-on #portfolioArt{display:none}
+.mob-on .fwin .wintitle{display:block}
+.mob-on .lightbox{--lbpad:4.5cqw}
+.mob-on .lbphoto{max-width:86cqw;max-height:72dvh}
+.mob-on .admin{inset:56px 3vw 2vw}
+.mob-on .gvid .play{width:9cqw;height:9cqw;font-size:4cqw}
 .layer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .hotspot{position:absolute;cursor:pointer;background:transparent;border:0;border-radius:18px;z-index:4;padding:0}
 body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
@@ -291,12 +289,12 @@ const MCELLS=[
  {key:'t_characters',c:1,r:4},{key:'t_brands',c:2,r:4},{key:'t_personal',c:3,r:4}
 ];
 const loadIm=u=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=u});
-/* ONE rule decides the layout, from the window size only (so it behaves identically when the window grows and when it shrinks):
-   phone layout if the window is portrait, or if the wide picture would be smaller than 820 px wide.  Wide layout otherwise. */
+/* The window size is always read from the page itself (the .tablet box = 100vw x 100dvh), never from stale numbers. Bad/zero readings are ignored. */
+const viewSize=()=>{const r=$('tablet').getBoundingClientRect();return{W:r.width,H:r.height}};
 let MOB_READY=false;
-const wantMobile=()=>{const W=window.innerWidth,H=window.innerHeight;return W<=H||Math.min(W,H*IMG_W/IMG_H)<820};
+const wantMobile=()=>{const{W,H}=viewSize();return W<=H||Math.min(W,H*IMG_W/IMG_H)<820};
 const isMob=()=>MOB_READY&&document.documentElement.classList.contains('mob-on');
-function updateMode(){const on=MOB_READY&&wantMobile();document.documentElement.classList.toggle('mob-on',on);return on}
+function updateMode(){const{W,H}=viewSize();if(W<100||H<100)return isMob();const on=MOB_READY&&wantMobile();document.documentElement.classList.toggle('mob-on',on);return on}
 const mIconEls=[];
 (function buildMobileGrid(){const G=$('mGrid');MCELLS.forEach(mc=>{const ic=ICONS.find(i=>i.key===mc.key);const b=document.createElement('div');b.className='mcell';b.setAttribute('role','button');b.dataset.open=ic.open;if(ic.book)b.dataset.book=ic.book;b.style.setProperty('--c',mc.c);b.style.setProperty('--r',mc.r);const im=document.createElement('img');im.alt='';im.draggable=false;const wc=(ic.w+2*MPAD)*F;im.style.width='calc(var(--u)*'+wc+')';im.style.aspectRatio=(ic.w+2*MPAD)+'/'+(ic.h+2*MPAD);const d=document.createElement('div');d.className='mlab';b.append(im,d);G.append(b);mIconEls.push({b,d,im,ic,key:ic.key})})})();
 /* Finds the real horizontal centre of every folder icon inside the big icon layer (assets/4494.png), so that the label under it is exactly centered,
@@ -306,10 +304,12 @@ function centerIcons(){if(!ICON_CENTERS)ICON_CENTERS=(async()=>{const im=await l
   if(im){const s0=Math.min(IMG_W/im.naturalWidth,IMG_H/im.naturalHeight),ox=(IMG_W-im.naturalWidth*s0)/2,oy=(IMG_H-im.naturalHeight*s0)/2,M=14;
     ICONS.forEach(ic=>{try{const rx=ic.x-M,ry=ic.y-M,rw=ic.w+2*M,rh=ic.h+2*M,cw=Math.max(2,Math.round(rw/s0)),ch=Math.max(2,Math.round(rh/s0));const c=document.createElement('canvas');c.width=cw;c.height=ch;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,(rx-ox)/s0,(ry-oy)/s0,rw/s0,rh/s0,0,0,cw,ch);const p=g.getImageData(0,0,cw,ch).data;let x0=cw,x1=-1;for(let j=0;j<ch;j++)for(let i=0;i<cw;i++)if(p[(j*cw+i)*4+3]>40){if(i<x0)x0=i;if(i>x1)x1=i}if(x1>=0){const cx=rx+((x0+x1+1)/2)/cw*rw;if(Math.abs(cx-(ic.x+ic.w/2))<35)ic.cx=cx}}catch(e){}})}
   ICONS.forEach((ic,i)=>{const cx=ic.cx||(ic.x+ic.w/2);iconEls[i].d.style.left=(cx/IMG_W*100)+'%'})})();return ICON_CENTERS}
-/* fitMobile(): --u is recomputed FROM SCRATCH on every call: first the biggest size the window allows (min of width/100 and height/182),
-   then shrunk only if the content really does not fit in height. Nothing remembers the previous size, so it works the same in both directions. */
-function fitMobile(){const hm=$('mhome');if(!hm)return;const inner=$('minner'),g=$('mGrid');const W=window.innerWidth,H=window.innerHeight;let u=Math.min(W/100,H/182);hm.style.setProperty('--u',u+'px');g.style.flex='none';
-  for(let i=0;i<6;i++){const need=inner.scrollHeight;if(need<=H+0.5)break;u=u*(H/need)*0.99;hm.style.setProperty('--u',u+'px')}
+/* SIZE OF THE PHONE DESKTOP.
+   The base size --u comes from CSS only:  u = min(width/100, height/182) * --fit   (so it follows the window by itself, growing and shrinking).
+   fitMobile() only sets --fit: it is 1 unless the content is taller than the screen; it is NEVER below 0.55, and it is recomputed from scratch every time. */
+function fitMobile(){const hm=$('mhome');if(!hm)return;const inner=$('minner'),g=$('mGrid');const H=inner.clientHeight;if(H<120){hm.style.setProperty('--fit','1');return}
+  hm.style.setProperty('--fit','1');g.style.flex='none';let fit=1;
+  for(let i=0;i<5;i++){const need=inner.scrollHeight;if(need<=H+0.5)break;fit=Math.max(.55,fit*(H/need)*0.99);hm.style.setProperty('--fit',String(fit))}
   g.style.flex=''}
 async function buildMobileDesk(){
  const [i4,i3,i5]=await Promise.all(['assets/4494.png','assets/4493.png','assets/4495.png'].map(loadIm));
@@ -328,7 +328,7 @@ async function buildMobileDesk(){
   const d=await boxCut(i5,'assets/4495.png');
   $('mDock').style.backgroundImage='url('+d.url+')';$('mDock').style.width='calc(var(--u)*'+Math.min(d.W*F,92)+')';$('mDock').style.aspectRatio=d.W+'/'+d.H;
   [['mWa',.31,.09],['mMail',.41,.09],['mLang',.58,.08],['mVideo',.68,.09]].forEach(([id,x,w])=>{const b=$(id);b.style.left=((x*IMG_W-d.L)/d.W*100)+'%';b.style.width=(w*IMG_W/d.W*100)+'%'});
-  MOB_READY=true;refreshMode();setTimeout(refreshMode,300)
+  MOB_READY=true;scheduleRefresh()
  }catch(e){console.warn('phone desktop failed',e)}}
 /* ===== PHONE WINDOWS: the same background pictures as on the wide version; only the plain middle band is extended so the window gets taller ===== */
 let FOLDER_ART_URL=null,PORTFOLIO_URL=null;
@@ -354,7 +354,7 @@ function clearMStyles(){document.querySelectorAll('.fwin').forEach(w=>{const a=w
 const NBTN=[[11.3,18.1,21.1,8.8],[11.8,32.9,20.3,9.3],[12.2,46.9,20.1,9.5]];
 async function layoutMWindow(id){const win=$(id);if(!win||!isMob())return;const isPf=id==='portfolio';if(!isPf&&!win.classList.contains('fwin'))return;
   const url=isPf?PORTFOLIO_URL:(id==='notes'?NOTES_ART_URL:FOLDER_ART_URL);if(!url)return;const art=await getArt(url,id==='notes'?.58*IMG_H:0);if(!art||!isMob()||current!==id)return;
-  const P=$('pstage'),W=P.clientWidth,H=P.clientHeight,base=H-64-.12*H,ph=Math.max(220,(isPf?.90:.88)*base),pw=Math.min(.96*W,820),left=(W-pw)/2,top=56+(H-56-ph)/2;
+  const P=$('pstage'),W=P.clientWidth,H=P.clientHeight;if(W<100||H<100)return;const base=H-64-.12*H,ph=Math.max(220,(isPf?.90:.88)*base),pw=Math.min(.96*W,820),left=(W-pw)/2,top=56+(H-56-ph)/2;
   let cv=win.querySelector('canvas.mpanel');if(!cv){cv=document.createElement('canvas');cv.className='mpanel';win.prepend(cv)}
   cv.style.left=left+'px';cv.style.top=top+'px';drawPanel(cv,art,pw,ph);
   if(isPf){const E=PF_EXTRA*IMG_W,k=pw/(.74*IMG_W+2*E),v=$('pdfView');v.style.left=(left+E*k)+'px';v.style.top=(top+E*k)+'px';v.style.width=(pw-2*E*k)+'px';v.style.height=(ph-2*E*k)+'px';return}
@@ -368,13 +368,16 @@ async function layoutMWindow(id){const win=$(id);if(!win||!isMob())return;const 
   const cl=(Lc-art.L)*k,ct=(Tc-art.T)*k,cb=(art.B-(Tc+Hc))*k;
   cc.style.left=(left+cl)+'px';cc.style.top=(top+ct)+'px';cc.style.width=(Wc*k)+'px';cc.style.height=Math.max(60,ph-ct-cb)+'px';
   tt.style.left=(left+(.29*IMG_W-art.L)*k)+'px';tt.style.top=(top+(.086*IMG_H-art.T)*k)+'px';tt.style.fontSize=(.032*IMG_W*k)+'px'}
-/* every size change (grow OR shrink, any direction) goes through this one function */
-let _rt=0;
+/* EVERY size change (window grows or shrinks, split view is dragged, phone rotates) ends here.
+   A ResizeObserver watches the page box itself, so the final size is always seen; extra delayed checks cover the animated resize of split view. */
+const _timers=[];
 function refreshMode(){if(updateMode()){fitMobile();if(current)layoutMWindow(current)}else clearMStyles();layoutPortfolio();layoutLight()}
-function scheduleRefresh(){refreshMode();clearTimeout(_rt);_rt=setTimeout(refreshMode,120)}
+function scheduleRefresh(){refreshMode();_timers.forEach(clearTimeout);_timers.length=0;[80,250,600,1200].forEach(ms=>_timers.push(setTimeout(refreshMode,ms)))}
 window.addEventListener('resize',scheduleRefresh);
-window.addEventListener('orientationchange',()=>setTimeout(refreshMode,200));
+window.addEventListener('orientationchange',scheduleRefresh);
+window.addEventListener('pageshow',scheduleRefresh);
 if(window.visualViewport)window.visualViewport.addEventListener('resize',scheduleRefresh);
+if(window.ResizeObserver)new ResizeObserver(scheduleRefresh).observe($('tablet'));
 const AEXT=['png','jpg','jpeg','webp','PNG','JPG','JPEG'];
 const variants=(...bases)=>bases.flatMap(b=>AEXT.map(e=>'assets/'+b+'.'+e));
 const has=(n,...w)=>w.every(x=>n.includes(x));
