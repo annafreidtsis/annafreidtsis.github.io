@@ -11,13 +11,15 @@ button,input,textarea,select{font-family:inherit;font-weight:inherit}
 .tablet button,.tablet a,.tablet img,.tablet div{outline:none!important}
 .tablet button:focus,.tablet button:focus-visible,.tablet button:active{outline:none!important;box-shadow:none}
 .tablet button{-webkit-appearance:none;appearance:none}
-/* Full-screen desktop: no tablet frame, no black area around it */
 body{margin:0;background:#0a0e14;min-height:100vh;min-height:100dvh;overflow:hidden}
 .top{position:fixed;top:8px;right:10px;z-index:60;display:flex;gap:8px}
 .top button,.top a{background:#34404fb3;border:1px solid #596476;color:#fff;padding:7px 10px;border-radius:9px;cursor:pointer;text-decoration:none;font-size:12px}
-.tablet{position:relative;container-type:inline-size;width:100vw;height:100vh;height:100dvh;border:0;border-radius:0;box-shadow:none;overflow:hidden;background:#263d51;user-select:none;-webkit-user-select:none}
-.desk{position:absolute;inset:0;background:url('assets/4492.jpg') center/100% 100% no-repeat}
-.layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tablet{position:relative;container-type:inline-size;width:100vw;height:100vh;height:100dvh;border:0;border-radius:0;box-shadow:none;overflow:hidden;background:#0a0e14;user-select:none;-webkit-user-select:none}
+/* Background picture: always covers the whole screen; its edges may be cropped, but it is never stretched */
+.desk{position:absolute;inset:0;background:url('assets/4492.jpg') center/cover no-repeat}
+/* Desktop composition with folders: always keeps its proportions, is centred and fits entirely; never stretched */
+.stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,calc(100dvh*1420/1080));aspect-ratio:1420/1080}
+.layer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .hotspot{position:absolute;cursor:pointer;background:transparent;border:0;border-radius:18px;z-index:4;padding:0}
 body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 .iconlabel{position:absolute;transform:translateX(-50%);z-index:3;color:#fff;font-weight:400;font-size:1.15cqw;text-align:center;line-height:1.2;letter-spacing:.1px;text-shadow:0 1px 3px #000b,0 0 6px #0006;pointer-events:none;width:14%;white-space:pre-line}
@@ -26,7 +28,7 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 .witem{transform:translateY(-50%);font-size:1.1cqw;font-weight:400}
 .window{position:absolute;inset:0;z-index:10;display:none}
 .window.active{display:block}
-.window .art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.window .art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .wintitle{position:absolute;top:8.6%;left:29%;transform:translateY(-50%);font-size:3.2cqw;font-weight:500;line-height:1.2;white-space:nowrap;z-index:15;display:none;color:#192c33}
 .wintitle.show{display:block}
 .folder-content{position:absolute;left:29%;top:16%;width:61%;height:65%;overflow:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-content:start;padding:12px;z-index:14}
@@ -109,6 +111,7 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 </div>
 <div class="tablet" id="tablet">
 <div class="desk"></div>
+<div class="stage">
 <img class="layer" src="assets/4493.png" alt="">
 <img class="layer" src="assets/4494.png" alt="">
 <img class="layer" src="assets/4495.png" alt="">
@@ -192,6 +195,7 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 <button id="exitAdmin" data-i18n="adm_back"></button>
 </div>
 <div class="adminbody" id="adminBody"></div>
+</div>
 </div>
 </div>
 <div class="toast" id="toast"></div>
