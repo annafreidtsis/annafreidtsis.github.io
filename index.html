@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" translate="no">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Anna Freidtsis — Portfolio</title>
 <style>
@@ -15,12 +16,9 @@ body{margin:0;background:#0a0e14;min-height:100vh;min-height:100dvh;overflow:hid
 .top{position:fixed;top:8px;right:10px;z-index:60;display:flex;gap:8px}
 .top button,.top a{background:#34404fb3;border:1px solid #596476;color:#fff;padding:7px 10px;border-radius:9px;cursor:pointer;text-decoration:none;font-size:12px}
 .tablet{position:relative;width:100vw;height:100vh;height:100dvh;border:0;border-radius:0;box-shadow:none;overflow:hidden;background:#0a0e14;user-select:none;-webkit-user-select:none}
-/* Background picture: centred, always covers the whole screen; edges may be cropped, never stretched */
 .desk{position:absolute;inset:0;background:url('assets/4492.jpg') center center/cover no-repeat}
-/* Wide desktop composition: keeps its proportions, centred, fits entirely, never stretched */
 .stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,calc(100dvh*1420/1080));aspect-ratio:1420/1080;container-type:inline-size}
 .homeD{position:absolute;inset:0}
-/* Narrow / portrait screens (phones): separate vertical composition assets/mobile-desk.png */
 .mstage{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,calc(100dvh*1080/1920));aspect-ratio:1080/1920;container-type:inline-size;z-index:5}
 .mbg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .mlabel{position:absolute;transform:translateX(-50%);z-index:3;color:#fff;font-weight:400;font-size:2.7cqw;text-align:center;line-height:1.2;text-shadow:0 1px 3px #000b,0 0 6px #0006;pointer-events:none;width:27%;white-space:pre-line}
@@ -249,17 +247,16 @@ let current=null,photoIndex=0,adminTab='notes',activeNote=0;
 const folders={ideas:[],vectors:[],brands:[],sketches:[],characters:[],personal:[],photos:[]};
 function toast(x){const e=$('toast');e.textContent=x;e.style.display='block';setTimeout(()=>e.style.display='none',2600)}
 document.addEventListener('mouseup',e=>{const b=e.target.closest('button');if(b&&b.closest('.tablet'))b.blur()});
+const probe=u=>new Promise(r=>{const im=new Image();im.onload=()=>r(im.naturalWidth>2&&im.naturalHeight>2);im.onerror=()=>r(false);im.src=u});
 const IMG_W=1420,IMG_H=1080;
 const ICONS=[{key:'t_photos',open:'photos',x:102,y:141,w:95,h:72},{key:'t_ideas',open:'ideas',x:102,y:312,w:95,h:72},{key:'t_vectors',open:'vectors',x:102,y:486,w:95,h:72,ly:8},{key:'t_portfolio',open:'portfolio',x:514,y:400,w:95,h:72},{key:'t_sketches',open:'sketches',x:1114,y:400,w:95,h:72},{key:'t_characters',open:'characters',x:103,y:682,w:95,h:72},{key:'t_brands',open:'brands',x:310,y:682,w:95,h:72},{key:'t_personal',open:'personal',x:1080,y:635,w:95,h:72},{key:'ic_fish',open:'book',book:'fish',x:643,y:203,w:95,h:72},{key:'ic_monkey',open:'book',book:'monkey',x:804,y:380,w:95,h:72}];
 const iconEls=[];
 (function buildIcons(){const L=$('iconLayer');ICONS.forEach(ic=>{const b=document.createElement('button');b.className='hotspot';b.dataset.open=ic.open;if(ic.book)b.dataset.book=ic.book;b.style.cssText='left:'+(ic.x/IMG_W*100)+'%;top:'+(ic.y/IMG_H*100)+'%;width:'+(ic.w/IMG_W*100)+'%;height:'+(ic.h/IMG_H*100)+'%';L.append(b);const d=document.createElement('div');d.className='iconlabel';d.style.left=((ic.x+ic.w/2)/IMG_W*100)+'%';d.style.top=((ic.y+ic.h+4+(ic.ly||0))/IMG_H*100)+'%';L.append(d);iconEls.push({b,d,key:ic.key})})})();
-/* PHONE / PORTRAIT DESKTOP (assets/mobile-desk.png, 1080 x 1920): x,y = centre of every icon on that picture */
 const MW=1080,MH=1920;
 const MICONS=[{key:'t_photos',open:'photos',x:196,y:665},{key:'t_portfolio',open:'portfolio',x:530,y:672},{key:'t_ideas',open:'ideas',x:191,y:924},{key:'ic_fish',open:'book',book:'fish',x:529,y:934,wide:1},{key:'t_vectors',open:'vectors',x:188,y:1182},{key:'ic_monkey',open:'book',book:'monkey',x:528,y:1182,wide:1},{key:'t_sketches',open:'sketches',x:887,y:1187},{key:'t_characters',open:'characters',x:188,y:1448},{key:'t_brands',open:'brands',x:521,y:1449},{key:'t_personal',open:'personal',x:887,y:1448}];
 const MTILE_W=200,MTILE_H=170,MLABEL_DY=92;
 const mIconEls=[];
 (function buildMobileIcons(){const L=$('mIconLayer');MICONS.forEach(ic=>{const b=document.createElement('button');b.className='hotspot';b.dataset.open=ic.open;if(ic.book)b.dataset.book=ic.book;b.style.cssText='left:'+((ic.x-MTILE_W/2)/MW*100)+'%;top:'+((ic.y-MTILE_H/2)/MH*100)+'%;width:'+(MTILE_W/MW*100)+'%;height:'+(MTILE_H/MH*100)+'%';L.append(b);const d=document.createElement('div');d.className='mlabel'+(ic.wide?' wide':'');d.style.left=(ic.x/MW*100)+'%';d.style.top=((ic.y+MLABEL_DY)/MH*100)+'%';L.append(d);mIconEls.push({b,d,key:ic.key})})})();
-(async()=>{for(const u of ['assets/mobile-desk.png','assets/mobile-desk.jpg']){if(await probe(u)){$('mbg').src=u;document.documentElement.classList.add('mob-ok');return}}console.warn('assets/mobile-desk.png NOT FOUND: the wide desktop is shown on phones as well')})();
 const AEXT=['png','jpg','jpeg','webp','PNG','JPG','JPEG'];
 const variants=(...bases)=>bases.flatMap(b=>AEXT.map(e=>'assets/'+b+'.'+e));
 const has=(n,...w)=>w.every(x=>n.includes(x));
@@ -277,10 +274,10 @@ const FOLDER_DIRS={photos:{dir:'photos',word:'photo'},ideas:{dir:'illustrations'
 const BOOKS={monkey:{dir:'book',first:3,bgCover:['assets/book-bg-cover.png'],bgPages:['assets/book-bg-pages.png'],bgBack:['assets/book-bg-back.png'],spine:['assets/book-spine-shadow.png'],coverFront:['assets/cover-front.png','assets/cover-front.jpg'],coverBack:['assets/cover-back.png','assets/cover-back.jpg'],geo:{px:0.514,py:0.520,pageH:0.578,pageMaxW:0.6815,cx:0.519,cy:0.5195,backingH:0.6315}},fish:{dir:'book-fish',first:'auto',hintName:'fish',clean:true,bgCover:variants('fish-bg-cover'),bgPages:variants('fish-bg-pages','fish-bg-page','fish-pages-bg','fish-page-bg'),bgBack:variants('fish-bg-back'),spine:variants('fish-spine-shadow'),coverFront:variants('fish-cover-front'),coverBack:variants('fish-cover-back'),geo:{px:0.5125,py:0.5231,pageH:0.5684,pageMaxW:0.869,cx:0.513,cy:0.5234,backingH:0.604}}};
 let CUR=BOOKS.monkey;
 const FILES={folderBlank:['assets/folder-blank.png'],folderOld:['assets/4516.png'],portfolioBg:['assets/portfolio-bg.png','assets/4520.png']};
-const probe=u=>new Promise(r=>{const im=new Image();im.onload=()=>r(im.naturalWidth>2&&im.naturalHeight>2);im.onerror=()=>r(false);im.src=u});
 async function firstOf(list){const res=await Promise.all(list.map(probe));const k=res.indexOf(true);return k<0?null:list[k]}
 const cleanCache={};
 function cleanedUrl(u){if(cleanCache[u])return cleanCache[u];cleanCache[u]=new Promise(resolve=>{const im=new Image();im.onload=()=>{try{const sc=Math.min(1,1800/im.naturalWidth);const w=Math.round(im.naturalWidth*sc),h=Math.round(im.naturalHeight*sc);const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);const d=x.getImageData(0,0,w,h),p=d.data;const light=i=>p[i+3]<12||(p[i]>232&&p[i+1]>232&&p[i+2]>232);const seen=new Uint8Array(w*h),stack=[];const push=(px,py)=>{const k=py*w+px;if(!seen[k]&&light(k*4)){seen[k]=1;stack.push(k)}};for(let i=0;i<w;i++){push(i,0);push(i,h-1)}for(let j=0;j<h;j++){push(0,j);push(w-1,j)}while(stack.length){const k=stack.pop(),px=k%w,py=(k-px)/w;if(px>0)push(px-1,py);if(px<w-1)push(px+1,py);if(py>0)push(px,py-1);if(py<h-1)push(px,py+1)}const grow=new Uint8Array(seen);for(let py=1;py<h-1;py++)for(let px=1;px<w-1;px++){const k=py*w+px;if(seen[k])continue;const i=k*4;if((seen[k-1]||seen[k+1]||seen[k-w]||seen[k+w])&&p[i]>205&&p[i+1]>205&&p[i+2]>205)grow[k]=1}for(let k=0;k<w*h;k++)if(grow[k])p[k*4+3]=0;x.putImageData(d,0,0);c.toBlob(b=>resolve(b?URL.createObjectURL(b):u),'image/png')}catch(e){resolve(u)}};im.onerror=()=>resolve(u);im.src=u});return cleanCache[u]}
+(async()=>{for(const u of ['assets/mobile-desk.png','assets/mobile-desk.jpg']){if(await probe(u)){$('mbg').src=await cleanedUrl(u);document.documentElement.classList.add('mob-ok');return}}console.warn('assets/mobile-desk.png NOT FOUND: the wide desktop is shown on phones as well')})();
 let assetListPromise=null;
 function assetNames(){if(!assetListPromise)assetListPromise=(async()=>{try{const host=location.hostname;if(!host.endsWith('.github.io'))return[];const owner=host.split('.')[0];const repo=location.pathname.split('/')[1]||(owner+'.github.io');const r=await fetch('https://api.github.com/repos/'+owner+'/'+repo+'/contents/assets');if(!r.ok)return[];return(await r.json()).filter(x=>x.type==='file').map(x=>x.name)}catch(e){return[]}})();return assetListPromise}
 const BOOKIMGS=['bgCover','bgPages','bgBack','spineShadow','coverFront','coverBack','tapHint'];
