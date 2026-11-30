@@ -8,7 +8,9 @@
 <!-- RULES: (1) the phone / tablet-portrait desktop NEVER scrolls. (2) Folder layout: ALWAYS 3 vertical columns as in the first picture.
      (3) The size of the phone desktop comes from CSS alone (--u = min(width/100, height/182)), so it follows the window in BOTH directions with no JS memory.
          JS only adds a safety factor --fit (never below 0.55) when the content would not fit in height. A resize observer re-checks after every size change.
-     (4) Folder labels are centered under their folder icon; the label "PORTFOLIO" is always in capital letters (all languages, all versions). -->
+     (4) Folder labels are centered under their folder icon; the label "PORTFOLIO" is always in capital letters (all languages, all versions).
+     (5) Portfolio pages: ALL pictures of the folder pages/ are shown, sorted by file name as plain text (09, 091, 10 ...).
+     (6) Phone desktop: every folder row is at least 26 units high (tile + two-line label + gap), so folders never touch each other vertically; the two book labels are always broken into two lines. -->
 <style>
 :root{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;font-weight:400;color:#192c33}
 button,input,textarea,select{font-family:inherit;font-weight:inherit}
@@ -27,7 +29,6 @@ body{margin:0;background:#0a0e14;min-height:100vh;min-height:100dvh;overflow:hid
 .pstage{z-index:12;pointer-events:none;--galh:13cqw}
 .pstage>*{pointer-events:auto}
 .homeD{position:absolute;inset:0}
-/* ===== Phone / portrait desktop: tiles are cut from the SAME layers as the wide desktop (assets/4493, 4494, 4495) ===== */
 .mhome{display:none;position:absolute;inset:0;z-index:5;overflow:hidden;--fit:1;--u:calc(min(1vw,calc(1dvh/1.82))*var(--fit))}
 .mfit{width:100vw;height:100vh;height:100dvh}
 .minner{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;padding:max(calc(var(--u)*13),52px) 0 calc(var(--u)*5)}
@@ -35,18 +36,16 @@ body{margin:0;background:#0a0e14;min-height:100vh;min-height:100dvh;overflow:hid
 .mtext{position:absolute;pointer-events:none;color:#3a3a2a;white-space:nowrap;transform:translateY(-50%)}
 .mtitle{font-size:5cqw;font-weight:500;color:#5b4a00}
 .mitem{font-size:4cqw}
-.mgrid{flex:1 1 0;min-height:0;width:98vw;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);justify-items:center;align-items:center;margin-bottom:calc(var(--u)*2)}
+.mgrid{flex:1 1 0;min-height:0;width:98vw;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,minmax(calc(var(--u)*26),1fr));justify-items:center;align-items:center;margin-bottom:calc(var(--u)*2)}
 .mcell{grid-column:var(--c);grid-row:var(--r);display:flex;flex-direction:column;align-items:center;justify-content:center;background:none;border:0;padding:0;cursor:pointer;color:#fff;min-width:0;width:100%;max-width:100%}
 .mcell img{display:block;height:auto;max-width:100%;pointer-events:none}
 .mlab{margin-top:calc(var(--u)*.2);width:100%;padding:0 .5vw;font-size:calc(var(--u)*2.7);font-weight:500;line-height:1.2;text-align:center;white-space:pre-line;text-shadow:0 0 2px #000,0 0 3px #000,0 1px 4px #000,0 0 8px #000a,0 0 14px #0008;pointer-events:none}
 .mdock{position:relative;flex:none;width:calc(var(--u)*90);aspect-ratio:5;background-position:center;background-size:100% 100%;background-repeat:no-repeat}
 .mdock button{position:absolute;top:0;height:100%;background:transparent;border:0;padding:0;cursor:pointer}
 .mpanel{display:none;position:absolute;left:0;top:0;pointer-events:none;z-index:0}
-/* mobile layout: switched by JS (class mob-on on <html>) */
 .mob-on .homeD{display:none}
 .mob-on .mhome{display:block}
 .mob-on .langmenu{--lw:min(340vw,1900px);inset:auto;left:calc(50% - var(--lw)*.5635);top:calc(50% - var(--lw)*.5845);width:var(--lw);height:calc(var(--lw)*1080/1420);container-type:inline-size}
-/* phone windows: the SAME background pictures as on the wide version, only the plain middle band is extended so the window gets taller */
 .mob-on .pstage{left:0;top:0;transform:none;width:100vw;height:100dvh;aspect-ratio:auto;--galh:27cqw}
 .mob-on .mpanel{display:block}
 .mob-on .fwin .art,.mob-on #portfolioArt{display:none}
@@ -278,10 +277,6 @@ const iconEls=[];
 (function buildIcons(){const L=$('iconLayer');ICONS.forEach(ic=>{const b=document.createElement('button');b.className='hotspot';b.dataset.open=ic.open;if(ic.book)b.dataset.book=ic.book;b.style.cssText='left:'+(ic.x/IMG_W*100)+'%;top:'+(ic.y/IMG_H*100)+'%;width:'+(ic.w/IMG_W*100)+'%;height:'+(ic.h/IMG_H*100)+'%';L.append(b);const d=document.createElement('div');d.className='iconlabel';d.style.left=((ic.x+ic.w/2)/IMG_W*100)+'%';d.style.top=((ic.y+ic.h+4+(ic.ly||0))/IMG_H*100)+'%';L.append(d);iconEls.push({b,d,key:ic.key})})})();
 const F=0.1937;
 const MPAD=8;
-/* Phone / portrait layout: ALWAYS three vertical columns, exactly the places of the first picture:
-   left column: Photos, Illustrations, Vector illustrations, Characters
-   middle column: Portfolio, fish book, monkey book, Book ideas
-   right column: Sketches (3rd row), Personal (4th row) */
 const MCELLS=[
  {key:'t_photos',c:1,r:1},{key:'t_portfolio',c:2,r:1},
  {key:'t_ideas',c:1,r:2},{key:'ic_fish',c:2,r:2},
@@ -289,7 +284,6 @@ const MCELLS=[
  {key:'t_characters',c:1,r:4},{key:'t_brands',c:2,r:4},{key:'t_personal',c:3,r:4}
 ];
 const loadIm=u=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=u});
-/* The window size is always read from the page itself (the .tablet box = 100vw x 100dvh), never from stale numbers. Bad/zero readings are ignored. */
 const viewSize=()=>{const r=$('tablet').getBoundingClientRect();return{W:r.width,H:r.height}};
 let MOB_READY=false;
 const wantMobile=()=>{const{W,H}=viewSize();return W<=H||Math.min(W,H*IMG_W/IMG_H)<820};
@@ -297,16 +291,13 @@ const isMob=()=>MOB_READY&&document.documentElement.classList.contains('mob-on')
 function updateMode(){const{W,H}=viewSize();if(W<100||H<100)return isMob();const on=MOB_READY&&wantMobile();document.documentElement.classList.toggle('mob-on',on);return on}
 const mIconEls=[];
 (function buildMobileGrid(){const G=$('mGrid');MCELLS.forEach(mc=>{const ic=ICONS.find(i=>i.key===mc.key);const b=document.createElement('div');b.className='mcell';b.setAttribute('role','button');b.dataset.open=ic.open;if(ic.book)b.dataset.book=ic.book;b.style.setProperty('--c',mc.c);b.style.setProperty('--r',mc.r);const im=document.createElement('img');im.alt='';im.draggable=false;const wc=(ic.w+2*MPAD)*F;im.style.width='calc(var(--u)*'+wc+')';im.style.aspectRatio=(ic.w+2*MPAD)+'/'+(ic.h+2*MPAD);const d=document.createElement('div');d.className='mlab';b.append(im,d);G.append(b);mIconEls.push({b,d,im,ic,key:ic.key})})})();
-/* Finds the real horizontal centre of every folder icon inside the big icon layer (assets/4494.png), so that the label under it is exactly centered,
-   and the phone tile is cut centered on the icon. Falls back to the hotspot centre. */
+/* phone labels: the two long "needs a publisher" labels are always broken into TWO lines, in the middle (at the space nearest to the middle) */
+function mLabel(key,s){if(s.includes('\n')||!/^ic_/.test(key))return s;const mid=s.length/2;let best=-1;for(let i=0;i<s.length;i++)if(s[i]===' '&&(best<0||Math.abs(i-mid)<Math.abs(best-mid)))best=i;return best<0?s:s.slice(0,best)+'\n'+s.slice(best+1)}
 let ICON_CENTERS=null;
 function centerIcons(){if(!ICON_CENTERS)ICON_CENTERS=(async()=>{const im=await loadIm('assets/4494.png');
   if(im){const s0=Math.min(IMG_W/im.naturalWidth,IMG_H/im.naturalHeight),ox=(IMG_W-im.naturalWidth*s0)/2,oy=(IMG_H-im.naturalHeight*s0)/2,M=14;
     ICONS.forEach(ic=>{try{const rx=ic.x-M,ry=ic.y-M,rw=ic.w+2*M,rh=ic.h+2*M,cw=Math.max(2,Math.round(rw/s0)),ch=Math.max(2,Math.round(rh/s0));const c=document.createElement('canvas');c.width=cw;c.height=ch;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,(rx-ox)/s0,(ry-oy)/s0,rw/s0,rh/s0,0,0,cw,ch);const p=g.getImageData(0,0,cw,ch).data;let x0=cw,x1=-1;for(let j=0;j<ch;j++)for(let i=0;i<cw;i++)if(p[(j*cw+i)*4+3]>40){if(i<x0)x0=i;if(i>x1)x1=i}if(x1>=0){const cx=rx+((x0+x1+1)/2)/cw*rw;if(Math.abs(cx-(ic.x+ic.w/2))<35)ic.cx=cx}}catch(e){}})}
   ICONS.forEach((ic,i)=>{const cx=ic.cx||(ic.x+ic.w/2);iconEls[i].d.style.left=(cx/IMG_W*100)+'%'})})();return ICON_CENTERS}
-/* SIZE OF THE PHONE DESKTOP.
-   The base size --u comes from CSS only:  u = min(width/100, height/182) * --fit   (so it follows the window by itself, growing and shrinking).
-   fitMobile() only sets --fit: it is 1 unless the content is taller than the screen; it is NEVER below 0.55, and it is recomputed from scratch every time. */
 function fitMobile(){const hm=$('mhome');if(!hm)return;const inner=$('minner'),g=$('mGrid');const H=inner.clientHeight;if(H<120){hm.style.setProperty('--fit','1');return}
   hm.style.setProperty('--fit','1');g.style.flex='none';let fit=1;
   for(let i=0;i<5;i++){const need=inner.scrollHeight;if(need<=H+0.5)break;fit=Math.max(.55,fit*(H/need)*0.99);hm.style.setProperty('--fit',String(fit))}
@@ -330,7 +321,6 @@ async function buildMobileDesk(){
   [['mWa',.31,.09],['mMail',.41,.09],['mLang',.58,.08],['mVideo',.68,.09]].forEach(([id,x,w])=>{const b=$(id);b.style.left=((x*IMG_W-d.L)/d.W*100)+'%';b.style.width=(w*IMG_W/d.W*100)+'%'});
   MOB_READY=true;scheduleRefresh()
  }catch(e){console.warn('phone desktop failed',e)}}
-/* ===== PHONE WINDOWS: the same background pictures as on the wide version; only the plain middle band is extended so the window gets taller ===== */
 let FOLDER_ART_URL=null,PORTFOLIO_URL=null;
 const NOTES_ART_URL='assets/4517.png';
 const ARTS={};
@@ -368,8 +358,6 @@ async function layoutMWindow(id){const win=$(id);if(!win||!isMob())return;const 
   const cl=(Lc-art.L)*k,ct=(Tc-art.T)*k,cb=(art.B-(Tc+Hc))*k;
   cc.style.left=(left+cl)+'px';cc.style.top=(top+ct)+'px';cc.style.width=(Wc*k)+'px';cc.style.height=Math.max(60,ph-ct-cb)+'px';
   tt.style.left=(left+(.29*IMG_W-art.L)*k)+'px';tt.style.top=(top+(.086*IMG_H-art.T)*k)+'px';tt.style.fontSize=(.032*IMG_W*k)+'px'}
-/* EVERY size change (window grows or shrinks, split view is dragged, phone rotates) ends here.
-   A ResizeObserver watches the page box itself, so the final size is always seen; extra delayed checks cover the animated resize of split view. */
 const _timers=[];
 function refreshMode(){if(updateMode()){fitMobile();if(current)layoutMWindow(current)}else clearMStyles();layoutPortfolio();layoutLight()}
 function scheduleRefresh(){refreshMode();_timers.forEach(clearTimeout);_timers.length=0;[80,250,600,1200].forEach(ms=>_timers.push(setTimeout(refreshMode,ms)))}
@@ -423,13 +411,16 @@ function renderNoteLabels(){const n=N();$('wTitle').textContent=n.title;$('nTitl
 function renderNotes(){renderNoteLabels();for(let i=0;i<3;i++)$('nBtn'+i).classList.toggle('sel',i===activeNote);$('noteText').textContent=N().texts[activeNote]||''}
 for(let i=0;i<3;i++)$('nBtn'+i).addEventListener('click',e=>{e.stopPropagation();activeNote=i;renderNotes()});
 const labelOf=k=>{const s=t(k);return k==='t_portfolio'?s.toUpperCase():s};
-function applyLang(){document.documentElement.lang=LANG;document.querySelectorAll('[data-i18n]').forEach(e=>{e.textContent=t(e.dataset.i18n)});document.querySelectorAll('.window').forEach(w=>{const x=w.querySelector('.wintitle');if(x)x.textContent=t('t_'+w.id).replace('\n',' ')});iconEls.forEach(o=>{const s=labelOf(o.key);o.d.textContent=s;o.b.title=s.replace('\n',' ')});mIconEls.forEach(o=>{const s=labelOf(o.key);o.d.textContent=s;o.b.title=s.replace('\n',' ')});$('lTitle').textContent=t('langs');$('langBtn').title=t('langs');$('mLang').title=t('langs');document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('sel',b.dataset.lang===LANG));renderNotes();if(current&&folders.hasOwnProperty(current))renderFolder(current);if($('admin').classList.contains('active'))renderAdmin();const pm=document.querySelector('.pdf-msg');if(pm)pm.textContent=t('pdf_none');if(isMob())fitMobile()}
+function applyLang(){document.documentElement.lang=LANG;document.querySelectorAll('[data-i18n]').forEach(e=>{e.textContent=t(e.dataset.i18n)});document.querySelectorAll('.window').forEach(w=>{const x=w.querySelector('.wintitle');if(x)x.textContent=t('t_'+w.id).replace('\n',' ')});iconEls.forEach(o=>{const s=labelOf(o.key);o.d.textContent=s;o.b.title=s.replace('\n',' ')});mIconEls.forEach(o=>{const s=labelOf(o.key);o.d.textContent=mLabel(o.key,s);o.b.title=s.replace('\n',' ')});$('lTitle').textContent=t('langs');$('langBtn').title=t('langs');$('mLang').title=t('langs');document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('sel',b.dataset.lang===LANG));renderNotes();if(current&&folders.hasOwnProperty(current))renderFolder(current);if($('admin').classList.contains('active'))renderAdmin();const pm=document.querySelector('.pdf-msg');if(pm)pm.textContent=t('pdf_none');if(isMob())fitMobile()}
 document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();LANG=b.dataset.lang;applyLang();$('langMenu').classList.remove('active')}));
 $('langBtn').addEventListener('click',e=>{e.stopPropagation();$('langMenu').classList.toggle('active')});
 $('mLang').addEventListener('click',e=>{e.stopPropagation();$('langMenu').classList.toggle('active')});
 document.addEventListener('click',e=>{if(!e.target.closest('#langMenu'))$('langMenu').classList.remove('active')});
 let portfolioDone=false;
-async function renderPortfolio(){if(portfolioDone)return;const box=$('pdfView');box.replaceChildren();let count=0;for(let i=1;i<=300;i++){const n=String(i).padStart(2,'0');let url=null;for(const ext of['png','jpg']){const u='pages/'+n+'.'+ext;if(await probe(u)){url=u;break}}if(!url)break;const im=new Image();im.src=url;im.alt='Page '+i;box.append(im);count++}if(!count)box.innerHTML='<div class="pdf-msg">'+t('pdf_none')+'</div>';portfolioDone=count>0}
+async function pageList(){
+  try{const host=location.hostname;if(host.endsWith('.github.io')){const owner=host.split('.')[0];const repo=location.pathname.split('/')[1]||(owner+'.github.io');const r=await fetch('https://api.github.com/repos/'+owner+'/'+repo+'/contents/pages');if(r.ok){const files=(await r.json()).filter(x=>x.type==='file'&&/\.(png|jpe?g|webp)$/i.test(x.name));files.sort((a,b)=>{const x=a.name.toLowerCase(),y=b.name.toLowerCase();return x<y?-1:x>y?1:0});if(files.length)return files.map(x=>'pages/'+encodeURIComponent(x.name))}}}catch(e){console.warn('pages listing failed',e)}
+  const out=[];for(let i=1;i<=300;i++){const n=String(i).padStart(2,'0');let url=null;for(const ext of['png','jpg']){const u='pages/'+n+'.'+ext;if(await probe(u)){url=u;break}}if(!url)break;out.push(url)}return out}
+async function renderPortfolio(){if(portfolioDone)return;const box=$('pdfView');box.replaceChildren();const list=await pageList();list.forEach((url,i)=>{const im=new Image();im.src=url;im.alt='Page '+(i+1);box.append(im)});if(!list.length)box.innerHTML='<div class="pdf-msg">'+t('pdf_none')+'</div>';portfolioDone=list.length>0}
 let bookPages=[],bookOrig={},state=0,pageRatio=0,pagesReady=Promise.resolve(),loadToken=0,busy=false,flipRaf=0,flipTimer=0;
 const EXTS=['png','jpg','jpeg','webp','PNG','JPG','JPEG'];
 const IMG_RE=/\.(png|jpe?g|webp|gif|avif)$/i;
