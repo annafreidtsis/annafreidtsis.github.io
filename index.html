@@ -65,14 +65,18 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 .bookzone.l{left:7%}.bookzone.r{left:57%}
 .bookzone.show{display:block}
 .bookcount{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);font-size:1.2cqw;color:#e5eaf0;text-shadow:0 1px 3px #000;z-index:16;pointer-events:none;white-space:nowrap}
+/* Photo viewer: adaptive translucent panel around the opened picture */
 .lightbox{position:absolute;inset:0;z-index:30;background:transparent;display:none}
 .lightbox.active{display:block}
-.lbpanel{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transform-origin:50% 48.9%}
-.lbphoto{position:absolute;left:50%;top:48.9%;transform:translate(-50%,-50%);max-width:70%;max-height:64%;width:auto;height:auto;object-fit:contain;border-radius:6px;display:block}
+.lbframe{position:absolute;left:50%;top:48.9%;transform:translate(-50%,-50%);max-width:76%;max-height:68%;padding:2.2cqw 3cqw}
+.lbpanel{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
+.lbphoto{position:relative;display:block;max-width:70cqw;max-height:56cqw;width:auto;height:auto;object-fit:contain;border-radius:6px}
+.lightbox .arrow{position:absolute;top:48%;transform:translateY(-50%);background:transparent;border:0;padding:0;cursor:pointer;z-index:2}
+.lightbox .arrow img{display:block;width:5cqw;height:auto;pointer-events:none}
+.lightbox .prev{left:5%}
+.lightbox .next{right:5%}
+.lightbox .prev img{transform:scaleX(-1)}
 .tablet.lbopen .window.active{visibility:hidden}
-.lightbox button{position:absolute;top:14px;right:20px;background:#fff;color:#111;border:0;border-radius:30px;padding:8px 12px;cursor:pointer}
-.lightbox .prev{left:10px;right:auto;top:48%}
-.lightbox .next{right:10px;top:48%}
 .admin{position:absolute;inset:6%;z-index:50;background:#f5f7fa;border-radius:14px;display:none;overflow:hidden;box-shadow:0 8px 30px #0008}
 .admin.active{display:flex}
 .adminnav{background:#263547;color:#fff;width:27%;padding:20px 12px;overflow:auto}
@@ -116,6 +120,7 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 <button class="hotspot" style="left:58%;top:86%;width:8%;height:10%" id="langBtn"></button>
 <button class="hotspot" style="left:68%;top:86%;width:9%;height:10%" data-open="video"></button>
 <div class="window" id="ideas"><img class="art folderart"><div class="wintitle"></div><div class="folder-content" id="ideasContent"></div></div>
+<div class="window" id="vectors"><img class="art folderart"><div class="wintitle"></div><div class="folder-content" id="vectorsContent"></div></div>
 <div class="window" id="brands"><img class="art folderart"><div class="wintitle"></div><div class="folder-content" id="brandsContent"></div></div>
 <div class="window" id="sketches"><img class="art folderart"><div class="wintitle"></div><div class="folder-content" id="sketchesContent"></div></div>
 <div class="window" id="characters"><img class="art folderart"><div class="wintitle"></div><div class="folder-content" id="charactersContent"></div></div>
@@ -154,11 +159,12 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 <div class="folder-content" style="display:grid;place-content:center;text-align:center"><div style="font-size:40px">▶</div><p data-i18n="video_none"></p></div>
 </div>
 <div class="lightbox" id="lightbox">
+<div class="lbframe">
 <img class="lbpanel" id="lbPanel" alt="">
 <img class="lbphoto" id="lightImg" alt="">
-<button id="lightClose"></button>
-<button class="prev" id="lightPrev">❮</button>
-<button class="next" id="lightNext">❯</button>
+</div>
+<button class="arrow prev" id="lightPrev"><img src="assets/arrow-right.png" alt=""></button>
+<button class="arrow next" id="lightNext"><img src="assets/arrow-right.png" alt=""></button>
 </div>
 <div class="langmenu" id="langMenu">
 <img class="layer" id="langArt" src="assets/Dlia-perevoda.png" alt="">
@@ -173,6 +179,7 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 <h3 data-i18n="adm_title"></h3>
 <button data-tab="notes" data-i18n="t_notes"></button>
 <button data-tab="ideas" class="sel" data-i18n="t_ideas"></button>
+<button data-tab="vectors" data-i18n="t_vectors"></button>
 <button data-tab="brands" data-i18n="t_brands"></button>
 <button data-tab="sketches" data-i18n="t_sketches"></button>
 <button data-tab="characters" data-i18n="t_characters"></button>
@@ -191,9 +198,9 @@ const DEBUG=location.search.includes('debug');
 if(DEBUG)document.body.classList.add('debug');
 const LANGS={en:'English',es:'Español',ru:'Русский'};
 const T={
-ru:{portfolio_word:'Портфолио',home:'Рабочий стол',admin:'⚙ Админ-панель',hint:'Для лучшего просмотра поверни телефон горизонтально.',footer:'Портфолио',langs:'Языки',close:'Закрыть ×',video_none:'Видео пока не загружены',book_none:'Страницы книги не найдены в папке ',book_load:'Загрузка…',t_photos:'Фото',t_ideas:'Иллюстрации',t_portfolio:'Портфолио',t_sketches:'Наброски',t_characters:'Персонажи',t_brands:'Идеи для книг',t_personal:'Личное',t_notes:'Заметки',t_video:'Видео',ic_fish:'Книге про рыбку нужен издатель',ic_monkey:'Книге про обезьянку нужен издатель',empty:'Здесь пока нет работ.',pdf_none:'Страницы портфолио не найдены (папка pages).',wa:'WhatsApp: номер будет подключён перед публикацией',nostorage:'Хранилище браузера недоступно',adm_title:'⚙ Управление',adm_back:'← Вернуться',adm_note_title:'Заголовок (на жёлтой полоске)',adm_btn:'Название кнопки ',adm_which:'Какую заметку редактировать',adm_save:'Сохранить',adm_saved:'Сохранено в этом браузере',adm_editlang:'Редактируется язык: ',adm_files:'Файлы сохраняются только в этом браузере.',adm_add:'Добавить',adm_pick:'Сначала выбери файл',adm_added:'Файл добавлен',adm_del:'Удалить',adm_button:'Кнопка '},
-en:{portfolio_word:'Portfolio',home:'Desktop',admin:'⚙ Admin panel',hint:'For the best view, rotate your phone to landscape.',footer:'Portfolio of',langs:'Languages',close:'Close ×',video_none:'No videos uploaded yet',book_none:'Book pages not found in folder ',book_load:'Loading…',t_photos:'Photos',t_ideas:'Illustrations',t_portfolio:'Portfolio',t_sketches:'Sketches',t_characters:'Characters',t_brands:'Book ideas',t_personal:'Personal',t_notes:'Notes',t_video:'Video',ic_fish:'The fish book needs a publisher',ic_monkey:'The monkey book needs a publisher',empty:'No works here yet.',pdf_none:'Portfolio pages not found (pages folder).',wa:'WhatsApp: the number will be added before publishing',nostorage:'Browser storage is unavailable',adm_title:'⚙ Management',adm_back:'← Back',adm_note_title:'Title (on the yellow bar)',adm_btn:'Button name ',adm_which:'Which note to edit',adm_save:'Save',adm_saved:'Saved in this browser',adm_editlang:'Editing language: ',adm_files:'Files are stored only in this browser.',adm_add:'Add',adm_pick:'Choose a file first',adm_added:'File added',adm_del:'Delete',adm_button:'Button '},
-es:{portfolio_word:'Portafolio',home:'Escritorio',admin:'⚙ Panel de administración',hint:'Para verlo mejor, gira el teléfono en horizontal.',footer:'Portafolio de',langs:'Idiomas',close:'Cerrar ×',video_none:'Aún no hay vídeos',book_none:'No se encontraron páginas del libro en la carpeta ',book_load:'Cargando…',t_photos:'Fotos',t_ideas:'Ilustraciones',t_portfolio:'Portafolio',t_sketches:'Bocetos',t_characters:'Personajes',t_brands:'Ideas de libros',t_personal:'Personal',t_notes:'Notas',t_video:'Vídeo',ic_fish:'El libro del pez necesita editorial',ic_monkey:'El libro del mono necesita editorial',empty:'Aún no hay trabajos aquí.',pdf_none:'No se encontraron las páginas del portafolio (carpeta pages).',wa:'WhatsApp: el número se añadirá antes de publicar',nostorage:'El almacenamiento del navegador no está disponible',adm_title:'⚙ Gestión',adm_back:'← Volver',adm_note_title:'Título (en la franja amarilla)',adm_btn:'Nombre del botón ',adm_which:'Qué nota editar',adm_save:'Guardar',adm_saved:'Guardado en este navegador',adm_editlang:'Idioma en edición: ',adm_files:'Los archivos se guardan solo en este navegador.',adm_add:'Añadir',adm_pick:'Primero elige un archivo',adm_added:'Archivo añadido',adm_del:'Eliminar',adm_button:'Botón '}
+ru:{portfolio_word:'Портфолио',home:'Рабочий стол',admin:'⚙ Админ-панель',hint:'Для лучшего просмотра поверни телефон горизонтально.',footer:'Портфолио',langs:'Языки',video_none:'Видео пока не загружены',book_none:'Страницы книги не найдены в папке ',book_load:'Загрузка…',t_photos:'Фото',t_ideas:'Иллюстрации',t_vectors:'Векторные иллюстрации',t_portfolio:'Портфолио',t_sketches:'Наброски',t_characters:'Персонажи',t_brands:'Идеи для книг',t_personal:'Личное',t_notes:'Заметки',t_video:'Видео',ic_fish:'Книге про рыбку нужен издатель',ic_monkey:'Книге про обезьянку нужен издатель',empty:'Здесь пока нет работ.',pdf_none:'Страницы портфолио не найдены (папка pages).',wa:'WhatsApp: номер будет подключён перед публикацией',nostorage:'Хранилище браузера недоступно',adm_title:'⚙ Управление',adm_back:'← Вернуться',adm_note_title:'Заголовок (на жёлтой полоске)',adm_btn:'Название кнопки ',adm_which:'Какую заметку редактировать',adm_save:'Сохранить',adm_saved:'Сохранено в этом браузере',adm_editlang:'Редактируется язык: ',adm_files:'Файлы сохраняются только в этом браузере.',adm_add:'Добавить',adm_pick:'Сначала выбери файл',adm_added:'Файл добавлен',adm_del:'Удалить',adm_button:'Кнопка '},
+en:{portfolio_word:'Portfolio',home:'Desktop',admin:'⚙ Admin panel',hint:'For the best view, rotate your phone to landscape.',footer:'Portfolio of',langs:'Languages',video_none:'No videos uploaded yet',book_none:'Book pages not found in folder ',book_load:'Loading…',t_photos:'Photos',t_ideas:'Illustrations',t_vectors:'Vector illustrations',t_portfolio:'Portfolio',t_sketches:'Sketches',t_characters:'Characters',t_brands:'Book ideas',t_personal:'Personal',t_notes:'Notes',t_video:'Video',ic_fish:'The fish book needs a publisher',ic_monkey:'The monkey book needs a publisher',empty:'No works here yet.',pdf_none:'Portfolio pages not found (pages folder).',wa:'WhatsApp: the number will be added before publishing',nostorage:'Browser storage is unavailable',adm_title:'⚙ Management',adm_back:'← Back',adm_note_title:'Title (on the yellow bar)',adm_btn:'Button name ',adm_which:'Which note to edit',adm_save:'Save',adm_saved:'Saved in this browser',adm_editlang:'Editing language: ',adm_files:'Files are stored only in this browser.',adm_add:'Add',adm_pick:'Choose a file first',adm_added:'File added',adm_del:'Delete',adm_button:'Button '},
+es:{portfolio_word:'Portafolio',home:'Escritorio',admin:'⚙ Panel de administración',hint:'Para verlo mejor, gira el teléfono en horizontal.',footer:'Portafolio de',langs:'Idiomas',video_none:'Aún no hay vídeos',book_none:'No se encontraron páginas del libro en la carpeta ',book_load:'Cargando…',t_photos:'Fotos',t_ideas:'Ilustraciones',t_vectors:'Ilustraciones vectoriales',t_portfolio:'Portafolio',t_sketches:'Bocetos',t_characters:'Personajes',t_brands:'Ideas de libros',t_personal:'Personal',t_notes:'Notas',t_video:'Vídeo',ic_fish:'El libro del pez necesita editorial',ic_monkey:'El libro del mono necesita editorial',empty:'Aún no hay trabajos aquí.',pdf_none:'No se encontraron las páginas del portafolio (carpeta pages).',wa:'WhatsApp: el número se añadirá antes de publicar',nostorage:'El almacenamiento del navegador no está disponible',adm_title:'⚙ Gestión',adm_back:'← Volver',adm_note_title:'Título (en la franja amarilla)',adm_btn:'Nombre del botón ',adm_which:'Qué nota editar',adm_save:'Guardar',adm_saved:'Guardado en este navegador',adm_editlang:'Idioma en edición: ',adm_files:'Los archivos se guardan solo en este navegador.',adm_add:'Añadir',adm_pick:'Primero elige un archivo',adm_added:'Archivo añadido',adm_del:'Eliminar',adm_button:'Botón '}
 };
 let LANG='en';
 const t=k=>(T[LANG]&&T[LANG][k]!==undefined)?T[LANG][k]:T.en[k];
@@ -203,11 +210,11 @@ try{const v4=JSON.parse(localStorage.getItem('anna_notes_v4')||'null');if(v4){fo
 const N=()=>NN[LANG];
 function saveN(){localStorage.setItem('anna_notes_v4',JSON.stringify(NN))}
 let current=null,photoIndex=0,adminTab='notes',activeNote=0;
-const folders={ideas:[],brands:[],sketches:[],characters:[],personal:[],photos:[]};
+const folders={ideas:[],vectors:[],brands:[],sketches:[],characters:[],personal:[],photos:[]};
 function toast(x){const e=$('toast');e.textContent=x;e.style.display='block';setTimeout(()=>e.style.display='none',2600)}
 document.addEventListener('mouseup',e=>{const b=e.target.closest('button');if(b&&b.closest('.tablet'))b.blur()});
 const IMG_W=1420,IMG_H=1080;
-const ICONS=[{key:'t_photos',open:'photos',x:102,y:141,w:95,h:72},{key:'t_ideas',open:'ideas',x:102,y:312,w:95,h:72},{key:'t_portfolio',open:'portfolio',x:514,y:400,w:95,h:72},{key:'t_sketches',open:'sketches',x:1114,y:400,w:95,h:72},{key:'t_characters',open:'characters',x:152,y:682,w:95,h:72},{key:'t_brands',open:'brands',x:310,y:682,w:95,h:72},{key:'t_personal',open:'personal',x:1080,y:635,w:95,h:72},{key:'ic_fish',open:'book',book:'fish',x:643,y:203,w:95,h:72},{key:'ic_monkey',open:'book',book:'monkey',x:804,y:380,w:95,h:72}];
+const ICONS=[{key:'t_photos',open:'photos',x:102,y:141,w:95,h:72},{key:'t_ideas',open:'ideas',x:102,y:312,w:95,h:72},{key:'t_vectors',open:'vectors',x:102,y:470,w:95,h:72},{key:'t_portfolio',open:'portfolio',x:514,y:400,w:95,h:72},{key:'t_sketches',open:'sketches',x:1114,y:400,w:95,h:72},{key:'t_characters',open:'characters',x:152,y:682,w:95,h:72},{key:'t_brands',open:'brands',x:310,y:682,w:95,h:72},{key:'t_personal',open:'personal',x:1080,y:635,w:95,h:72},{key:'ic_fish',open:'book',book:'fish',x:643,y:203,w:95,h:72},{key:'ic_monkey',open:'book',book:'monkey',x:804,y:380,w:95,h:72}];
 const iconEls=[];
 (function buildIcons(){const L=$('iconLayer');ICONS.forEach(ic=>{const b=document.createElement('button');b.className='hotspot';b.dataset.open=ic.open;if(ic.book)b.dataset.book=ic.book;b.style.cssText='left:'+(ic.x/IMG_W*100)+'%;top:'+(ic.y/IMG_H*100)+'%;width:'+(ic.w/IMG_W*100)+'%;height:'+(ic.h/IMG_H*100)+'%';L.append(b);const d=document.createElement('div');d.className='iconlabel';d.style.left=((ic.x+ic.w/2)/IMG_W*100)+'%';d.style.top=((ic.y+ic.h+4)/IMG_H*100)+'%';L.append(d);iconEls.push({b,d,key:ic.key})})})();
 const AEXT=['png','jpg','jpeg','webp','PNG','JPG','JPEG'];
@@ -216,8 +223,9 @@ const has=(n,...w)=>w.every(x=>n.includes(x));
 const MATCH={bgCover:n=>has(n,'fish','bg','cover'),bgPages:n=>has(n,'fish')&&/page/.test(n),bgBack:n=>has(n,'fish','bg','back'),spine:n=>has(n,'fish','spine'),coverFront:n=>has(n,'fish','cover')&&!n.includes('bg')&&/front/.test(n),coverBack:n=>has(n,'fish','cover')&&!n.includes('bg')&&/back/.test(n),tap:n=>/tap/.test(n)&&/hint/.test(n)};
 const TAPHINT={dx:0,dy:0.08,w:0.42};
 const FLIP_MS=900,FLIP_ON=true,FLIP_SOFT=14,FLIP_STRIPS=90;
-const PF_BG_SCALE=0.82,PF_BG_DX=0.4,PF_BG_DY=-1.5;
-const FOLDER_DIRS={photos:{dir:'photos',word:'photo'},ideas:{dir:'illustrations',word:'illustration'},sketches:{dir:'sketches',word:'sketch'},characters:{dir:'characters',word:'character'},brands:{dir:'book-ideas',word:'book-idea'},personal:{dir:'personal',word:'personal'}};
+/* Portfolio backing: slightly larger so its edges show around the PDF pages */
+const PF_BG_SCALE=0.86,PF_BG_DX=0.4,PF_BG_DY=-1.2;
+const FOLDER_DIRS={photos:{dir:'photos',word:'photo'},ideas:{dir:'illustrations',word:'illustration'},vectors:{dir:'vector-illustrations',word:'vector'},sketches:{dir:'sketches',word:'sketch'},characters:{dir:'characters',word:'character'},brands:{dir:'book-ideas',word:'book-idea'},personal:{dir:'personal',word:'personal'}};
 const BOOKS={monkey:{dir:'book',first:3,bgCover:['assets/book-bg-cover.png'],bgPages:['assets/book-bg-pages.png'],bgBack:['assets/book-bg-back.png'],spine:['assets/book-spine-shadow.png'],coverFront:['assets/cover-front.png','assets/cover-front.jpg'],coverBack:['assets/cover-back.png','assets/cover-back.jpg'],geo:{px:0.514,py:0.520,pageH:0.578,pageMaxW:0.6815,cx:0.519,cy:0.5195,backingH:0.6315}},fish:{dir:'book-fish',first:'auto',hintName:'fish',clean:true,bgCover:variants('fish-bg-cover'),bgPages:variants('fish-bg-pages','fish-bg-page','fish-pages-bg','fish-page-bg'),bgBack:variants('fish-bg-back'),spine:variants('fish-spine-shadow'),coverFront:variants('fish-cover-front'),coverBack:variants('fish-cover-back'),geo:{px:0.5125,py:0.5231,pageH:0.5684,pageMaxW:0.869,cx:0.513,cy:0.5234,backingH:0.604}}};
 let CUR=BOOKS.monkey;
 const FILES={folderBlank:['assets/folder-blank.png'],folderOld:['assets/4516.png'],portfolioBg:['assets/portfolio-bg.png','assets/4520.png']};
@@ -237,7 +245,7 @@ setFirst($('lbPanel'),FILES.portfolioBg,'photo viewer panel');
 function renderNoteLabels(){const n=N();$('wTitle').textContent=n.title;$('nTitle').textContent=n.title;for(let i=0;i<3;i++){$('wItem'+i).textContent=n.labels[i];$('nBtn'+i).textContent=n.labels[i]}}
 function renderNotes(){renderNoteLabels();for(let i=0;i<3;i++)$('nBtn'+i).classList.toggle('sel',i===activeNote);$('noteText').textContent=N().texts[activeNote]||''}
 for(let i=0;i<3;i++)$('nBtn'+i).addEventListener('click',e=>{e.stopPropagation();activeNote=i;renderNotes()});
-function applyLang(){document.documentElement.lang=LANG;document.querySelectorAll('[data-i18n]').forEach(e=>{e.textContent=t(e.dataset.i18n)});document.querySelectorAll('.window').forEach(w=>{const x=w.querySelector('.wintitle');if(x)x.textContent=t('t_'+w.id)});iconEls.forEach(o=>{const s=t(o.key);o.d.textContent=s;o.b.title=s});$('lTitle').textContent=t('langs');$('langBtn').title=t('langs');$('lightClose').textContent=t('close');document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('sel',b.dataset.lang===LANG));renderNotes();if(current&&folders.hasOwnProperty(current))renderFolder(current);if($('admin').classList.contains('active'))renderAdmin();const pm=document.querySelector('.pdf-msg');if(pm)pm.textContent=t('pdf_none')}
+function applyLang(){document.documentElement.lang=LANG;document.querySelectorAll('[data-i18n]').forEach(e=>{e.textContent=t(e.dataset.i18n)});document.querySelectorAll('.window').forEach(w=>{const x=w.querySelector('.wintitle');if(x)x.textContent=t('t_'+w.id)});iconEls.forEach(o=>{const s=t(o.key);o.d.textContent=s;o.b.title=s});$('lTitle').textContent=t('langs');$('langBtn').title=t('langs');document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('sel',b.dataset.lang===LANG));renderNotes();if(current&&folders.hasOwnProperty(current))renderFolder(current);if($('admin').classList.contains('active'))renderAdmin();const pm=document.querySelector('.pdf-msg');if(pm)pm.textContent=t('pdf_none')}
 document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();LANG=b.dataset.lang;applyLang();$('langMenu').classList.remove('active')}));
 $('langBtn').addEventListener('click',e=>{e.stopPropagation();$('langMenu').classList.toggle('active')});
 document.addEventListener('click',e=>{if(!e.target.closest('#langMenu'))$('langMenu').classList.remove('active')});
@@ -272,12 +280,13 @@ function openWin(id,bk){clearFlip();hideLight();document.querySelectorAll('.wind
 function closeAll(){clearFlip();document.querySelectorAll('.window').forEach(w=>w.classList.remove('active'));$('admin').classList.remove('active');hideLight();$('langMenu').classList.remove('active');current=null}
 document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();$('langMenu').classList.remove('active');openWin(b.dataset.open,b.dataset.book)}));
 $('homeBtn').addEventListener('click',closeAll);
-document.addEventListener('click',e=>{if(!current)return;if(e.target.closest('.admin')||e.target.closest('.lightbox')||e.target.closest('#langMenu')||e.target.closest('#langBtn'))return;if(e.target.classList.contains('window')||e.target.classList.contains('bookstage')||!e.target.closest('.window.active'))closeAll()});
+document.addEventListener('click',e=>{if(!current)return;if(e.target.closest('.admin')||e.target.closest('#langMenu')||e.target.closest('#langBtn'))return;if(e.target.classList.contains('window')||e.target.classList.contains('bookstage')||!e.target.closest('.window.active'))closeAll()});
+/* Click on the free space around the opened picture closes the viewer */
+$('lightbox').addEventListener('click',e=>{if(e.target.closest('.arrow'))return;hideLight()});
 async function renderFolder(id){const c=$(id+'Content');if(!c)return;const token=(c._tok=(c._tok||0)+1);c.classList.add('gallery');const repo=await repoImages(id);if(c._tok!==token)return;const items=[...repo,...folders[id]];c.replaceChildren();if(!items.length){c.innerHTML='<div class="empty">'+t('empty')+'</div>';return}items.forEach((item,i)=>{const im=document.createElement('img');im.className='gimg';im.alt='';im.draggable=false;im.loading='lazy';im.decoding='async';im.src=item.url;im.addEventListener('error',()=>im.remove());im.addEventListener('click',e=>{e.stopPropagation();showLight(items,i)});c.append(im)})}
 let lightItems=[];
 function showLight(arr,i){lightItems=arr;photoIndex=i;$('lightImg').src=arr[i].url;$('lightbox').classList.add('active');$('tablet').classList.add('lbopen')}
 function stepLight(d){if(!lightItems.length)return;photoIndex=(photoIndex+d+lightItems.length)%lightItems.length;$('lightImg').src=lightItems[photoIndex].url}
-$('lightClose').onclick=e=>{e.stopPropagation();hideLight()};
 $('lightPrev').onclick=e=>{e.stopPropagation();stepLight(-1)};
 $('lightNext').onclick=e=>{e.stopPropagation();stepLight(1)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll();if($('lightbox').classList.contains('active')){if(e.key==='ArrowRight')stepLight(1);if(e.key==='ArrowLeft')stepLight(-1)}else if(current==='book'){if(e.key==='ArrowRight'&&state>0&&state<lastState())bookStep(1);if(e.key==='ArrowLeft')bookStep(-1)}});
