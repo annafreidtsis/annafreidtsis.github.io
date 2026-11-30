@@ -19,17 +19,30 @@ body{margin:0;background:#0a0e14;min-height:100vh;min-height:100dvh;overflow:hid
 .desk{position:absolute;inset:0;background:url('assets/4492.jpg') center center/cover no-repeat}
 .stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,calc(100dvh*1420/1080));aspect-ratio:1420/1080;container-type:inline-size}
 .homeD{position:absolute;inset:0}
-.mstage{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,calc(100dvh*1080/1920));aspect-ratio:1080/1920;container-type:inline-size;z-index:5}
-.mbg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
-.mlabel{position:absolute;transform:translateX(-50%);z-index:3;color:#fff;font-weight:500;font-size:2.7cqw;text-align:center;line-height:1.2;text-shadow:0 0 2px #000,0 0 3px #000,0 1px 4px #000,0 0 8px #000a,0 0 14px #0008;pointer-events:none;width:27%;white-space:pre-line}
-.mlabel.wide{width:34%}
-.mtext{position:absolute;z-index:3;pointer-events:none;color:#3a3a2a;white-space:nowrap;transform:translateY(-50%)}
-.mtitle{font-size:4.2cqw;font-weight:500;color:#5b4a00}
-.mitem{font-size:3.3cqw}
+/* ===== Phone / portrait desktop: icons are cut from assets/mobile-desk.png and laid out in a flowing grid ===== */
+.mhome{display:none;position:absolute;inset:0;z-index:5;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.mfit{width:min(100vw,560px);margin:0 auto;container-type:inline-size}
+.minner{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:13cqw 0 6cqw}
+.mnotes{position:relative;flex:none;width:71.3cqw;aspect-ratio:770/347;margin-bottom:9cqw;cursor:pointer;container-type:inline-size;background-position:center;background-size:100% 100%;background-repeat:no-repeat}
+.mtext{position:absolute;pointer-events:none;color:#3a3a2a;white-space:nowrap;transform:translateY(-50%)}
+.mtitle{font-size:5.8cqw;font-weight:500;color:#5b4a00}
+.mitem{font-size:4.7cqw}
+.mgrid{width:96cqw;flex:none;display:grid;grid-template-columns:repeat(3,1fr);row-gap:3cqw;align-content:start;margin-bottom:6cqw}
+.mcell{grid-column:var(--c);grid-row:var(--r);display:flex;flex-direction:column;align-items:center;background:none;border:0;padding:0;cursor:pointer;color:#fff;min-width:0}
+.mtile{width:18.1cqw;height:13.6cqw;border-radius:3.4cqw;background:rgba(255,255,255,.32);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center}
+.mtile img{display:block;height:auto;pointer-events:none}
+.mlab{margin-top:1.2cqw;width:100%;padding:0 1cqw;font-size:2.7cqw;font-weight:500;line-height:1.2;text-align:center;white-space:pre-line;text-shadow:0 0 2px #000,0 0 3px #000,0 1px 4px #000,0 0 8px #000a,0 0 14px #0008;pointer-events:none}
+.mdock{position:relative;flex:none;width:74.4cqw;aspect-ratio:804/155;margin-top:auto;background-position:center;background-size:100% 100%;background-repeat:no-repeat}
+.mdock button{position:absolute;top:0;height:100%;background:transparent;border:0;padding:0;cursor:pointer}
+@container (max-width:339px){
+ .mgrid{grid-template-columns:repeat(2,1fr)}
+ .mcell{grid-column:auto;grid-row:auto}
+}
 @media (max-aspect-ratio:1/1){
  .mob-ok .homeD{display:none}
- .mob-ok .mstage{display:block}
- .mob-ok .tablet.inwin .mstage{display:none}
+ .mob-ok .mhome{display:block}
+ .mob-ok .tablet.inwin .mhome{display:none}
+ .mob-ok .langmenu{--lw:min(340vw,1900px);inset:auto;left:calc(50% - var(--lw)*.5635);top:calc(50% - var(--lw)*.5845);width:var(--lw);height:calc(var(--lw)*1080/1420);container-type:inline-size}
 }
 .layer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .hotspot{position:absolute;cursor:pointer;background:transparent;border:0;border-radius:18px;z-index:4;padding:0}
@@ -123,19 +136,16 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 </div>
 <div class="tablet" id="tablet">
 <div class="desk"></div>
-<div class="mstage" id="mstage">
-<img class="mbg" id="mbg" alt="">
-<div id="mIconLayer"></div>
-<div class="mtext mtitle" id="mTitle" style="left:27.8%;top:8.9%"></div>
-<div class="mtext mitem" id="mItem0" style="left:18.5%;top:13%"></div>
-<div class="mtext mitem" id="mItem1" style="left:18.5%;top:17.45%"></div>
-<div class="mtext mitem" id="mItem2" style="left:18.5%;top:22.1%"></div>
-<button class="hotspot" style="left:12.6%;top:5.9%;width:74.7%;height:18.6%" data-open="notes"></button>
-<button class="hotspot" id="mWa" title="WhatsApp" style="left:14%;top:88%;width:13.5%;height:7.5%"></button>
-<button class="hotspot" id="mMail" title="Email" style="left:25.7%;top:88%;width:13.5%;height:7.5%"></button>
-<button class="hotspot" id="mLang" style="left:59%;top:88%;width:13.5%;height:7.5%"></button>
-<button class="hotspot" data-open="video" id="mVideo" style="left:71.2%;top:88%;width:13.5%;height:7.5%"></button>
+<div class="mhome" id="mhome"><div class="mfit"><div class="minner">
+<div class="mnotes" id="mNotes" data-open="notes"><span class="mtext mtitle" id="mTitle" style="left:19.9%;top:13%"></span><span class="mtext mitem" id="mItem0" style="left:6.9%;top:36%"></span><span class="mtext mitem" id="mItem1" style="left:6.9%;top:60.5%"></span><span class="mtext mitem" id="mItem2" style="left:6.9%;top:86.5%"></span></div>
+<div class="mgrid" id="mGrid"></div>
+<div class="mdock" id="mDock">
+<button id="mWa" title="WhatsApp" style="left:3.5%;width:14.1%"></button>
+<button id="mMail" title="Email" style="left:19.2%;width:14.6%"></button>
+<button id="mLang" style="left:63.3%;width:15.4%"></button>
+<button id="mVideo" data-open="video" style="left:79.2%;width:16.4%"></button>
 </div>
+</div></div></div>
 <div class="stage" id="stage">
 <div class="homeD">
 <img class="layer" src="assets/4493.png" alt="">
@@ -252,11 +262,50 @@ const IMG_W=1420,IMG_H=1080;
 const ICONS=[{key:'t_photos',open:'photos',x:102,y:141,w:95,h:72},{key:'t_ideas',open:'ideas',x:102,y:312,w:95,h:72},{key:'t_vectors',open:'vectors',x:102,y:486,w:95,h:72,ly:8},{key:'t_portfolio',open:'portfolio',x:514,y:400,w:95,h:72},{key:'t_sketches',open:'sketches',x:1114,y:400,w:95,h:72},{key:'t_characters',open:'characters',x:103,y:682,w:95,h:72},{key:'t_brands',open:'brands',x:310,y:682,w:95,h:72},{key:'t_personal',open:'personal',x:1080,y:635,w:95,h:72},{key:'ic_fish',open:'book',book:'fish',x:643,y:203,w:95,h:72},{key:'ic_monkey',open:'book',book:'monkey',x:804,y:380,w:95,h:72}];
 const iconEls=[];
 (function buildIcons(){const L=$('iconLayer');ICONS.forEach(ic=>{const b=document.createElement('button');b.className='hotspot';b.dataset.open=ic.open;if(ic.book)b.dataset.book=ic.book;b.style.cssText='left:'+(ic.x/IMG_W*100)+'%;top:'+(ic.y/IMG_H*100)+'%;width:'+(ic.w/IMG_W*100)+'%;height:'+(ic.h/IMG_H*100)+'%';L.append(b);const d=document.createElement('div');d.className='iconlabel';d.style.left=((ic.x+ic.w/2)/IMG_W*100)+'%';d.style.top=((ic.y+ic.h+4+(ic.ly||0))/IMG_H*100)+'%';L.append(d);iconEls.push({b,d,key:ic.key})})})();
-const MW=1080,MH=1920;
-const MICONS=[{key:'t_photos',open:'photos',x:196,y:665},{key:'t_portfolio',open:'portfolio',x:530,y:672},{key:'t_ideas',open:'ideas',x:191,y:924},{key:'ic_fish',open:'book',book:'fish',x:529,y:934,wide:1},{key:'t_vectors',open:'vectors',x:188,y:1182},{key:'ic_monkey',open:'book',book:'monkey',x:528,y:1182,wide:1},{key:'t_sketches',open:'sketches',x:887,y:1187},{key:'t_characters',open:'characters',x:188,y:1448},{key:'t_brands',open:'brands',x:521,y:1449},{key:'t_personal',open:'personal',x:887,y:1448}];
-const MTILE_W=200,MTILE_H=170,MLABEL_DY=92;
+/* ===== PHONE / PORTRAIT DESKTOP =====
+   The pieces are cut out (in the browser) from the picture assets/mobile-desk.png (1080 x 1920).
+   x,y,w,h = rectangle on that picture. t = "near-white" level that counts as background. keep = no cutting, just a rectangle. */
+const MSRC=['assets/mobile-desk.png','assets/mobile-desk.jpg'];
+const MCUTS={
+ folder:{x:130,y:873,w:124,h:102,t:247},
+ flower:{x:134,y:603,w:124,h:125,t:247},
+ fish:{x:467,y:872,w:125,h:125,keep:1},
+ monkey:{x:479,y:1123,w:100,h:128,keep:1},
+ notes:{x:147,y:125,w:770,h:347,t:252},
+ dock:{x:137,y:1693,w:804,h:155,t:252}
+};
+/* c = column, r = row on the phone grid (3 columns, like the picture). Narrower than ~340 px it becomes 2 columns. */
+const MCELLS=[
+ {key:'t_photos',open:'photos',piece:'flower',c:1,r:1},
+ {key:'t_portfolio',open:'portfolio',piece:'folder',c:2,r:1},
+ {key:'t_ideas',open:'ideas',piece:'folder',c:1,r:2},
+ {key:'ic_fish',open:'book',book:'fish',piece:'fish',c:2,r:2},
+ {key:'t_vectors',open:'vectors',piece:'folder',c:1,r:3},
+ {key:'ic_monkey',open:'book',book:'monkey',piece:'monkey',c:2,r:3},
+ {key:'t_sketches',open:'sketches',piece:'folder',c:3,r:3},
+ {key:'t_characters',open:'characters',piece:'folder',c:1,r:4},
+ {key:'t_brands',open:'brands',piece:'folder',c:2,r:4},
+ {key:'t_personal',open:'personal',piece:'folder',c:3,r:4}
+];
 const mIconEls=[];
-(function buildMobileIcons(){const L=$('mIconLayer');MICONS.forEach(ic=>{const b=document.createElement('button');b.className='hotspot';b.dataset.open=ic.open;if(ic.book)b.dataset.book=ic.book;b.style.cssText='left:'+((ic.x-MTILE_W/2)/MW*100)+'%;top:'+((ic.y-MTILE_H/2)/MH*100)+'%;width:'+(MTILE_W/MW*100)+'%;height:'+(MTILE_H/MH*100)+'%';L.append(b);const d=document.createElement('div');d.className='mlabel'+(ic.wide?' wide':'');d.style.left=(ic.x/MW*100)+'%';d.style.top=((ic.y+MLABEL_DY)/MH*100)+'%';L.append(d);mIconEls.push({b,d,key:ic.key})})})();
+(function buildMobileGrid(){const G=$('mGrid');MCELLS.forEach(ic=>{const b=document.createElement('div');b.className='mcell';b.setAttribute('role','button');b.dataset.open=ic.open;if(ic.book)b.dataset.book=ic.book;b.style.setProperty('--c',ic.c);b.style.setProperty('--r',ic.r);const tile=document.createElement('div');tile.className='mtile';const im=document.createElement('img');im.alt='';im.draggable=false;im.style.width=(MCUTS[ic.piece].w/1080*100)+'cqw';tile.append(im);const d=document.createElement('div');d.className='mlab';b.append(tile,d);G.append(b);mIconEls.push({b,d,im,piece:ic.piece,key:ic.key})})})();
+function cutPiece(img,r){const c=document.createElement('canvas');c.width=r.w;c.height=r.h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,r.x,r.y,r.w,r.h,0,0,r.w,r.h);if(r.keep)return c.toDataURL('image/png');
+ const w=r.w,h=r.h,T=r.t,d=x.getImageData(0,0,w,h),p=d.data;const isBg=k=>{const i=k*4;return p[i+3]<12||(p[i]>=T&&p[i+1]>=T&&p[i+2]>=T)};
+ const bg=new Uint8Array(w*h),st=[];const push=k=>{if(!bg[k]&&isBg(k)){bg[k]=1;st.push(k)}};
+ for(let i=0;i<w;i++){push(i);push((h-1)*w+i)}for(let j=0;j<h;j++){push(j*w);push(j*w+w-1)}
+ while(st.length){const k=st.pop(),px=k%w;if(px>0)push(k-1);if(px<w-1)push(k+1);if(k>=w)push(k-w);if(k<w*(h-1))push(k+w)}
+ const band=new Uint8Array(w*h);const grow=from=>{const out=[];for(const k of from){const px=k%w;const ns=[px>0?k-1:-1,px<w-1?k+1:-1,k>=w?k-w:-1,k<w*(h-1)?k+w:-1];for(const n of ns){if(n>=0&&!bg[n]&&!band[n]){band[n]=1;out.push(n)}}}return out};
+ const first=[];for(let k=0;k<w*h;k++)if(bg[k])first.push(k);
+ const L1=grow(first),L2=grow(L1),L3=grow(L2);
+ for(const L of [L1,L2,L3])for(const k of L){const i=k*4;const mn=Math.min(p[i],p[i+1],p[i+2]);const a=Math.min(1,(255-mn)/45);if(a<1){const aa=Math.max(a,.03);for(let q=0;q<3;q++){p[i+q]=Math.max(0,Math.min(255,(p[i+q]-255*(1-aa))/aa))}p[i+3]=Math.round(a*p[i+3])}}
+ for(let k=0;k<w*h;k++)if(bg[k])p[k*4+3]=0;
+ x.putImageData(d,0,0);return c.toDataURL('image/png')}
+(async()=>{let src=null;for(const u of MSRC){if(await probe(u)){src=u;break}}if(!src){console.warn('assets/mobile-desk.png NOT FOUND: the wide desktop is shown on phones as well');return}
+ const img=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src});
+ try{const urls={};for(const k of Object.keys(MCUTS))urls[k]=cutPiece(img,MCUTS[k]);
+  $('mNotes').style.backgroundImage='url('+urls.notes+')';$('mDock').style.backgroundImage='url('+urls.dock+')';
+  mIconEls.forEach(o=>{o.im.src=urls[o.piece]});
+  document.documentElement.classList.add('mob-ok')}catch(e){console.warn('cutting failed',e)}})();
 const AEXT=['png','jpg','jpeg','webp','PNG','JPG','JPEG'];
 const variants=(...bases)=>bases.flatMap(b=>AEXT.map(e=>'assets/'+b+'.'+e));
 const has=(n,...w)=>w.every(x=>n.includes(x));
@@ -277,8 +326,6 @@ const FILES={folderBlank:['assets/folder-blank.png'],folderOld:['assets/4516.png
 async function firstOf(list){const res=await Promise.all(list.map(probe));const k=res.indexOf(true);return k<0?null:list[k]}
 const cleanCache={};
 function cleanedUrl(u){if(cleanCache[u])return cleanCache[u];cleanCache[u]=new Promise(resolve=>{const im=new Image();im.onload=()=>{try{const sc=Math.min(1,1800/im.naturalWidth);const w=Math.round(im.naturalWidth*sc),h=Math.round(im.naturalHeight*sc);const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);const d=x.getImageData(0,0,w,h),p=d.data;const light=i=>p[i+3]<12||(p[i]>232&&p[i+1]>232&&p[i+2]>232);const seen=new Uint8Array(w*h),stack=[];const push=(px,py)=>{const k=py*w+px;if(!seen[k]&&light(k*4)){seen[k]=1;stack.push(k)}};for(let i=0;i<w;i++){push(i,0);push(i,h-1)}for(let j=0;j<h;j++){push(0,j);push(w-1,j)}while(stack.length){const k=stack.pop(),px=k%w,py=(k-px)/w;if(px>0)push(px-1,py);if(px<w-1)push(px+1,py);if(py>0)push(px,py-1);if(py<h-1)push(px,py+1)}const grow=new Uint8Array(seen);for(let py=1;py<h-1;py++)for(let px=1;px<w-1;px++){const k=py*w+px;if(seen[k])continue;const i=k*4;if((seen[k-1]||seen[k+1]||seen[k-w]||seen[k+w])&&p[i]>205&&p[i+1]>205&&p[i+2]>205)grow[k]=1}for(let k=0;k<w*h;k++)if(grow[k])p[k*4+3]=0;x.putImageData(d,0,0);c.toBlob(b=>resolve(b?URL.createObjectURL(b):u),'image/png')}catch(e){resolve(u)}};im.onerror=()=>resolve(u);im.src=u});return cleanCache[u]}
-function cornerOpaque(u){return new Promise(res=>{const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=4;c.height=4;const x=c.getContext('2d');x.drawImage(im,0,0,4,4);res(x.getImageData(0,0,1,1).data[3]>200)}catch(e){res(false)}};im.onerror=()=>res(false);im.src=u})}
-(async()=>{for(const u of ['assets/mobile-desk.png','assets/mobile-desk.jpg']){if(await probe(u)){$('mbg').src=(await cornerOpaque(u))?await cleanedUrl(u):u;document.documentElement.classList.add('mob-ok');return}}console.warn('assets/mobile-desk.png NOT FOUND: the wide desktop is shown on phones as well')})();
 let assetListPromise=null;
 function assetNames(){if(!assetListPromise)assetListPromise=(async()=>{try{const host=location.hostname;if(!host.endsWith('.github.io'))return[];const owner=host.split('.')[0];const repo=location.pathname.split('/')[1]||(owner+'.github.io');const r=await fetch('https://api.github.com/repos/'+owner+'/'+repo+'/contents/assets');if(!r.ok)return[];return(await r.json()).filter(x=>x.type==='file').map(x=>x.name)}catch(e){return[]}})();return assetListPromise}
 const BOOKIMGS=['bgCover','bgPages','bgBack','spineShadow','coverFront','coverBack','tapHint'];
