@@ -23,7 +23,8 @@
           Fish book: the pages are the same for all languages (folder book-fish/), only the covers change: assets/fish-cover-front-xx and fish-cover-back-xx (xx = ru, en, es).
           Old file names without the language ending (cover-front, fish-cover-front, fish-cover-back) are still used as a fallback. Changing the language while a book is open reloads that book.
      (15) Page-turn animation: the animation canvas is placed with the SAME css (left/top = --px/--py and translate(-50%,-50%)) and the same size as the page, so it lies exactly on the page. The page never moves during a turn.
-     (16) The main frame can never scroll (overflow: clip + a scroll reset), and the book buttons lose the focus after a tap: a tap can no longer shift the whole picture. -->
+     (16) The main frame can never scroll (overflow: clip + a scroll reset), and the book buttons lose the focus after a tap: a tap can no longer shift the whole picture.
+     (17) Phone version: every opened window (folders, portfolio, notes) with the half-transparent panel is centered VERTICALLY on the screen (layoutMWindow: top = (H - panel height) / 2). There is no top strip for buttons any more, so nothing is reserved at the top. -->
 <style>
 :root{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;font-weight:400;color:#192c33;--note-fs:16px}
 button,input,textarea,select{font-family:inherit;font-weight:inherit}
@@ -334,7 +335,7 @@ function clearMStyles(){document.querySelectorAll('.fwin').forEach(w=>{const a=w
   const np=document.querySelector('.notes-pane');np.style.left=np.style.top=np.style.width=np.style.height='';$('noteText').style.fontSize=''}
 async function layoutMWindow(id){const win=$(id);if(!win||!isMob())return;const isPf=id==='portfolio';if(!isPf&&!win.classList.contains('fwin'))return;
   const url=isPf?PORTFOLIO_URL:(id==='notes'?NOTES_ART_URL:FOLDER_ART_URL);if(!url)return;const art=await getArt(url,id==='notes'?.58*IMG_H:0);if(!art||!isMob()||current!==id)return;
-  const P=$('pstage'),W=P.clientWidth,H=P.clientHeight;if(W<100||H<100)return;const base=H-64-.12*H,ph=Math.max(220,(isPf?.90:.88)*base),pw=Math.min(.96*W,820),left=(W-pw)/2,top=56+(H-56-ph)/2;
+  const P=$('pstage'),W=P.clientWidth,H=P.clientHeight;if(W<100||H<100)return;const base=H-64-.12*H,ph=Math.max(220,(isPf?.90:.88)*base),pw=Math.min(.96*W,820),left=(W-pw)/2,top=(H-ph)/2;
   let cv=win.querySelector('canvas.mpanel');if(!cv){cv=document.createElement('canvas');cv.className='mpanel';win.prepend(cv)}
   cv.style.left=left+'px';cv.style.top=top+'px';drawPanel(cv,art,pw,ph);
   if(isPf){const E=PF_EXTRA*IMG_W,k=pw/(.74*IMG_W+2*E),v=$('pdfView');v.style.left=(left+E*k)+'px';v.style.top=(top+E*k)+'px';v.style.width=(pw-2*E*k)+'px';v.style.height=(ph-2*E*k)+'px';return}
