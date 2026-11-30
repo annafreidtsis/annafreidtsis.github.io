@@ -12,9 +12,10 @@
      (5) Portfolio pages: ALL pictures of the folder pages/ are shown, sorted by file name as plain text (09, 091, 10 ...).
      (6) Phone desktop: every folder row is at least 26 units high (tile + two-line label + gap), so folders never touch each other vertically; the two book labels are always broken into two lines.
      (7) Notes: the three notes (price list, letter to a publisher, agency) are ready in ru / en / es (NOTES_DEFAULT). Links inside a note are clickable.
-     (8) Notes, both versions: a tap on a line of the notes card on the desktop (data-rows) opens exactly that note; inside the window the three bookmarks on the left switch the notes. -->
+     (8) Notes, both versions: a tap on a line of the notes card on the desktop (data-rows) opens exactly that note; inside the window the three bookmarks on the left switch the notes.
+     (9) Notes on the phone version: the text of a note has a CONSTANT readable size (16 px, see --note-fs below); the wide version is unchanged. -->
 <style>
-:root{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;font-weight:400;color:#192c33}
+:root{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;font-weight:400;color:#192c33;--note-fs:16px}
 button,input,textarea,select{font-family:inherit;font-weight:inherit}
 *{box-sizing:border-box;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 .tablet button,.tablet a,.tablet img,.tablet div{outline:none!important}
@@ -56,6 +57,7 @@ body{margin:0;background:#0a0e14;min-height:100vh;min-height:100dvh;overflow:hid
 .mob-on .lbphoto{max-width:86cqw;max-height:72dvh}
 .mob-on .admin{inset:56px 3vw 2vw}
 .mob-on .gvid .play{width:9cqw;height:9cqw;font-size:4cqw}
+.mob-on .note-text{font-size:var(--note-fs)!important;line-height:1.5}
 .layer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .hotspot{position:absolute;cursor:pointer;background:transparent;border:0;border-radius:18px;z-index:4;padding:0}
 body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
@@ -319,7 +321,6 @@ async function buildMobileDesk(){
   const place=(el,xU,yU,fU)=>{el.style.left=((xU-n.L)/n.W*100)+'%';el.style.top=((yU-n.T)/n.H*100)+'%';el.style.fontSize=(fU/n.W*100)+'cqw'};
   place($('mTitle'),.718*IMG_W,.109*IMG_H,.014*IMG_W);
   [.147,.191,.234].forEach((y,i)=>place($('mItem'+i),.688*IMG_W,y*IMG_H,.011*IMG_W));
-  /* rows of the notes card for taps: where the three lines really are inside the cut card (fractions of its height) */
   $('mNotes').dataset.rows=[.147,.191,.234].map(y=>((y*IMG_H-n.T)/n.H).toFixed(3)).join(',');
   const d=await boxCut(i5,'assets/4495.png');
   $('mDock').style.backgroundImage='url('+d.url+')';$('mDock').style.width='calc(var(--u)*'+Math.min(d.W*F,92)+')';$('mDock').style.aspectRatio=d.W+'/'+d.H;
@@ -342,12 +343,10 @@ function getArt(url,minStageY){const key=url+'|'+(minStageY||0);if(!ARTS[key])AR
   return{cv,cw,ch,ya,yb,L,T,R,B}})();return ARTS[key]}
 function drawPanel(cv,art,pw,ph){const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(pw*dpr);cv.height=Math.round(ph*dpr);cv.style.width=pw+'px';cv.style.height=ph+'px';const g=cv.getContext('2d');g.imageSmoothingQuality='high';const sc=cv.width/art.cw,topH=art.ya*sc,botH=(art.ch-art.yb)*sc,midH=Math.max(2,cv.height-topH-botH);
   g.drawImage(art.cv,0,0,art.cw,art.ya,0,0,cv.width,topH);g.drawImage(art.cv,0,art.ya,art.cw,art.yb-art.ya,0,topH,cv.width,midH);g.drawImage(art.cv,0,art.yb,art.cw,art.ch-art.yb,0,topH+midH,cv.width,botH)}
-/* the three bookmarks of the notes window: position and size in % of the window (the wide version). The phone version overwrites them in pixels. */
 const NBTN=[[11.3,18.1,21.1,8.8],[11.8,32.9,20.3,9.3],[12.2,46.9,20.1,9.5]];
 function clearMStyles(){document.querySelectorAll('.fwin').forEach(w=>{const a=w.querySelector('.wintitle'),b=w.querySelector('.folder-content');if(a){a.style.left=a.style.top=a.style.fontSize=''}if(b&&w.id!=='video'){b.style.left=b.style.top=b.style.width=b.style.height=''}});
   const v=$('pdfView');v.style.left=v.style.top=v.style.width=v.style.height='';
   const nt=$('nTitle');nt.style.left=nt.style.top=nt.style.fontSize='';
-  /* FIX: the bookmarks get their % place back (before, this cleared them and they disappeared on the wide version) */
   NBTN.forEach((s,i)=>{const b=$('nBtn'+i);b.style.left=s[0]+'%';b.style.top=s[1]+'%';b.style.width=s[2]+'%';b.style.height=s[3]+'%';b.style.fontSize=''});
   const np=document.querySelector('.notes-pane');np.style.left=np.style.top=np.style.width=np.style.height='';$('noteText').style.fontSize=''}
 async function layoutMWindow(id){const win=$(id);if(!win||!isMob())return;const isPf=id==='portfolio';if(!isPf&&!win.classList.contains('fwin'))return;
@@ -360,7 +359,7 @@ async function layoutMWindow(id){const win=$(id);if(!win||!isMob())return;const 
   if(id==='notes'){const rx=p=>left+(p*IMG_W/100-art.L)*k,ry=p=>top+(p*IMG_H/100-art.T)*k;
     const nt=$('nTitle');nt.style.left=rx(39.8)+'px';nt.style.top=ry(9.3)+'px';nt.style.fontSize=(.024*IMG_W*k)+'px';
     NBTN.forEach((s,i)=>{const b=$('nBtn'+i);b.style.left=rx(s[0])+'px';b.style.top=ry(s[1])+'px';b.style.width=(s[2]*IMG_W/100*k)+'px';b.style.height=(s[3]*IMG_H/100*k)+'px';b.style.fontSize=(.015*IMG_W*k)+'px'});
-    const np=document.querySelector('.notes-pane'),pt=ry(15),pb=top+ph-(art.B-.85*IMG_H)*k;np.style.left=rx(35.5)+'px';np.style.top=pt+'px';np.style.width=(60.5*IMG_W/100*k)+'px';np.style.height=Math.max(60,pb-pt)+'px';$('noteText').style.fontSize=(.0135*IMG_W*k)+'px';return}
+    const np=document.querySelector('.notes-pane'),pt=ry(15),pb=top+ph-(art.B-.85*IMG_H)*k;np.style.left=rx(35.5)+'px';np.style.top=pt+'px';np.style.width=(60.5*IMG_W/100*k)+'px';np.style.height=Math.max(60,pb-pt)+'px';return}
   const tt=win.querySelector('.wintitle'),cc=win.querySelector('.folder-content');
   const Lc=.29*IMG_W,Tc=.16*IMG_H,Wc=.61*IMG_W,Hc=.65*IMG_H;
   const cl=(Lc-art.L)*k,ct=(Tc-art.T)*k,cb=(art.B-(Tc+Hc))*k;
@@ -464,8 +463,6 @@ function stopVid(){const v=$('lightVid');try{v.pause()}catch(e){}v.removeAttribu
 function hideLight(){stopVid();$('lightbox').classList.remove('active','ready');$('tablet').classList.remove('lbopen')}
 function openWin(id,bk){clearFlip();hideLight();document.querySelectorAll('.window').forEach(w=>w.classList.remove('active'));$(id).classList.add('active');$('tablet').classList.add('inwin');current=id;if(id==='book')openBook(bk);if(id==='notes')renderNotes();if(id==='portfolio'){renderPortfolio();layoutPortfolio()}if(folders.hasOwnProperty(id))renderFolder(id);if(isMob())layoutMWindow(id)}
 function closeAll(){clearFlip();document.querySelectorAll('.window').forEach(w=>w.classList.remove('active'));$('tablet').classList.remove('inwin');$('admin').classList.remove('active');hideLight();$('langMenu').classList.remove('active');current=null}
-/* which line of the notes card was tapped (data-rows = vertical centres of the three lines, as fractions of the card height).
-   A tap on the title, above the first line, keeps the note that was open last. */
 function noteRow(e,el){const rows=String(el.dataset.rows||'').split(',').map(Number);if(rows.length<3||rows.some(isNaN))return null;const r=el.getBoundingClientRect();if(!r.height)return null;const f=(e.clientY-r.top)/r.height;const gap=rows[1]-rows[0];if(f<rows[0]-gap/2)return null;let best=0;rows.forEach((y,i)=>{if(Math.abs(f-y)<Math.abs(f-rows[best]))best=i});return best}
 document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();$('langMenu').classList.remove('active');if(b.dataset.open==='notes'&&b.dataset.rows){const idx=noteRow(e,b);if(idx!==null)activeNote=idx}openWin(b.dataset.open,b.dataset.book)}));
 $('homeBtn').addEventListener('click',closeAll);
