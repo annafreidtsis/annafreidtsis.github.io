@@ -18,39 +18,43 @@ body{margin:0;background:#0a0e14;min-height:100vh;min-height:100dvh;overflow:hid
 .tablet{position:relative;width:100vw;height:100vh;height:100dvh;border:0;border-radius:0;box-shadow:none;overflow:hidden;background:#0a0e14;user-select:none;-webkit-user-select:none}
 .desk{position:absolute;inset:0;background:url('assets/4492.jpg') center center/cover no-repeat}
 .stage,.pstage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,calc(100dvh*1420/1080));aspect-ratio:1420/1080;container-type:inline-size}
-.pstage{z-index:12;pointer-events:none;--pb:10px}
-.pstage .window{pointer-events:auto}
+.stage{z-index:8;pointer-events:none}
+.stage>*{pointer-events:auto}
+.pstage{z-index:12;pointer-events:none;--galh:13cqw;--pb:10px;--pw:min(96vw,820px)}
+.pstage>*{pointer-events:auto}
 .homeD{position:absolute;inset:0}
-/* ===== Phone / portrait desktop: icons are cut from assets/mobile-desk.png and laid out in a flowing grid ===== */
+/* ===== Phone / portrait desktop: tiles are cut straight out of assets/mobile-desk.png (real PNG, transparency kept) ===== */
 .mhome{display:none;position:absolute;inset:0;z-index:5;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
 .mfit{width:min(100vw,560px);margin:0 auto;container-type:inline-size}
 .minner{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:13cqw 0 6cqw}
-.mnotes{position:relative;flex:none;width:71.3cqw;aspect-ratio:770/347;margin-bottom:9cqw;cursor:pointer;container-type:inline-size;background-position:center;background-size:100% 100%;background-repeat:no-repeat}
+.mnotes{position:relative;flex:none;width:72.6cqw;aspect-ratio:784/362;margin-bottom:8cqw;cursor:pointer;container-type:inline-size;background-position:center;background-size:100% 100%;background-repeat:no-repeat}
 .mtext{position:absolute;pointer-events:none;color:#3a3a2a;white-space:nowrap;transform:translateY(-50%)}
-.mtitle{font-size:5.8cqw;font-weight:500;color:#5b4a00}
-.mitem{font-size:4.7cqw}
-.mgrid{width:96cqw;flex:none;display:grid;grid-template-columns:repeat(3,1fr);row-gap:3cqw;align-content:start;margin-bottom:6cqw}
+.mtitle{font-size:5.7cqw;font-weight:500;color:#5b4a00}
+.mitem{font-size:4.6cqw}
+.mgrid{width:98cqw;flex:none;display:grid;grid-template-columns:repeat(3,1fr);row-gap:2cqw;align-content:start;margin-bottom:6cqw}
 .mcell{grid-column:var(--c);grid-row:var(--r);display:flex;flex-direction:column;align-items:center;background:none;border:0;padding:0;cursor:pointer;color:#fff;min-width:0}
-.mtile{width:18.1cqw;height:13.6cqw;border-radius:3.4cqw;background:rgba(255,255,255,.32);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center}
-.mtile img{display:block;height:auto;pointer-events:none}
-.mlab{margin-top:1.2cqw;width:100%;padding:0 1cqw;font-size:2.7cqw;font-weight:500;line-height:1.2;text-align:center;white-space:pre-line;text-shadow:0 0 2px #000,0 0 3px #000,0 1px 4px #000,0 0 8px #000a,0 0 14px #0008;pointer-events:none}
-.mdock{position:relative;flex:none;width:74.4cqw;aspect-ratio:804/155;margin-top:auto;background-position:center;background-size:100% 100%;background-repeat:no-repeat}
+.mcell img{display:block;height:auto;pointer-events:none}
+.mlab{margin-top:.2cqw;width:100%;padding:0 1cqw;font-size:2.7cqw;font-weight:500;line-height:1.2;text-align:center;white-space:pre-line;text-shadow:0 0 2px #000,0 0 3px #000,0 1px 4px #000,0 0 8px #000a,0 0 14px #0008;pointer-events:none}
+.mdock{position:relative;flex:none;width:76.3cqw;aspect-ratio:824/173;margin-top:auto;background-position:center;background-size:100% 100%;background-repeat:no-repeat}
 .mdock button{position:absolute;top:0;height:100%;background:transparent;border:0;padding:0;cursor:pointer}
 @container (max-width:339px){
  .mgrid{grid-template-columns:repeat(2,1fr)}
  .mcell{grid-column:auto;grid-row:auto}
 }
-#pfPanel{display:none}
 @media (max-aspect-ratio:1/1){
  .mob-ok .homeD{display:none}
  .mob-ok .mhome{display:block}
- .mob-ok .tablet.inwin .mhome{display:none}
  .mob-ok .langmenu{--lw:min(340vw,1900px);inset:auto;left:calc(50% - var(--lw)*.5635);top:calc(50% - var(--lw)*.5845);width:var(--lw);height:calc(var(--lw)*1080/1420);container-type:inline-size}
- /* Portfolio on phones: the panel is a drawn frame that simply gets taller as the screen gets narrower (nothing is stretched) */
- .pstage{left:0;top:0;transform:none;width:100vw;height:100dvh;aspect-ratio:auto;--pb:clamp(5px,1.7vw,10px);--pw:min(93vw,820px)}
- #portfolioArt{display:none}
- #pfPanel{display:block;position:absolute;left:50%;transform:translateX(-50%);width:var(--pw);top:56px;bottom:3.5vw;background:#acbacb;border-radius:clamp(14px,4.2vw,24px);box-shadow:0 2px 14px #0005}
- #pdfView{left:50%;transform:translateX(-50%);width:calc(var(--pw) - 2*var(--pb));top:calc(56px + var(--pb));height:auto;bottom:calc(3.5vw + var(--pb));background:#fff;border-radius:clamp(9px,3vw,17px)}
+ /* every window of the phone version: full width, tall, scrolling inside; drawn frame, nothing is stretched */
+ .mob-ok .pstage{left:0;top:0;transform:none;width:100vw;height:100dvh;aspect-ratio:auto;--pb:clamp(5px,1.7vw,10px);--galh:27cqw}
+ .mob-ok .fwin::before,.mob-ok #portfolio::before{content:'';position:absolute;left:50%;transform:translateX(-50%);width:var(--pw);top:56px;bottom:2vw;background:#acbacb;border-radius:clamp(14px,4.2vw,24px);box-shadow:0 2px 14px #0005}
+ .mob-ok .fwin .art,.mob-ok #portfolioArt{display:none}
+ .mob-ok .fwin .wintitle{display:block;left:calc(50% - var(--pw)/2 + var(--pb) + 3vw);top:calc(56px + var(--pb) + 5vw);font-size:clamp(15px,5vw,26px)}
+ .mob-ok .fwin .folder-content{left:50%;transform:translateX(-50%);width:calc(var(--pw) - 2*var(--pb));top:calc(56px + var(--pb) + 10vw);height:auto;bottom:calc(2vw + var(--pb));padding:2.2vw;gap:1.6vw;background:#fff;border-radius:clamp(9px,3vw,17px)}
+ .mob-ok #pdfView{left:50%;transform:translateX(-50%);width:calc(var(--pw) - 2*var(--pb));top:calc(56px + var(--pb));height:auto;bottom:calc(2vw + var(--pb));background:#fff;border-radius:clamp(9px,3vw,17px)}
+ .mob-ok .lightbox{--lbpad:4.5cqw}
+ .mob-ok .lbphoto{max-width:86cqw;max-height:72dvh}
+ .mob-ok .admin{inset:56px 3vw 2vw}
 }
 .layer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .hotspot{position:absolute;cursor:pointer;background:transparent;border:0;border-radius:18px;z-index:4;padding:0}
@@ -66,10 +70,11 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 .wintitle.show{display:block}
 .folder-content{position:absolute;left:29%;top:16%;width:61%;height:65%;overflow:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-content:start;padding:12px;z-index:14}
 .folder-content.gallery{display:flex;flex-wrap:wrap;gap:1.1cqw;align-content:flex-start;align-items:flex-start;-webkit-overflow-scrolling:touch}
-.gimg{display:block;height:13cqw;width:auto;min-width:0;object-fit:cover;object-position:center;border:0;background:transparent;border-radius:.5cqw;cursor:pointer}
-.gvid{position:relative;display:block;height:13cqw;width:auto;min-width:0;border-radius:.5cqw;overflow:hidden;cursor:pointer;background:#0003}
+.gimg{display:block;height:var(--galh);width:auto;min-width:0;object-fit:cover;object-position:center;border:0;background:transparent;border-radius:.5cqw;cursor:pointer}
+.gvid{position:relative;display:block;height:var(--galh);width:auto;min-width:0;border-radius:.5cqw;overflow:hidden;cursor:pointer;background:#0003}
 .gvid video{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;background:transparent}
 .gvid .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:3.6cqw;height:3.6cqw;border-radius:50%;background:#000a;color:#fff;font-size:1.5cqw;display:flex;align-items:center;justify-content:center;padding-left:.25cqw;pointer-events:none;box-shadow:0 0 0 .2cqw #fff8}
+.mob-ok .gvid .play{width:9cqw;height:9cqw;font-size:4cqw}
 .empty{grid-column:1/-1;width:100%;color:#345;align-self:center;text-align:center;margin-top:20%;font-size:14px}
 .n-title{position:absolute;left:39.8%;top:9.3%;transform:translateY(-50%);font-size:2.4cqw;font-weight:500;color:#5b4a00;z-index:15;pointer-events:none;white-space:nowrap}
 .n-btn{position:absolute;border:0;background:transparent;color:#3d4a3f;font-size:1.5cqw;font-weight:400;cursor:pointer;border-radius:16px;z-index:17;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 3%;line-height:1.2}
@@ -80,6 +85,7 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 .pdf-view img{display:block;width:100%;height:auto;margin:0 0 8px}
 .pdf-msg{color:#345;text-align:center;padding:30px;font-size:14px}
 .langmenu{position:absolute;inset:0;z-index:40;display:none;pointer-events:none}
+.stage>.langmenu{pointer-events:none}
 .langmenu.active{display:block}
 .l-card{position:absolute;left:45.8%;top:67.7%;width:21.1%;height:18.3%;pointer-events:auto;z-index:1}
 .l-title{position:absolute;left:51.2%;top:69.8%;transform:translateY(-50%);font-size:1.5cqw;font-weight:500;line-height:1;color:#1f3a4d;pointer-events:none;white-space:nowrap;z-index:2}
@@ -145,13 +151,13 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 <div class="tablet" id="tablet">
 <div class="desk"></div>
 <div class="mhome" id="mhome"><div class="mfit"><div class="minner">
-<div class="mnotes" id="mNotes" data-open="notes"><span class="mtext mtitle" id="mTitle" style="left:19.9%;top:13%"></span><span class="mtext mitem" id="mItem0" style="left:6.9%;top:36%"></span><span class="mtext mitem" id="mItem1" style="left:6.9%;top:60.5%"></span><span class="mtext mitem" id="mItem2" style="left:6.9%;top:86.5%"></span></div>
+<div class="mnotes" id="mNotes" data-open="notes"><span class="mtext mtitle" id="mTitle" style="left:20.4%;top:13.8%"></span><span class="mtext mitem" id="mItem0" style="left:7.7%;top:36.5%"></span><span class="mtext mitem" id="mItem1" style="left:7.7%;top:60%"></span><span class="mtext mitem" id="mItem2" style="left:7.7%;top:84.8%"></span></div>
 <div class="mgrid" id="mGrid"></div>
 <div class="mdock" id="mDock">
-<button id="mWa" title="WhatsApp" style="left:3.5%;width:14.1%"></button>
-<button id="mMail" title="Email" style="left:19.2%;width:14.6%"></button>
-<button id="mLang" style="left:63.3%;width:15.4%"></button>
-<button id="mVideo" data-open="video" style="left:79.2%;width:16.4%"></button>
+<button id="mWa" title="WhatsApp" style="left:4.5%;width:13.7%"></button>
+<button id="mMail" title="Email" style="left:19.8%;width:14.2%"></button>
+<button id="mLang" style="left:62.9%;width:15%"></button>
+<button id="mVideo" data-open="video" style="left:78.4%;width:16%"></button>
 </div>
 </div></div></div>
 <div class="stage" id="stage">
@@ -170,13 +176,6 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 <button class="hotspot" style="left:58%;top:86%;width:8%;height:10%" id="langBtn"></button>
 <button class="hotspot" style="left:68%;top:86%;width:9%;height:10%" data-open="video"></button>
 </div>
-<div class="window" id="ideas"><img class="art folderart"><div class="wintitle"></div><div class="folder-content" id="ideasContent"></div></div>
-<div class="window" id="vectors"><img class="art folderart"><div class="wintitle"></div><div class="folder-content" id="vectorsContent"></div></div>
-<div class="window" id="brands"><img class="art folderart"><div class="wintitle"></div><div class="folder-content" id="brandsContent"></div></div>
-<div class="window" id="sketches"><img class="art folderart"><div class="wintitle"></div><div class="folder-content" id="sketchesContent"></div></div>
-<div class="window" id="characters"><img class="art folderart"><div class="wintitle"></div><div class="folder-content" id="charactersContent"></div></div>
-<div class="window" id="personal"><img class="art folderart"><div class="wintitle"></div><div class="folder-content" id="personalContent"></div></div>
-<div class="window" id="photos"><img class="art folderart"><div class="wintitle"></div><div class="folder-content" id="photosContent"></div></div>
 <div class="window" id="book">
 <div class="bookstage" id="bookStage">
 <img class="bookbg" id="bgCover" alt="">
@@ -200,10 +199,31 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 <button class="n-btn" id="nBtn2" style="left:12.2%;top:46.9%;width:20.1%;height:9.5%"></button>
 <div class="notes-pane"><div class="note-text" id="noteText"></div></div>
 </div>
-<div class="window" id="video">
+<div class="langmenu" id="langMenu">
+<img class="layer" id="langArt" src="assets/Dlia-perevoda.png" alt="">
+<div class="l-card"></div>
+<div class="l-title" id="lTitle"></div>
+<button class="l-btn" data-lang="en" style="top:72.1%">English</button>
+<button class="l-btn" data-lang="es" style="top:76.55%">Español</button>
+<button class="l-btn" data-lang="ru" style="top:81.4%">Русский</button>
+</div>
+</div>
+<div class="pstage" id="pstage">
+<div class="window fwin" id="ideas"><img class="art folderart"><div class="wintitle"></div><div class="folder-content" id="ideasContent"></div></div>
+<div class="window fwin" id="vectors"><img class="art folderart"><div class="wintitle"></div><div class="folder-content" id="vectorsContent"></div></div>
+<div class="window fwin" id="brands"><img class="art folderart"><div class="wintitle"></div><div class="folder-content" id="brandsContent"></div></div>
+<div class="window fwin" id="sketches"><img class="art folderart"><div class="wintitle"></div><div class="folder-content" id="sketchesContent"></div></div>
+<div class="window fwin" id="characters"><img class="art folderart"><div class="wintitle"></div><div class="folder-content" id="charactersContent"></div></div>
+<div class="window fwin" id="personal"><img class="art folderart"><div class="wintitle"></div><div class="folder-content" id="personalContent"></div></div>
+<div class="window fwin" id="photos"><img class="art folderart"><div class="wintitle"></div><div class="folder-content" id="photosContent"></div></div>
+<div class="window fwin" id="video">
 <img class="art folderart">
 <div class="wintitle"></div>
 <div class="folder-content" style="display:grid;place-content:center;text-align:center"><div style="font-size:40px">▶</div><p data-i18n="video_none"></p></div>
+</div>
+<div class="window" id="portfolio">
+<img class="art" id="portfolioArt" alt="">
+<div class="pdf-view" id="pdfView"></div>
 </div>
 <div class="lightbox" id="lightbox">
 <img class="lbpanel" id="lbPanel" alt="">
@@ -213,14 +233,6 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 </div>
 <button class="arrow prev" id="lightPrev"><img src="assets/arrow-right.png" alt=""></button>
 <button class="arrow next" id="lightNext"><img src="assets/arrow-right.png" alt=""></button>
-</div>
-<div class="langmenu" id="langMenu">
-<img class="layer" id="langArt" src="assets/Dlia-perevoda.png" alt="">
-<div class="l-card"></div>
-<div class="l-title" id="lTitle"></div>
-<button class="l-btn" data-lang="en" style="top:72.1%">English</button>
-<button class="l-btn" data-lang="es" style="top:76.55%">Español</button>
-<button class="l-btn" data-lang="ru" style="top:81.4%">Русский</button>
 </div>
 <div class="admin" id="admin">
 <div class="adminnav">
@@ -236,13 +248,6 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 <button id="exitAdmin" data-i18n="adm_back"></button>
 </div>
 <div class="adminbody" id="adminBody"></div>
-</div>
-</div>
-<div class="pstage" id="pstage">
-<div class="window" id="portfolio">
-<img class="art" id="portfolioArt" alt="">
-<div id="pfPanel"></div>
-<div class="pdf-view" id="pdfView"></div>
 </div>
 </div>
 </div>
@@ -274,47 +279,33 @@ const ICONS=[{key:'t_photos',open:'photos',x:102,y:141,w:95,h:72},{key:'t_ideas'
 const iconEls=[];
 (function buildIcons(){const L=$('iconLayer');ICONS.forEach(ic=>{const b=document.createElement('button');b.className='hotspot';b.dataset.open=ic.open;if(ic.book)b.dataset.book=ic.book;b.style.cssText='left:'+(ic.x/IMG_W*100)+'%;top:'+(ic.y/IMG_H*100)+'%;width:'+(ic.w/IMG_W*100)+'%;height:'+(ic.h/IMG_H*100)+'%';L.append(b);const d=document.createElement('div');d.className='iconlabel';d.style.left=((ic.x+ic.w/2)/IMG_W*100)+'%';d.style.top=((ic.y+ic.h+4+(ic.ly||0))/IMG_H*100)+'%';L.append(d);iconEls.push({b,d,key:ic.key})})})();
 /* ===== PHONE / PORTRAIT DESKTOP =====
-   The pieces are cut out (in the browser) from the picture assets/mobile-desk.png (1080 x 1920).
-   x,y,w,h = rectangle on that picture. t = "near-white" level that counts as background. keep = no cutting, just a rectangle. */
+   Every tile is a plain rectangle cut straight out of assets/mobile-desk.png (1080 x 1920, real PNG).
+   Nothing is removed or recoloured: the tile, its translucent white background and the icon stay exactly as drawn.
+   cx,cy = centre of the tile on that picture; the cut is TW x TH around it. */
 const MSRC=['assets/mobile-desk.png','assets/mobile-desk.jpg'];
-const MCUTS={
- folder:{x:130,y:873,w:124,h:102,t:247},
- flower:{x:134,y:603,w:124,h:125,t:247},
- fish:{x:467,y:872,w:125,h:125,keep:1},
- monkey:{x:479,y:1123,w:100,h:128,keep:1},
- notes:{x:147,y:125,w:770,h:347,t:252},
- dock:{x:137,y:1693,w:804,h:155,t:252}
-};
+const TW=208,TH=160;
+const NOTES_CUT={x:140,y:118,w:784,h:362};
+const DOCK_CUT={x:128,y:1683,w:824,h:173};
 const MCELLS=[
- {key:'t_photos',open:'photos',piece:'flower',c:1,r:1},
- {key:'t_portfolio',open:'portfolio',piece:'folder',c:2,r:1},
- {key:'t_ideas',open:'ideas',piece:'folder',c:1,r:2},
- {key:'ic_fish',open:'book',book:'fish',piece:'fish',c:2,r:2},
- {key:'t_vectors',open:'vectors',piece:'folder',c:1,r:3},
- {key:'ic_monkey',open:'book',book:'monkey',piece:'monkey',c:2,r:3},
- {key:'t_sketches',open:'sketches',piece:'folder',c:3,r:3},
- {key:'t_characters',open:'characters',piece:'folder',c:1,r:4},
- {key:'t_brands',open:'brands',piece:'folder',c:2,r:4},
- {key:'t_personal',open:'personal',piece:'folder',c:3,r:4}
+ {key:'t_photos',open:'photos',cx:195,cy:666,c:1,r:1},
+ {key:'t_portfolio',open:'portfolio',cx:531,cy:676,c:2,r:1},
+ {key:'t_ideas',open:'ideas',cx:194,cy:928,c:1,r:2},
+ {key:'ic_fish',open:'book',book:'fish',cx:529,cy:931,c:2,r:2},
+ {key:'t_vectors',open:'vectors',cx:190,cy:1185,c:1,r:3},
+ {key:'ic_monkey',open:'book',book:'monkey',cx:528,cy:1188,c:2,r:3},
+ {key:'t_sketches',open:'sketches',cx:889,cy:1190,c:3,r:3},
+ {key:'t_characters',open:'characters',cx:190,cy:1451,c:1,r:4},
+ {key:'t_brands',open:'brands',cx:523,cy:1451,c:2,r:4},
+ {key:'t_personal',open:'personal',cx:889,cy:1451,c:3,r:4}
 ];
 const mIconEls=[];
-(function buildMobileGrid(){const G=$('mGrid');MCELLS.forEach(ic=>{const b=document.createElement('div');b.className='mcell';b.setAttribute('role','button');b.dataset.open=ic.open;if(ic.book)b.dataset.book=ic.book;b.style.setProperty('--c',ic.c);b.style.setProperty('--r',ic.r);const tile=document.createElement('div');tile.className='mtile';const im=document.createElement('img');im.alt='';im.draggable=false;im.style.width=(MCUTS[ic.piece].w/1080*100)+'cqw';tile.append(im);const d=document.createElement('div');d.className='mlab';b.append(tile,d);G.append(b);mIconEls.push({b,d,im,piece:ic.piece,key:ic.key})})})();
-function cutPiece(img,r){const c=document.createElement('canvas');c.width=r.w;c.height=r.h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,r.x,r.y,r.w,r.h,0,0,r.w,r.h);if(r.keep)return c.toDataURL('image/png');
- const w=r.w,h=r.h,T=r.t,d=x.getImageData(0,0,w,h),p=d.data;const isBg=k=>{const i=k*4;return p[i+3]<12||(p[i]>=T&&p[i+1]>=T&&p[i+2]>=T)};
- const bg=new Uint8Array(w*h),st=[];const push=k=>{if(!bg[k]&&isBg(k)){bg[k]=1;st.push(k)}};
- for(let i=0;i<w;i++){push(i);push((h-1)*w+i)}for(let j=0;j<h;j++){push(j*w);push(j*w+w-1)}
- while(st.length){const k=st.pop(),px=k%w;if(px>0)push(k-1);if(px<w-1)push(k+1);if(k>=w)push(k-w);if(k<w*(h-1))push(k+w)}
- const band=new Uint8Array(w*h);const grow=from=>{const out=[];for(const k of from){const px=k%w;const ns=[px>0?k-1:-1,px<w-1?k+1:-1,k>=w?k-w:-1,k<w*(h-1)?k+w:-1];for(const n of ns){if(n>=0&&!bg[n]&&!band[n]){band[n]=1;out.push(n)}}}return out};
- const first=[];for(let k=0;k<w*h;k++)if(bg[k])first.push(k);
- const L1=grow(first),L2=grow(L1),L3=grow(L2);
- for(const L of [L1,L2,L3])for(const k of L){const i=k*4;const mn=Math.min(p[i],p[i+1],p[i+2]);const a=Math.min(1,(255-mn)/45);if(a<1){const aa=Math.max(a,.03);for(let q=0;q<3;q++){p[i+q]=Math.max(0,Math.min(255,(p[i+q]-255*(1-aa))/aa))}p[i+3]=Math.round(a*p[i+3])}}
- for(let k=0;k<w*h;k++)if(bg[k])p[k*4+3]=0;
- x.putImageData(d,0,0);return c.toDataURL('image/png')}
+(function buildMobileGrid(){const G=$('mGrid');MCELLS.forEach(ic=>{const b=document.createElement('div');b.className='mcell';b.setAttribute('role','button');b.dataset.open=ic.open;if(ic.book)b.dataset.book=ic.book;b.style.setProperty('--c',ic.c);b.style.setProperty('--r',ic.r);const im=document.createElement('img');im.alt='';im.draggable=false;im.style.width=(TW/1080*100)+'cqw';im.style.aspectRatio=TW+'/'+TH;const d=document.createElement('div');d.className='mlab';b.append(im,d);G.append(b);mIconEls.push({b,d,im,ic,key:ic.key})})})();
+function cutRect(img,x,y,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(img,x,y,w,h,0,0,w,h);return c.toDataURL('image/png')}
 (async()=>{let src=null;for(const u of MSRC){if(await probe(u)){src=u;break}}if(!src){console.warn('assets/mobile-desk.png NOT FOUND: the wide desktop is shown on phones as well');return}
  const img=await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=src});
- try{const urls={};for(const k of Object.keys(MCUTS))urls[k]=cutPiece(img,MCUTS[k]);
-  $('mNotes').style.backgroundImage='url('+urls.notes+')';$('mDock').style.backgroundImage='url('+urls.dock+')';
-  mIconEls.forEach(o=>{o.im.src=urls[o.piece]});
+ try{$('mNotes').style.backgroundImage='url('+cutRect(img,NOTES_CUT.x,NOTES_CUT.y,NOTES_CUT.w,NOTES_CUT.h)+')';
+  $('mDock').style.backgroundImage='url('+cutRect(img,DOCK_CUT.x,DOCK_CUT.y,DOCK_CUT.w,DOCK_CUT.h)+')';
+  mIconEls.forEach(o=>{o.im.src=cutRect(img,Math.round(o.ic.cx-TW/2),Math.round(o.ic.cy-TH/2),TW,TH)});
   document.documentElement.classList.add('mob-ok')}catch(e){console.warn('cutting failed',e)}})();
 const AEXT=['png','jpg','jpeg','webp','PNG','JPG','JPEG'];
 const variants=(...bases)=>bases.flatMap(b=>AEXT.map(e=>'assets/'+b+'.'+e));
@@ -324,7 +315,7 @@ const TAPHINT={dx:0,dy:0.08,w:0.42};
 const FLIP_MS=1150,FLIP_ON=true,FLIP_SOFT=17,FLIP_STRIPS=110;
 const PF_EXTRA=0.024;
 const ARROW_IMG=0.50, ARROW_MAX=0.17;
-const GAL_H=13, GAL_STRETCH=1.6;
+const GAL_STRETCH=1.6;
 const THUMBS_DIR='thumbs/';
 const WEB_DIR='web/';
 const THUMB_RE=/\.(png|jpe?g|webp)$/i;
@@ -407,7 +398,7 @@ document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',e
 $('homeBtn').addEventListener('click',closeAll);
 document.addEventListener('click',e=>{if(!current)return;if(e.target.closest('.admin')||e.target.closest('#langMenu')||e.target.closest('#langBtn')||e.target.closest('#mLang'))return;if(e.target.classList.contains('window')||e.target.classList.contains('bookstage')||!e.target.closest('.window.active'))closeAll()});
 $('lightbox').addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('.arrow')||e.target.closest('.lbframe'))return;closeAll()});
-function sizeThumb(el,r){if(!(r>0))r=1.4;el.style.flex=(r*100)+' 1 '+(r*GAL_H)+'cqw';el.style.maxWidth=(r*GAL_H*GAL_STRETCH)+'cqw'}
+function sizeThumb(el,r){if(!(r>0))r=1.4;el.style.flex=(r*100)+' 1 calc('+r+' * var(--galh))';el.style.maxWidth='calc('+(r*GAL_STRETCH)+' * var(--galh))'}
 async function renderFolder(id){const c=$(id+'Content');if(!c)return;const token=(c._tok=(c._tok||0)+1);c.classList.add('gallery');const repo=await repoImages(id);if(c._tok!==token)return;const items=[...repo,...folders[id]];c.replaceChildren();if(!items.length){c.innerHTML='<div class="empty">'+t('empty')+'</div>';return}items.forEach((item,i)=>{let el;if(item.video){el=document.createElement('div');el.className='gvid';sizeThumb(el,1.78);const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='metadata';v.src=item.url+'#t=0.1';v.addEventListener('loadedmetadata',()=>sizeThumb(el,v.videoWidth/v.videoHeight));v.addEventListener('error',()=>el.remove());const p=document.createElement('span');p.className='play';p.textContent='▶';el.append(v,p)}else{el=document.createElement('img');el.className='gimg';sizeThumb(el,1.4);el.alt='';el.draggable=false;el.decoding='async';el.addEventListener('load',()=>sizeThumb(el,el.naturalWidth/el.naturalHeight));el.addEventListener('error',()=>{if(item.thumb&&!el.dataset.fb){el.dataset.fb='1';el.src=item.url}else el.remove()});el.src=item.thumb||item.url}el.addEventListener('click',e=>{e.stopPropagation();showLight(items,i)});c.append(el)})}
 let lightItems=[];
 $('lightImg').addEventListener('load',layoutLight);
