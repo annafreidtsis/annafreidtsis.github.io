@@ -10,11 +10,12 @@
          JS only adds a safety factor --fit (never below 0.55) when the content would not fit in height. A resize observer re-checks after every size change.
      (4) Folder labels are centered under their folder icon; the label "PORTFOLIO" is always in capital letters (all languages, all versions).
      (5) Portfolio pages: ALL pictures of the folder pages/ are shown, sorted by file name as plain text (09, 091, 10 ...).
-     (6) Phone desktop: every folder row is at least 26 units high (tile + two-line label + gap), so folders never touch each other vertically; the two book labels are always broken into two lines.
+     (6) Phone desktop: folder rows have a fixed height (tile + two-line label + small gap), the two book labels are always broken into two lines.
      (7) Notes: the three notes (price list, letter to a publisher, agency) are ready in ru / en / es (NOTES_DEFAULT). Links inside a note are clickable.
      (8) Notes, both versions: a tap on a line of the notes card on the desktop (data-rows) opens exactly that note; inside the window the three bookmarks on the left switch the notes.
      (9) Notes on the phone version: the text of a note has a CONSTANT readable size (16 px, see --note-fs below); the wide version is unchanged.
-     (10) The two buttons at the top ("Desktop" and "Admin panel") are removed: files are added only through GitHub. Windows close by tapping the free space (or Esc). -->
+     (10) The two buttons at the top ("Desktop" and "Admin panel") are removed: files are added only through GitHub. Windows close by tapping the free space (or Esc).
+     (11) Phone desktop, same look on EVERY load: the cut-out of the notes card and of the dock never depends on pixel scanning alone (it is repeated and, if the browser gives a blank picture, fixed fallback boxes are used); the notes card is 92 units wide, folders are 1.28x bigger, labels are bigger. -->
 <style>
 :root{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;font-weight:400;color:#192c33;--note-fs:16px}
 button,input,textarea,select{font-family:inherit;font-weight:inherit}
@@ -33,15 +34,15 @@ body{margin:0;background:#0a0e14;min-height:100vh;min-height:100dvh;overflow:hid
 .homeD{position:absolute;inset:0}
 .mhome{display:none;position:absolute;inset:0;z-index:5;overflow:hidden;--fit:1;--u:calc(min(1vw,calc(1dvh/1.82))*var(--fit))}
 .mfit{width:100vw;height:100vh;height:100dvh}
-.minner{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;padding:max(calc(var(--u)*13),52px) 0 calc(var(--u)*5)}
-.mnotes{position:relative;flex:none;width:calc(var(--u)*72);aspect-ratio:2.2;margin-bottom:calc(var(--u)*3);cursor:pointer;container-type:inline-size;background-position:center;background-size:100% 100%;background-repeat:no-repeat}
+.minner{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;padding:max(calc(var(--u)*8),28px) 0 calc(var(--u)*4)}
+.mnotes{position:relative;flex:none;width:calc(var(--u)*92);aspect-ratio:2.2;margin-bottom:calc(var(--u)*3);cursor:pointer;container-type:inline-size;background-position:center;background-size:100% 100%;background-repeat:no-repeat}
 .mtext{position:absolute;pointer-events:none;color:#3a3a2a;white-space:nowrap;transform:translateY(-50%)}
 .mtitle{font-size:5cqw;font-weight:500;color:#5b4a00}
 .mitem{font-size:4cqw}
-.mgrid{flex:1 1 0;min-height:0;width:98vw;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,minmax(calc(var(--u)*26),1fr));justify-items:center;align-items:center;margin-bottom:calc(var(--u)*2)}
+.mgrid{flex:1 1 0;min-height:0;width:98vw;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,calc(var(--u)*31));align-content:center;justify-items:center;align-items:center;margin-bottom:calc(var(--u)*2)}
 .mcell{grid-column:var(--c);grid-row:var(--r);display:flex;flex-direction:column;align-items:center;justify-content:center;background:none;border:0;padding:0;cursor:pointer;color:#fff;min-width:0;width:100%;max-width:100%}
 .mcell img{display:block;height:auto;max-width:100%;pointer-events:none}
-.mlab{margin-top:calc(var(--u)*.2);width:100%;padding:0 .5vw;font-size:calc(var(--u)*2.7);font-weight:500;line-height:1.2;text-align:center;white-space:pre-line;text-shadow:0 0 2px #000,0 0 3px #000,0 1px 4px #000,0 0 8px #000a,0 0 14px #0008;pointer-events:none}
+.mlab{margin-top:calc(var(--u)*.2);width:100%;padding:0 .5vw;font-size:calc(var(--u)*3.3);font-weight:500;line-height:1.2;text-align:center;white-space:pre-line;text-shadow:0 0 2px #000,0 0 3px #000,0 1px 4px #000,0 0 8px #000a,0 0 14px #0008;pointer-events:none}
 .mdock{position:relative;flex:none;width:calc(var(--u)*90);aspect-ratio:5;background-position:center;background-size:100% 100%;background-repeat:no-repeat}
 .mdock button{position:absolute;top:0;height:100%;background:transparent;border:0;padding:0;cursor:pointer}
 .mpanel{display:none;position:absolute;left:0;top:0;pointer-events:none;z-index:0}
@@ -54,7 +55,6 @@ body{margin:0;background:#0a0e14;min-height:100vh;min-height:100dvh;overflow:hid
 .mob-on .fwin .wintitle{display:block}
 .mob-on .lightbox{--lbpad:4.5cqw}
 .mob-on .lbphoto{max-width:86cqw;max-height:72dvh}
-.mob-on .admin{inset:56px 3vw 2vw}
 .mob-on .gvid .play{width:9cqw;height:9cqw;font-size:4cqw}
 .mob-on .note-text{font-size:var(--note-fs)!important;line-height:1.5}
 .layer{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
@@ -240,11 +240,13 @@ const folders={ideas:[],vectors:[],brands:[],sketches:[],characters:[],personal:
 function toast(x){const e=$('toast');e.textContent=x;e.style.display='block';setTimeout(()=>e.style.display='none',2600)}
 document.addEventListener('mouseup',e=>{const b=e.target.closest('button');if(b&&b.closest('.tablet'))b.blur()});
 const probe=u=>new Promise(r=>{const im=new Image();im.onload=()=>r(im.naturalWidth>2&&im.naturalHeight>2);im.onerror=()=>r(false);im.src=u});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const IMG_W=1420,IMG_H=1080;
 const ICONS=[{key:'t_photos',open:'photos',x:102,y:141,w:95,h:72},{key:'t_ideas',open:'ideas',x:102,y:312,w:95,h:72},{key:'t_vectors',open:'vectors',x:102,y:486,w:95,h:72,ly:8},{key:'t_portfolio',open:'portfolio',x:514,y:400,w:95,h:72},{key:'t_sketches',open:'sketches',x:1114,y:400,w:95,h:72},{key:'t_characters',open:'characters',x:103,y:682,w:95,h:72},{key:'t_brands',open:'brands',x:310,y:682,w:95,h:72},{key:'t_personal',open:'personal',x:1080,y:635,w:95,h:72},{key:'ic_fish',open:'book',book:'fish',x:643,y:203,w:95,h:72},{key:'ic_monkey',open:'book',book:'monkey',x:804,y:380,w:95,h:72}];
 const iconEls=[];
 (function buildIcons(){const L=$('iconLayer');ICONS.forEach(ic=>{const b=document.createElement('button');b.className='hotspot';b.dataset.open=ic.open;if(ic.book)b.dataset.book=ic.book;b.style.cssText='left:'+(ic.x/IMG_W*100)+'%;top:'+(ic.y/IMG_H*100)+'%;width:'+(ic.w/IMG_W*100)+'%;height:'+(ic.h/IMG_H*100)+'%';L.append(b);const d=document.createElement('div');d.className='iconlabel';d.style.left=((ic.x+ic.w/2)/IMG_W*100)+'%';d.style.top=((ic.y+ic.h+4+(ic.ly||0))/IMG_H*100)+'%';L.append(d);iconEls.push({b,d,key:ic.key})})})();
 const F=0.1937;
+const TILE_K=1.28;
 const MPAD=8;
 const MCELLS=[
  {key:'t_photos',c:1,r:1},{key:'t_portfolio',c:2,r:1},
@@ -259,33 +261,38 @@ const wantMobile=()=>{const{W,H}=viewSize();return W<=H||Math.min(W,H*IMG_W/IMG_
 const isMob=()=>MOB_READY&&document.documentElement.classList.contains('mob-on');
 function updateMode(){const{W,H}=viewSize();if(W<100||H<100)return isMob();const on=MOB_READY&&wantMobile();document.documentElement.classList.toggle('mob-on',on);return on}
 const mIconEls=[];
-(function buildMobileGrid(){const G=$('mGrid');MCELLS.forEach(mc=>{const ic=ICONS.find(i=>i.key===mc.key);const b=document.createElement('div');b.className='mcell';b.setAttribute('role','button');b.dataset.open=ic.open;if(ic.book)b.dataset.book=ic.book;b.style.setProperty('--c',mc.c);b.style.setProperty('--r',mc.r);const im=document.createElement('img');im.alt='';im.draggable=false;const wc=(ic.w+2*MPAD)*F;im.style.width='calc(var(--u)*'+wc+')';im.style.aspectRatio=(ic.w+2*MPAD)+'/'+(ic.h+2*MPAD);const d=document.createElement('div');d.className='mlab';b.append(im,d);G.append(b);mIconEls.push({b,d,im,ic,key:ic.key})})})();
+(function buildMobileGrid(){const G=$('mGrid');MCELLS.forEach(mc=>{const ic=ICONS.find(i=>i.key===mc.key);const b=document.createElement('div');b.className='mcell';b.setAttribute('role','button');b.dataset.open=ic.open;if(ic.book)b.dataset.book=ic.book;b.style.setProperty('--c',mc.c);b.style.setProperty('--r',mc.r);const im=document.createElement('img');im.alt='';im.draggable=false;const wc=(ic.w+2*MPAD)*F*TILE_K;im.style.width='calc(var(--u)*'+wc+')';im.style.aspectRatio=(ic.w+2*MPAD)+'/'+(ic.h+2*MPAD);const d=document.createElement('div');d.className='mlab';b.append(im,d);G.append(b);mIconEls.push({b,d,im,ic,key:ic.key})})})();
 function mLabel(key,s){if(s.includes('\n')||!/^ic_/.test(key))return s;const mid=s.length/2;let best=-1;for(let i=0;i<s.length;i++)if(s[i]===' '&&(best<0||Math.abs(i-mid)<Math.abs(best-mid)))best=i;return best<0?s:s.slice(0,best)+'\n'+s.slice(best+1)}
 let ICON_CENTERS=null;
 function centerIcons(){if(!ICON_CENTERS)ICON_CENTERS=(async()=>{const im=await loadIm('assets/4494.png');
   if(im){const s0=Math.min(IMG_W/im.naturalWidth,IMG_H/im.naturalHeight),ox=(IMG_W-im.naturalWidth*s0)/2,oy=(IMG_H-im.naturalHeight*s0)/2,M=14;
-    ICONS.forEach(ic=>{try{const rx=ic.x-M,ry=ic.y-M,rw=ic.w+2*M,rh=ic.h+2*M,cw=Math.max(2,Math.round(rw/s0)),ch=Math.max(2,Math.round(rh/s0));const c=document.createElement('canvas');c.width=cw;c.height=ch;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,(rx-ox)/s0,(ry-oy)/s0,rw/s0,rh/s0,0,0,cw,ch);const p=g.getImageData(0,0,cw,ch).data;let x0=cw,x1=-1;for(let j=0;j<ch;j++)for(let i=0;i<cw;i++)if(p[(j*cw+i)*4+3]>40){if(i<x0)x0=i;if(i>x1)x1=i}if(x1>=0){const cx=rx+((x0+x1+1)/2)/cw*rw;if(Math.abs(cx-(ic.x+ic.w/2))<35)ic.cx=cx}}catch(e){}})}
+    ICONS.forEach(ic=>{try{const rx=ic.x-M,ry=ic.y-M,rw=ic.w+2*M,rh=ic.h+2*M,cw=Math.max(2,Math.round(rw/s0)),ch=Math.max(2,Math.round(rh/s0));const c=document.createElement('canvas');c.width=cw;c.height=ch;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,(rx-ox)/s0,(ry-oy)/s0,rw/s0,rh/s0,0,0,cw,ch);const p=g.getImageData(0,0,cw,ch).data;c.width=c.height=0;let x0=cw,x1=-1;for(let j=0;j<ch;j++)for(let i=0;i<cw;i++)if(p[(j*cw+i)*4+3]>40){if(i<x0)x0=i;if(i>x1)x1=i}if(x1>=0){const cx=rx+((x0+x1+1)/2)/cw*rw;if(Math.abs(cx-(ic.x+ic.w/2))<35)ic.cx=cx}}catch(e){}})}
   ICONS.forEach((ic,i)=>{const cx=ic.cx||(ic.x+ic.w/2);iconEls[i].d.style.left=(cx/IMG_W*100)+'%'})})();return ICON_CENTERS}
 function fitMobile(){const hm=$('mhome');if(!hm)return;const inner=$('minner'),g=$('mGrid');const H=inner.clientHeight;if(H<120){hm.style.setProperty('--fit','1');return}
   hm.style.setProperty('--fit','1');g.style.flex='none';let fit=1;
   for(let i=0;i<5;i++){const need=inner.scrollHeight;if(need<=H+0.5)break;fit=Math.max(.55,fit*(H/need)*0.99);hm.style.setProperty('--fit',String(fit))}
   g.style.flex=''}
+/* fixed fallback boxes (fractions of the 1420x1080 picture), used only when the browser gives a blank picture while scanning:
+   notes card (4493) and dock (4495) */
+const FB_NOTES=[.640,.085,.945,.265],FB_DOCK=[.275,.835,.80,.985];
 async function buildMobileDesk(){
  const [i4,i3,i5]=await Promise.all(['assets/4494.png','assets/4493.png','assets/4495.png'].map(loadIm));
  if(!i4||!i3||!i5){console.warn('4493/4494/4495.png not found: the wide desktop is shown on phones as well');return}
  await centerIcons();
  const geo=im=>{const s0=Math.min(IMG_W/im.naturalWidth,IMG_H/im.naturalHeight);return{s0,ox:(IMG_W-im.naturalWidth*s0)/2,oy:(IMG_H-im.naturalHeight*s0)/2}};
- const cutU=(im,g,x,y,w,h)=>{const px=(x-g.ox)/g.s0,py=(y-g.oy)/g.s0,pw=w/g.s0,ph=h/g.s0;const c=document.createElement('canvas');c.width=Math.max(2,Math.round(pw));c.height=Math.max(2,Math.round(ph));c.getContext('2d').drawImage(im,px,py,pw,ph,0,0,c.width,c.height);return c.toDataURL('image/png')};
+ const cutU=(im,g,x,y,w,h)=>{const px=(x-g.ox)/g.s0,py=(y-g.oy)/g.s0,pw=w/g.s0,ph=h/g.s0;const c=document.createElement('canvas');c.width=Math.max(2,Math.round(pw));c.height=Math.max(2,Math.round(ph));c.getContext('2d').drawImage(im,px,py,pw,ph,0,0,c.width,c.height);const u=c.toDataURL('image/png');c.width=c.height=0;return u};
  try{
   const g4=geo(i4);mIconEls.forEach(o=>{const ic=o.ic,cx=ic.cx||(ic.x+ic.w/2);o.im.src=cutU(i4,g4,cx-(ic.w+2*MPAD)/2,ic.y-MPAD,ic.w+2*MPAD,ic.h+2*MPAD)});
-  const boxCut=async(im,url)=>{const g=geo(im),b=await opaqueBox(url);if(!b)throw new Error('no box');const m=4;const x0=Math.max(0,b.x0-m),y0=Math.max(0,b.y0-m),x1=Math.min(b.w,b.x1+m),y1=Math.min(b.h,b.y1+m);const L=g.ox+x0*g.s0,T=g.oy+y0*g.s0,W=(x1-x0)*g.s0,H=(y1-y0)*g.s0;const c=document.createElement('canvas');c.width=Math.round(x1-x0);c.height=Math.round(y1-y0);c.getContext('2d').drawImage(im,x0,y0,x1-x0,y1-y0,0,0,c.width,c.height);return{url:c.toDataURL('image/png'),L,T,W,H}};
-  const n=await boxCut(i3,'assets/4493.png');
-  $('mNotes').style.backgroundImage='url('+n.url+')';$('mNotes').style.width='calc(var(--u)*'+Math.min(n.W*F,80)+')';$('mNotes').style.aspectRatio=n.W+'/'+n.H;
+  const boxCut=async(im,url,fb)=>{const g=geo(im);let b=await opaqueBox(url);const bad=!b||b.guess||((b.x1-b.x0)*(b.y1-b.y0))/(b.w*b.h)>.6;
+    if(bad){b={w:im.naturalWidth,h:im.naturalHeight,x0:(fb[0]*IMG_W-g.ox)/g.s0,y0:(fb[1]*IMG_H-g.oy)/g.s0,x1:(fb[2]*IMG_W-g.ox)/g.s0,y1:(fb[3]*IMG_H-g.oy)/g.s0}}
+    const m=4;const x0=Math.max(0,b.x0-m),y0=Math.max(0,b.y0-m),x1=Math.min(b.w,b.x1+m),y1=Math.min(b.h,b.y1+m);const L=g.ox+x0*g.s0,T=g.oy+y0*g.s0,W=(x1-x0)*g.s0,H=(y1-y0)*g.s0;const c=document.createElement('canvas');c.width=Math.round(x1-x0);c.height=Math.round(y1-y0);c.getContext('2d').drawImage(im,x0,y0,x1-x0,y1-y0,0,0,c.width,c.height);const url2=c.toDataURL('image/png');c.width=c.height=0;return{url:url2,L,T,W,H}};
+  const n=await boxCut(i3,'assets/4493.png',FB_NOTES);
+  $('mNotes').style.backgroundImage='url('+n.url+')';$('mNotes').style.width='calc(var(--u)*92)';$('mNotes').style.aspectRatio=n.W+'/'+n.H;
   const place=(el,xU,yU,fU)=>{el.style.left=((xU-n.L)/n.W*100)+'%';el.style.top=((yU-n.T)/n.H*100)+'%';el.style.fontSize=(fU/n.W*100)+'cqw'};
   place($('mTitle'),.718*IMG_W,.109*IMG_H,.014*IMG_W);
   [.147,.191,.234].forEach((y,i)=>place($('mItem'+i),.688*IMG_W,y*IMG_H,.011*IMG_W));
   $('mNotes').dataset.rows=[.147,.191,.234].map(y=>((y*IMG_H-n.T)/n.H).toFixed(3)).join(',');
-  const d=await boxCut(i5,'assets/4495.png');
+  const d=await boxCut(i5,'assets/4495.png',FB_DOCK);
   $('mDock').style.backgroundImage='url('+d.url+')';$('mDock').style.width='calc(var(--u)*'+Math.min(d.W*F,92)+')';$('mDock').style.aspectRatio=d.W+'/'+d.H;
   [['mWa',.31,.09],['mMail',.41,.09],['mLang',.58,.08],['mVideo',.68,.09]].forEach(([id,x,w])=>{const b=$(id);b.style.left=((x*IMG_W-d.L)/d.W*100)+'%';b.style.width=(w*IMG_W/d.W*100)+'%'});
   MOB_READY=true;scheduleRefresh()
@@ -298,7 +305,7 @@ function getArt(url,minStageY){const key=url+'|'+(minStageY||0);if(!ARTS[key])AR
   const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;cv.getContext('2d').drawImage(im,box.x0,box.y0,bw,bh,0,0,cw,ch);
   const s0=Math.min(IMG_W/im.naturalWidth,IMG_H/im.naturalHeight),ox=(IMG_W-im.naturalWidth*s0)/2,oy=(IMG_H-im.naturalHeight*s0)/2;
   const L=ox+box.x0*s0,T=oy+box.y0*s0,R=ox+box.x1*s0,B=oy+box.y1*s0;
-  const sw=Math.min(cw,240),sm=document.createElement('canvas');sm.width=sw;sm.height=ch;const sg=sm.getContext('2d',{willReadFrequently:true});sg.drawImage(cv,0,0,sw,ch);const d=sg.getImageData(0,0,sw,ch).data;
+  const sw=Math.min(cw,240),sm=document.createElement('canvas');sm.width=sw;sm.height=ch;const sg=sm.getContext('2d',{willReadFrequently:true});sg.drawImage(cv,0,0,sw,ch);const d=sg.getImageData(0,0,sw,ch).data;sm.width=sm.height=0;
   const rd=new Float32Array(ch);for(let y=0;y<ch-1;y++){let s=0;const a=y*sw*4,b=(y+1)*sw*4;for(let i=0;i<sw*4;i++)s+=Math.abs(d[a+i]-d[b+i]);rd[y]=s/(sw*4)}
   const rowMin=minStageY?Math.max(0,Math.min(ch-2,Math.round((minStageY-T)/(B-T)*ch))):0;
   let best=[0,0],y=rowMin;while(y<ch-1){if(rd[y]<1.5){let y2=y;while(y2<ch-1&&rd[y2]<1.5)y2++;if(y2-y>best[1]-best[0])best=[y,y2];y=y2}else y++}
@@ -355,15 +362,18 @@ let CUR=BOOKS.monkey;
 const FILES={folderBlank:['assets/folder-blank.png'],folderOld:['assets/4516.png'],portfolioBg:['assets/portfolio-bg.png','assets/4520.png']};
 async function firstOf(list){const res=await Promise.all(list.map(probe));const k=res.indexOf(true);return k<0?null:list[k]}
 const cleanCache={};
-function cleanedUrl(u){if(cleanCache[u])return cleanCache[u];cleanCache[u]=new Promise(resolve=>{const im=new Image();im.onload=()=>{try{const sc=Math.min(1,1800/im.naturalWidth);const w=Math.round(im.naturalWidth*sc),h=Math.round(im.naturalHeight*sc);const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);const d=x.getImageData(0,0,w,h),p=d.data;const light=i=>p[i+3]<12||(p[i]>232&&p[i+1]>232&&p[i+2]>232);const seen=new Uint8Array(w*h),stack=[];const push=(px,py)=>{const k=py*w+px;if(!seen[k]&&light(k*4)){seen[k]=1;stack.push(k)}};for(let i=0;i<w;i++){push(i,0);push(i,h-1)}for(let j=0;j<h;j++){push(0,j);push(w-1,j)}while(stack.length){const k=stack.pop(),px=k%w,py=(k-px)/w;if(px>0)push(px-1,py);if(px<w-1)push(px+1,py);if(py>0)push(px,py-1);if(py<h-1)push(px,py+1)}const grow=new Uint8Array(seen);for(let py=1;py<h-1;py++)for(let px=1;px<w-1;px++){const k=py*w+px;if(seen[k])continue;const i=k*4;if((seen[k-1]||seen[k+1]||seen[k-w]||seen[k+w])&&p[i]>205&&p[i+1]>205&&p[i+2]>205)grow[k]=1}for(let k=0;k<w*h;k++)if(grow[k])p[k*4+3]=0;x.putImageData(d,0,0);c.toBlob(b=>resolve(b?URL.createObjectURL(b):u),'image/png')}catch(e){resolve(u)}};im.onerror=()=>resolve(u);im.src=u});return cleanCache[u]}
+function cleanedUrl(u){if(cleanCache[u])return cleanCache[u];cleanCache[u]=new Promise(resolve=>{const im=new Image();im.onload=()=>{try{const sc=Math.min(1,1800/im.naturalWidth);const w=Math.round(im.naturalWidth*sc),h=Math.round(im.naturalHeight*sc);const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);const d=x.getImageData(0,0,w,h),p=d.data;const light=i=>p[i+3]<12||(p[i]>232&&p[i+1]>232&&p[i+2]>232);const seen=new Uint8Array(w*h),stack=[];const push=(px,py)=>{const k=py*w+px;if(!seen[k]&&light(k*4)){seen[k]=1;stack.push(k)}};for(let i=0;i<w;i++){push(i,0);push(i,h-1)}for(let j=0;j<h;j++){push(0,j);push(w-1,j)}while(stack.length){const k=stack.pop(),px=k%w,py=(k-px)/w;if(px>0)push(px-1,py);if(px<w-1)push(px+1,py);if(py>0)push(px,py-1);if(py<h-1)push(px,py+1)}const grow=new Uint8Array(seen);for(let py=1;py<h-1;py++)for(let px=1;px<w-1;px++){const k=py*w+px;if(seen[k])continue;const i=k*4;if((seen[k-1]||seen[k+1]||seen[k-w]||seen[k+w])&&p[i]>205&&p[i+1]>205&&p[i+2]>205)grow[k]=1}for(let k=0;k<w*h;k++)if(grow[k])p[k*4+3]=0;x.putImageData(d,0,0);c.toBlob(b=>{resolve(b?URL.createObjectURL(b):u);c.width=c.height=0},'image/png')}catch(e){resolve(u)}};im.onerror=()=>resolve(u);im.src=u});return cleanCache[u]}
 let assetListPromise=null;
 function assetNames(){if(!assetListPromise)assetListPromise=(async()=>{try{const host=location.hostname;if(!host.endsWith('.github.io'))return[];const owner=host.split('.')[0];const repo=location.pathname.split('/')[1]||(owner+'.github.io');const r=await fetch('https://api.github.com/repos/'+owner+'/'+repo+'/contents/assets');if(!r.ok)return[];return(await r.json()).filter(x=>x.type==='file').map(x=>x.name)}catch(e){return[]}})();return assetListPromise}
 const BOOKIMGS=['bgCover','bgPages','bgBack','spineShadow','coverFront','coverBack','tapHint'];
 BOOKIMGS.forEach(id=>{const e=$(id);e.addEventListener('error',()=>{e.dataset.ok='';e.classList.remove('show');e.removeAttribute('src')})});
 async function setFirst(img,list,name,matchKey,clean){let u=await firstOf(list);if(!u&&matchKey){const names=await assetNames();const hits=names.filter(n=>MATCH[matchKey](n.toLowerCase()));for(const h of hits){const cand='assets/'+encodeURIComponent(h);if(await probe(cand)){u=cand;break}}}if(u){img.dataset.ok='1';img.src=clean?await cleanedUrl(u):u;console.log(name,'->',u)}else{img.removeAttribute('src');img.dataset.ok='';console.warn(name,'NOT FOUND:',list.slice(0,3).join(', '))}return u}
 (async()=>{const blank=await firstOf(FILES.folderBlank);const src=blank||await firstOf(FILES.folderOld);FOLDER_ART_URL=src;document.querySelectorAll('.folderart').forEach(i=>{if(src)i.src=src});if(blank)document.querySelectorAll('.wintitle').forEach(x=>x.classList.add('show'));if(current&&isMob())layoutMWindow(current)})();
+/* opaqueBox: finds the visible part of a picture. A blank result (some phones return an empty picture while the page is still loading) is NOT trusted:
+   the scan is repeated up to 4 times; if it still fails the box is marked guess:true and the caller uses a fixed fallback. */
 const boxCache={};
-function opaqueBox(u){if(!boxCache[u])boxCache[u]=new Promise(res=>{const im=new Image();im.onload=()=>{const W=im.naturalWidth,H=im.naturalHeight;let box={w:W,h:H,x0:0,y0:0,x1:W,y1:H};try{const s=Math.min(1,800/Math.max(W,H));const w=Math.max(1,Math.round(W*s)),h=Math.max(1,Math.round(H*s));const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);const p=x.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;for(let j=0;j<h;j++)for(let i=0;i<w;i++){if(p[(j*w+i)*4+3]>24){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}}if(x1>=0)box={w:W,h:H,x0:x0/s,y0:y0/s,x1:(x1+1)/s,y1:(y1+1)/s}}catch(e){}res(box)};im.onerror=()=>res(null);im.src=u});return boxCache[u]}
+function scanBoxOnce(u){return new Promise(res=>{const im=new Image();im.onload=()=>{const W=im.naturalWidth,H=im.naturalHeight;const full={w:W,h:H,x0:0,y0:0,x1:W,y1:H,guess:true};try{const s=Math.min(1,800/Math.max(W,H));const w=Math.max(1,Math.round(W*s)),h=Math.max(1,Math.round(H*s));const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);const p=x.getImageData(0,0,w,h).data;c.width=c.height=0;let x0=w,y0=h,x1=-1,y1=-1;for(let j=0;j<h;j++)for(let i=0;i<w;i++){if(p[(j*w+i)*4+3]>24){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}}if(x1>=0){res({w:W,h:H,x0:x0/s,y0:y0/s,x1:(x1+1)/s,y1:(y1+1)/s});return}}catch(e){}res(full)};im.onerror=()=>res(null);im.src=u})}
+function opaqueBox(u){if(!boxCache[u])boxCache[u]=(async()=>{let r=null;for(let i=0;i<4;i++){r=await scanBoxOnce(u);if(!r||!r.guess)return r;await sleep(300*(i+1))}return r})();return boxCache[u]}
 function fitCard(img,box,l,tp,w,h){const sx=w/(box.x1-box.x0),sy=h/(box.y1-box.y0);const s=img.style;s.position='absolute';s.inset='auto';s.transform='none';s.left=(l-box.x0*sx)+'px';s.top=(tp-box.y0*sy)+'px';s.width=(box.w*sx)+'px';s.height=(box.h*sy)+'px'}
 let PANEL_BOX=null;
 function layoutPortfolio(){if(!PANEL_BOX)return;const tb=$('pstage'),W=tb.clientWidth,H=tb.clientHeight,E=PF_EXTRA*W;fitCard($('portfolioArt'),PANEL_BOX,.13*W-E,.134*H-E,.74*W+2*E,.71*H+2*E)}
