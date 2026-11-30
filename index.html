@@ -11,10 +11,11 @@ button,input,textarea,select{font-family:inherit;font-weight:inherit}
 .tablet button,.tablet a,.tablet img,.tablet div{outline:none!important}
 .tablet button:focus,.tablet button:focus-visible,.tablet button:active{outline:none!important;box-shadow:none}
 .tablet button{-webkit-appearance:none;appearance:none}
-body{margin:0;background:#151a22;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px 12px 12px}
-.top{color:#e5eaf0;display:flex;align-items:center;justify-content:space-between;width:min(1120px,98vw);font-size:13px;margin-bottom:10px;gap:10px}
-.top button,.top a{background:#34404f;border:1px solid #596476;color:#fff;padding:9px 12px;border-radius:9px;cursor:pointer;text-decoration:none}
-.tablet{position:relative;container-type:inline-size;width:min(1120px,96vw,calc((100vh - 125px)*1.303));aspect-ratio:5205/3995;border:12px solid #0a0e14;border-radius:33px;box-shadow:0 20px 65px #000b,inset 0 0 0 2px #52606a;overflow:hidden;background:#263d51;user-select:none;-webkit-user-select:none}
+/* Full-screen desktop: no tablet frame, no black area around it */
+body{margin:0;background:#0a0e14;min-height:100vh;min-height:100dvh;overflow:hidden}
+.top{position:fixed;top:8px;right:10px;z-index:60;display:flex;gap:8px}
+.top button,.top a{background:#34404fb3;border:1px solid #596476;color:#fff;padding:7px 10px;border-radius:9px;cursor:pointer;text-decoration:none;font-size:12px}
+.tablet{position:relative;container-type:inline-size;width:100vw;height:100vh;height:100dvh;border:0;border-radius:0;box-shadow:none;overflow:hidden;background:#263d51;user-select:none;-webkit-user-select:none}
 .desk{position:absolute;inset:0;background:url('assets/4492.jpg') center/100% 100% no-repeat}
 .layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .hotspot{position:absolute;cursor:pointer;background:transparent;border:0;border-radius:18px;z-index:4;padding:0}
@@ -96,18 +97,16 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 .adminbody .danger{background:#a43d41}
 .adminbody .entry{padding:8px;border-bottom:1px solid #ddd;display:flex;justify-content:space-between;gap:10px}
 .adminbody .entry button{padding:5px 9px}
-.footer{font-size:12px;color:#b3bfce;max-width:1120px;margin-top:10px;text-align:center}
+.footer{display:none}
 .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#102331;color:#fff;padding:11px 20px;border-radius:12px;z-index:100;display:none}
 .mobilehint{display:none}
-@media(max-width:650px){body{padding:10px 4px}.tablet{border-width:5px;border-radius:14px;width:99vw}.top{font-size:10px}.top button,.top a{padding:5px}.mobilehint{display:block;color:#e4d69a;font-size:11px;margin:7px}.folder-content{gap:4px;padding:3px}.adminnav{padding:7px;width:31%}.adminnav button{padding:7px;font-size:10px}.adminbody{padding:9px;font-size:12px}}
+@media(max-width:650px){.top button,.top a{padding:5px;font-size:10px}.folder-content{gap:4px;padding:3px}.adminnav{padding:7px;width:31%}.adminnav button{padding:7px;font-size:10px}.adminbody{padding:9px;font-size:12px}}
 </style>
 </head>
 <body>
 <div class="top">
-<span>🌊 Anna Freidtsis · <span data-i18n="portfolio_word"></span></span>
-<div><button id="homeBtn" data-i18n="home"></button> <button id="adminBtn" data-i18n="admin"></button></div>
+<button id="homeBtn" data-i18n="home"></button> <button id="adminBtn" data-i18n="admin"></button>
 </div>
-<div class="mobilehint" data-i18n="hint"></div>
 <div class="tablet" id="tablet">
 <div class="desk"></div>
 <img class="layer" src="assets/4493.png" alt="">
@@ -195,7 +194,6 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 <div class="adminbody" id="adminBody"></div>
 </div>
 </div>
-<div class="footer"><span data-i18n="footer"></span> Anna Freidtsis</div>
 <div class="toast" id="toast"></div>
 <script>
 const $=id=>document.getElementById(id);
@@ -231,10 +229,6 @@ const FLIP_MS=1150,FLIP_ON=true,FLIP_SOFT=17,FLIP_STRIPS=110;
 const PF_EXTRA=0.024;
 const ARROW_IMG=0.50, ARROW_MAX=0.17;
 const GAL_H=13, GAL_STRETCH=1.6;
-/* AUTOMATIC LIGHT COPIES (made by GitHub, see .github/workflows/optimize-images.yml):
-   thumbs/<folder>/<file>      small picture shown inside a folder
-   web/<folder>/<file>.webp    light full-size picture (max 1800 px) shown after a click and used for the book pages
-   If a light copy does not exist (yet), the original picture is used instead. */
 const THUMBS_DIR='thumbs/';
 const WEB_DIR='web/';
 const THUMB_RE=/\.(png|jpe?g|webp)$/i;
@@ -290,13 +284,11 @@ async function seqFiles(dir){let f=null;const out=[];const find=async i=>{if(f){
 const repoCache={};
 function repoImages(id){if(!repoCache[id])repoCache[id]=(async()=>{const cfg=FOLDER_DIRS[id];if(!cfg)return[];let list=await listViaGithub(cfg.dir,cfg.word,true);if(!list.length)list=await seqFiles(cfg.dir);return list.map(u=>{const pic=THUMB_RE.test(u);return{url:u,name:u,video:VID_RE.test(u),thumb:pic?THUMBS_DIR+u:null,full:pic?webOf(u):null}})})();return repoCache[id]}
 async function loadBook(token){let list=[],ratio=0;fmt=null;let start=CUR.first;if(start==='auto'){start=null;const found=await Promise.all([0,1,2,3,4,5].map(i=>findPage(CUR.dir,i,false)));const k=found.findIndex(u=>u);if(k>=0)start=k;else{for(let i=0;i<=6&&start===null;i++){if(await findPage(CUR.dir,i,true))start=i}}fmt=null}if(start!==null){let i=start;while(i<=400){const idx=[...Array(8).keys()].map(k=>i+k);const urls=await Promise.all(idx.map(n=>findPage(CUR.dir,n,list.length===0)));let stop=false;for(const u of urls){if(!u){stop=true;break}list.push(u)}if(stop)break;i+=8}}if(!list.length&&CUR.hintName)list=await listViaGithub(CUR.dir,CUR.hintName);if(token!==loadToken)return;
-  /* use the light web copies of the pages when GitHub has already created them (checked on the first page), otherwise the originals */
   bookOrig={};let pages=list;if(list.length&&await probe(webOf(list[0]))){pages=list.map(u=>{const w=webOf(u);bookOrig[w]=u;return w})}
   if(token!==loadToken)return;bookPages=pages;if(pages.length){await new Promise(r=>{const im=new Image();im.onload=()=>{ratio=im.naturalHeight/im.naturalWidth;r()};im.onerror=r;im.src=pages[0]});pageRatio=ratio}}
 function setBookH(){const s=$('bookStage');const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;const G=CUR.geo;let ph=G.pageH*H;if(pageRatio)ph=Math.min(ph,G.pageMaxW*W*pageRatio);s.style.setProperty('--ph',ph+'px');s.style.setProperty('--ch',(G.backingH*H)+'px');s.style.setProperty('--px',(G.px*100)+'%');s.style.setProperty('--py',(G.py*100)+'%');s.style.setProperty('--bx',(G.cx*100)+'%');s.style.setProperty('--by',(G.cy*100)+'%');s.style.setProperty('--hx',((G.cx+TAPHINT.dx)*100)+'%');s.style.setProperty('--hy',((G.cy+TAPHINT.dy)*100)+'%');s.style.setProperty('--hw',(TAPHINT.w*W)+'px')}
 window.addEventListener('resize',setBookH);
 function lastState(){return bookPages.length+1}
-/* the neighbouring pages are loaded in advance, so the next turn does not have to wait for the download */
 function preloadNeighbours(){[state,state+1,state-2].forEach(i=>{if(i>=0&&i<bookPages.length)loadImg(bookPages[i])})}
 function renderBook(){setBookH();const front=state===0,back=state===lastState()&&bookPages.length>0,mid=!front&&!back;const on=(el,f)=>el.classList.toggle('show',f&&el.dataset.ok==='1');on($('bgCover'),front);on($('bgPages'),mid);on($('bgBack'),back);on($('spineShadow'),mid);on($('tapHint'),front);$('coverFront').classList.toggle('show',front&&$('coverFront').dataset.ok==='1');$('coverBack').classList.toggle('show',back&&$('coverBack').dataset.ok==='1');$('bookImg').classList.toggle('show',mid);$('bookPrev').classList.toggle('show',!front);$('bookNext').classList.toggle('show',mid);if(mid){$('bookImg').src=bookPages[state-1];let msg=state+' / '+bookPages.length;if(DEBUG&&$('bgPages').dataset.ok!=='1')msg+='  (no pages backing found)';$('bookCount').textContent=msg}else $('bookCount').textContent='';if(front&&bookPages.length)loadImg(bookPages[0]);if(mid)preloadNeighbours()}
 $('bookImg').addEventListener('error',()=>{const cur=bookPages[state-1],o=cur&&bookOrig[cur];if(o&&$('bookImg').getAttribute('src')===cur){bookPages[state-1]=o;$('bookImg').src=o}});
