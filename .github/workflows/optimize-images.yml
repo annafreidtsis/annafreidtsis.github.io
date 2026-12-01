@@ -6,6 +6,7 @@ on:
     paths:
       - 'photos/**'
       - 'illustrations/**'
+      - 'illustrationes/**'
       - 'vector-illustrations/**'
       - 'sketches/**'
       - 'characters/**'
@@ -26,17 +27,19 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Create web-optimised copies
+      - name: Create web and thumb copies
         run: |
-          mkdir -p web
-          for dir in photos illustrations vector-illustrations sketches characters book-ideas personal book book-fish; do
+          mkdir -p web thumbs
+          for dir in photos illustrations illustrationes vector-illustrations sketches characters book-ideas personal book book-fish; do
             if [ -d "$dir" ]; then
-              mkdir -p "web/$dir"
+              mkdir -p "web/$dir" "thumbs/$dir"
               find "$dir" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) -print0 |
               while IFS= read -r -d '' file; do
                 name="$(basename "$file")"
                 base="${name%.*}"
                 magick "$file" -resize '1800x1800>' -quality 78 "web/$dir/$base.webp"
+                magick "$file" -resize '400x400>' -quality 75 "thumbs/$dir/$base.webp"
+                magick "$file" -resize '400x400>' -quality 75 "thumbs/$dir/$name"
               done
             fi
           done
@@ -45,10 +48,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add web
+          git add web thumbs
           if git diff --cached --quiet; then
             echo "No new optimised images"
           else
-            git commit -m "Create web-optimised images"
+            git commit -m "Create web and thumb images"
             git push
           fi
