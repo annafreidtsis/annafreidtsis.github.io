@@ -2751,10 +2751,18 @@ async function bookStep(d) {
   const isMid = (k) => k >= 1 && k <= bookPages.length;
   if (isMid(state) && isMid(n)) {
     busy = true;
+    const token = loadToken;
     const [oi, ni] = await Promise.all([
       loadImg(bookPages[state - 1]),
       loadImg(bookPages[n - 1]),
     ]);
+    // While the pages loaded, the book may have been closed or another book
+    // opened (openBook raises loadToken and resets busy itself).
+    if (token !== loadToken) return;
+    if (current !== "book") {
+      busy = false;
+      return;
+    }
     state = n;
     renderBook();
     if (!oi || !ni || !flip(oi, ni, d)) busy = false;
