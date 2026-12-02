@@ -990,3 +990,35 @@ body.debug .hotspot {
   display: block;
   visibility: visible;
 }
+
+/* Text for search engines and screen readers (the block at the top of <body>).
+   Hidden from the eye in the usual "visually hidden" way, not display:none,
+   so robots and screen readers still read it. It takes no space and no clicks. */
+.about-sr {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  pointer-events: none;
+}
+/* Shown only when JavaScript is off (inside <noscript>). */
+.noscript-card {
+  position: relative;
+  z-index: 50;
+  margin: 24px;
+  padding: 16px 20px;
+  max-width: 640px;
+  background: #fff;
+  color: #192c33;
+  border-radius: 12px;
+  font-size: 16px;
+  line-height: 1.4;
+}
