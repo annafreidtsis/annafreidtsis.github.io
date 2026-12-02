@@ -28,7 +28,7 @@ Where in the code: styles: `--u` and `--fit` in `.mhome`; script: `fitMobile`.
 
 Folder labels are centered under their folder icon; the label "PORTFOLIO" is always in capital letters (all languages, all versions).
 
-Where in the code: script: `labelOf`, `mLabel`, `applyLang`; texts: `T.*.t_portfolio`.
+Where in the code: script: `labelOf`, `phoneLabel`, the "lang" handlers in `ui/desktop.js` and `ui/phone-desk.js`; texts: `ui.t_portfolio` in `data/texts.json`.
 
 ## (5)
 
@@ -40,13 +40,13 @@ Where in the code: script: `renderPortfolio`.
 
 Phone desktop: folder rows have a fixed height (tile + two-line label + bigger vertical gap), the two book labels are always broken into two lines.
 
-Where in the code: styles: `.mgrid` (row height); script: `mLabel` (the two-line book labels).
+Where in the code: styles: `.mgrid` (row height); texts: `phone_labels` in `data/texts.json` (the two-line book labels).
 
 ## (7)
 
-Notes: the three notes (price list, letter to a publisher, agency) are ready in ru / en / es (NOTES_DEFAULT). Links inside a note are clickable.
+Notes: the three notes (price list, letter to a publisher, agency) are ready in ru / en / es (`notes` in `data/texts.json`). Links inside a note are clickable.
 
-Where in the code: script: `NOTES_DEFAULT`, `renderNotes` (links are made clickable there).
+Where in the code: texts: `notes` in `data/texts.json`; script: `renderNotes` (links are made clickable there).
 
 ## (8)
 
@@ -92,7 +92,7 @@ Corrected: the rule read as if 127% were the final size; since (31) and (32) lay
 
 BOOKS BY LANGUAGE (function getBook in the script). Monkey book: only Russian and Spanish exist. ru = folder book/ (as before) + assets/cover-front-ru; es = folder book-es/ + assets/cover-front-es; back covers cover-back-xx the same way. WHEN THE SITE LANGUAGE IS ENGLISH THE MONKEY BOOK OPENS IN SPANISH (book-es/ and the es covers). If the pages of book-es/ are not uploaded yet, the Russian pages (book/) are shown. Fish book: the pages are the same for all languages (folder book-fish/), only the covers change: assets/fish-cover-front-xx and fish-cover-back-xx (xx = ru, en, es). Old file names without the language ending (cover-front, fish-cover-front, fish-cover-back) are still used as a fallback. Changing the language while a book is open reloads that book.
 
-Where in the code: script: `getBook`, `BOOKS`, `variants`, `MATCH`, `langOk`; `applyLang` reopens an open book.
+Where in the code: script: `getBook`, `BOOKS`, `variants`, `MATCH`, `langOk`; the "lang" handler in `ui/window.js` reopens an open book.
 
 ## (15)
 

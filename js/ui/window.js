@@ -1,15 +1,17 @@
 // Opening and closing windows, the veil and the close button.
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
-import { $ } from "../core/dom.js?v=2";
-import { later, runLater } from "../core/later.js?v=2";
-import { hideLight, layoutLight, stepLight } from "./lightbox.js?v=2";
-import { folders, renderFolder } from "./folder.js?v=2";
-import { firstOf, variants } from "../media/manifest.js?v=2";
-import { isMob, layoutMWindow, viewSize } from "../layout/mode.js?v=2";
-import { PANEL_BOX, PF_EXTRA, layoutPortfolio, renderPortfolio } from "./portfolio.js?v=2";
-import { NOTES_ART_URL, renderNotes } from "./notes.js?v=2";
-import { boxDone, cropArt, opaqueBox, solidUrl } from "../media/canvas.js?v=2";
-import { bookRect, bookStep, clearFlip, lastState, openBook, state } from "./book.js?v=2";
+import { $ } from "../core/dom.js?v=3";
+import { later, runLater } from "../core/later.js?v=3";
+import { hideLight, layoutLight, stepLight } from "./lightbox.js?v=3";
+import { folders, renderFolder } from "./folder.js?v=3";
+import { firstOf, variants } from "../media/manifest.js?v=3";
+import { isMob, layoutMWindow, viewSize } from "../layout/mode.js?v=3";
+import { PANEL_BOX, PF_EXTRA, layoutPortfolio, renderPortfolio } from "./portfolio.js?v=3";
+import { NOTES_ART_URL, renderNotes } from "./notes.js?v=3";
+import { boxDone, cropArt, opaqueBox, solidUrl } from "../media/canvas.js?v=3";
+import { bookRect, bookStep, clearFlip, curBookKey, lastState, openBook, state } from "./book.js?v=3";
+import { t } from "../core/i18n.js?v=3";
+import { on } from "../core/events.js?v=3";
 
 export let current = null;
 export let activeNote = 0;
@@ -261,4 +263,13 @@ document.addEventListener("keydown", (e) => {
     if (e.key === "ArrowRight" && state < lastState()) bookStep(1);
     if (e.key === "ArrowLeft") bookStep(-1);
   }
+});
+// New language: window titles, and the open folder or book is drawn again in it.
+on("lang", () => {
+  document.querySelectorAll(".window").forEach((w) => {
+    const x = w.querySelector(".wintitle");
+    if (x) x.textContent = t("t_" + w.id).replace("\n", " ");
+  });
+  if (current && folders.hasOwnProperty(current)) renderFolder(current);
+  if (current === "book") openBook(curBookKey);
 });

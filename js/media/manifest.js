@@ -1,6 +1,7 @@
 // The picture list (web/manifest.json) and the old ways to find files.
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
-import { uiSet } from "./asset.js?v=2";
+import { uiSet } from "./asset.js?v=3";
+import { WEB_DIR } from "../core/paths.js?v=3";
 
 export const probe = (u) =>
   new Promise((r) => {
@@ -15,7 +16,6 @@ export const variants = (...bases) =>
   bases.flatMap((b) => AEXT.map((e) => "assets/" + b + "." + e));
 export const has = (n, ...w) => w.every((x) => n.includes(x));
 export const THUMBS_DIR = "thumbs/";
-export const WEB_DIR = "web/";
 export const THUMB_RE = /\.(png|jpe?g|webp)$/i;
 export const webOf = (u) => WEB_DIR + u.replace(/\.[^./]+$/, ".webp");
 const MANIFEST_URL = WEB_DIR + "manifest.json";

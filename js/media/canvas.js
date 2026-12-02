@@ -1,9 +1,9 @@
 // Drawing work done in the browser (moves to tools/gallery.py in stage 3).
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
-import { sleep } from "../core/dom.js?v=2";
-import { IMG_H, IMG_W } from "../ui/desktop.js?v=2";
-import { loadIm, uiSet } from "./asset.js?v=2";
-import { NOTES_ART_URL } from "../ui/notes.js?v=2";
+import { sleep } from "../core/dom.js?v=3";
+import { IMG_H, IMG_W } from "../ui/desktop.js?v=3";
+import { loadIm, uiSet } from "./asset.js?v=3";
+import { NOTES_ART_URL } from "../ui/notes.js?v=3";
 
 const PANEL_ALPHA = [
   [0, 0],

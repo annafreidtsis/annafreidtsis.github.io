@@ -20,7 +20,7 @@ Portfolio site of the illustrator Anna Freidtsis, served by GitHub Pages from `m
 
 ## Where to change what
 
-- Texts of the labels (ru / en / es): the object `T` in the script. Notes: `NOTES_DEFAULT`.
+- All words of the site (ru / en / es) are in `data/texts.json`: `ui` (labels and messages), `phone_labels` (desk labels with their own line break on phones), `notes` (the notes window). A missing word falls back to en. The file has no `?v=N`: after a change visitors see the new words within about 10 minutes. On a language change `applyLang` sends the event "lang" (`js/core/events.js`); each part redraws its own words.
 - Contacts: `WA_URL`, `MAIL_URL`, `INSTA_URL` in the script.
 - Folder icon to folder name: `FOLDER_DIRS`. Books and their covers by language: `BOOKS`, `getBook` (rule 14).
 - YouTube links for videos: `YOUTUBE` (rule 29).

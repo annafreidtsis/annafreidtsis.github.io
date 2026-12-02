@@ -1,17 +1,18 @@
 // The portfolio window.
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
-import { $ } from "../core/dom.js?v=2";
-import { later } from "../core/later.js?v=2";
-import { t } from "../core/i18n.js?v=2";
-import { FILES, current, fitCard, layoutClose, layoutVeil } from "./window.js?v=2";
-import { layoutLight } from "./lightbox.js?v=2";
-import { firstOf, manDir, manItem, probe } from "../media/manifest.js?v=2";
-import { IMG_W } from "./desktop.js?v=2";
-import { uiSet } from "../media/asset.js?v=2";
-import { isMob, layoutMWindow } from "../layout/mode.js?v=2";
-import { opaqueBox, solidUrl } from "../media/canvas.js?v=2";
-import { layoutBookPanel } from "./book.js?v=2";
-import { phStyle, setPic, setSizes } from "../media/pic.js?v=2";
+import { $ } from "../core/dom.js?v=3";
+import { later } from "../core/later.js?v=3";
+import { t } from "../core/i18n.js?v=3";
+import { FILES, current, fitCard, layoutClose, layoutVeil } from "./window.js?v=3";
+import { layoutLight } from "./lightbox.js?v=3";
+import { firstOf, manDir, manItem, probe } from "../media/manifest.js?v=3";
+import { IMG_W } from "./desktop.js?v=3";
+import { uiSet } from "../media/asset.js?v=3";
+import { isMob, layoutMWindow } from "../layout/mode.js?v=3";
+import { opaqueBox, solidUrl } from "../media/canvas.js?v=3";
+import { layoutBookPanel } from "./book.js?v=3";
+import { phStyle, setPic, setSizes } from "../media/pic.js?v=3";
+import { on } from "../core/events.js?v=3";
 
 export let PORTFOLIO_URL = null;
 export const PF_EXTRA = 0.024;
@@ -150,3 +151,7 @@ if (window.ResizeObserver)
         if (im._sz < 1e9) setSizes(im, w);
       });
   }).observe($("pdfView"));
+on("lang", () => {
+  const pm = document.querySelector(".pdf-msg");
+  if (pm) pm.textContent = t("pdf_none");
+});

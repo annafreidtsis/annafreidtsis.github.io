@@ -1,13 +1,13 @@
 // A picture or a video shown big.
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
-import { $ } from "../core/dom.js?v=2";
-import { XGAP, closeAll, fitCard, placeClose } from "./window.js?v=2";
-import { REPICK } from "../media/manifest.js?v=2";
-import { isMob, viewSize } from "../layout/mode.js?v=2";
-import { PANEL_BOX } from "./portfolio.js?v=2";
-import { ARROW_EDGE, sizeArrows } from "./arrows.js?v=2";
-import { dprNow, firstPic, phStyle, picChain } from "../media/pic.js?v=2";
-import { ytFor } from "../media/video.js?v=2";
+import { $ } from "../core/dom.js?v=3";
+import { XGAP, closeAll, fitCard, placeClose } from "./window.js?v=3";
+import { REPICK } from "../media/manifest.js?v=3";
+import { isMob, viewSize } from "../layout/mode.js?v=3";
+import { PANEL_BOX } from "./portfolio.js?v=3";
+import { ARROW_EDGE, sizeArrows } from "./arrows.js?v=3";
+import { dprNow, firstPic, phStyle, picChain } from "../media/pic.js?v=3";
+import { ytFor } from "../media/video.js?v=3";
 
 let photoIndex = 0;
 let lightNeed = 0;

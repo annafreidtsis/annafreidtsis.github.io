@@ -1,7 +1,9 @@
 // The wide desk: icons, captions, contact buttons.
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
-import { $ } from "../core/dom.js?v=2";
-import { loadIm } from "../media/asset.js?v=2";
+import { $ } from "../core/dom.js?v=3";
+import { loadIm } from "../media/asset.js?v=3";
+import { labelOf } from "../core/i18n.js?v=3";
+import { on } from "../core/events.js?v=3";
 
 const INSTA_URL = "https://www.instagram.com/anna.freidtsis/";
 export const IMG_W = 1420;
@@ -53,6 +55,13 @@ export const iconEls = [];
     iconEls.push({ b, d, key: ic.key });
   });
 })();
+on("lang", () =>
+  iconEls.forEach((o) => {
+    const s = labelOf(o.key);
+    o.d.textContent = s;
+    o.b.title = s.replace("\n", " ");
+  }),
+);
 let ICON_CENTERS = null;
 export function centerIcons() {
   if (!ICON_CENTERS)

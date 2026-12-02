@@ -1,10 +1,12 @@
 // The phone desk: icon grid, notes card, dock.
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
-import { $ } from "../core/dom.js?v=2";
-import { ICONS, IMG_H, IMG_W, centerIcons } from "./desktop.js?v=2";
-import { loadIm } from "../media/asset.js?v=2";
-import { scheduleRefresh } from "../layout/mode.js?v=2";
-import { opaqueBox } from "../media/canvas.js?v=2";
+import { $ } from "../core/dom.js?v=3";
+import { ICONS, IMG_H, IMG_W, centerIcons } from "./desktop.js?v=3";
+import { loadIm } from "../media/asset.js?v=3";
+import { isMob, scheduleRefresh } from "../layout/mode.js?v=3";
+import { opaqueBox } from "../media/canvas.js?v=3";
+import { labelOf, phoneLabel } from "../core/i18n.js?v=3";
+import { on } from "../core/events.js?v=3";
 
 const F = 0.1937;
 const TILE_K = 1.45;
@@ -52,15 +54,13 @@ export const mIconEls = [];
     mIconEls.push({ b, d, im, ic, key: ic.key });
   });
 })();
-export function mLabel(key, s) {
-  if (s.includes("\n") || !/^ic_/.test(key)) return s;
-  const mid = s.length / 2;
-  let best = -1;
-  for (let i = 0; i < s.length; i++)
-    if (s[i] === " " && (best < 0 || Math.abs(i - mid) < Math.abs(best - mid)))
-      best = i;
-  return best < 0 ? s : s.slice(0, best) + "\n" + s.slice(best + 1);
-}
+on("lang", () => {
+  mIconEls.forEach((o) => {
+    o.d.textContent = phoneLabel(o.key);
+    o.b.title = labelOf(o.key).replace("\n", " ");
+  });
+  if (isMob()) fitMobile();
+});
 export function fitMobile() {
   const hm = $("mhome");
   if (!hm) return;
