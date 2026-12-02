@@ -35,28 +35,28 @@
   "width": 5212
  },
  "favicon": {
-  "color": "#f3fffc",
+  "color": "#fffdfa",
   "crop": [
-   2605,
-   2357,
-   3405,
-   3124
+   2603,
+   2325,
+   3418,
+   3135
   ],
   "files": {
-   "apple-touch-icon.png": 9753,
-   "favicon-192.png": 26396,
-   "favicon-32.png": 1914,
-   "favicon.ico": 6250
+   "apple-touch-icon.png": 15524,
+   "favicon-192.png": 32395,
+   "favicon-32.png": 2023,
+   "favicon.ico": 6529
   },
-  "height": 832,
+  "height": 848,
   "kind": "favicon",
   "original": {
    "date": "2026-12-02",
-   "file": "favicon/2026-12-02_favicon_v1.png",
-   "received_as": "Pencil.png",
-   "sha256": "df589037aa0b6306a9a8f49e5b9759b335d9f92e87285e1613a49316845d297e",
-   "version": "1"
+   "file": "favicon/2026-12-02_favicon_v2.png",
+   "received_as": "Pencil-v2.png",
+   "sha256": "cfe1edbc976529e961ac47c0d85ccd3e06440dc0880a63096bb5d22f3c78fa8c",
+   "version": "2"
   },
-  "width": 832
+  "width": 848
  }
 }
