@@ -838,6 +838,9 @@ function refreshMode() {
   layoutPortfolio();
   layoutLight();
   layoutVeil();
+  // The book is laid out here too, so it follows every size or mode change
+  // (rotation, the phone mode switching on), not only window resize events.
+  setBookH();
   layoutClose();
   layoutBookPanel();
   upgradePics();
@@ -2529,11 +2532,6 @@ function bookRect() {
   }),
 );
 $("bookImg").addEventListener("load", () => layoutClose());
-window.addEventListener("resize", () => {
-  setBookH();
-  layoutBookPanel();
-  layoutClose();
-});
 function lastState() {
   return bookPages.length + 1;
 }
