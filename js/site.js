@@ -1238,10 +1238,11 @@ function upgradePics() {
           setSizes(im, im.parentNode.getBoundingClientRect().width);
       });
   if (current === "portfolio") {
-    const w = $("pdfView").clientWidth;
-    $("pdfView")
-      .querySelectorAll("img")
-      .forEach((im) => {
+    // pdfW: the real page width (on phones it is wider than #pdfView).
+    const v = $("pdfView"),
+      w = v.clientWidth && pdfW(v);
+    if (w)
+      v.querySelectorAll("img").forEach((im) => {
         if (im._sz < 1e9) setSizes(im, w);
       });
   }
