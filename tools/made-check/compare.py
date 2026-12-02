@@ -44,25 +44,47 @@ def psnr(mse):
     return float("inf") if mse == 0 else 10 * math.log10(255 * 255 / mse)
 
 
+def premul_rgb(im):
+    return im.convert("RGBa").convert("RGB") if False else Image.merge("RGB", [
+        ImageChops.multiply(c, im.getchannel("A")) for c in im.convert("RGB").split()])
+
+
+def stats(theirs, mine, note=""):
+    """Colour is compared premultiplied (as it is seen over the page), so the colour of
+    nearly clear pixels does not count; alpha separately."""
+    da = ImageChops.difference(theirs.getchannel("A"), mine.getchannel("A"))
+    d = ImageChops.difference(premul_rgb(theirs), premul_rgb(mine))
+    cmse = sum(r * r for r in ImageStat.Stat(d).rms) / 3
+    cmax = max(hi for lo, hi in d.getextrema())
+    amse = ImageStat.Stat(da).rms[0] ** 2
+    over = sum(da.histogram()[25:]) / float(da.width * da.height) * 100
+    return "colour PSNR %.1f dB max %d | alpha PSNR %.1f dB max %d, %.3f%% px off by >24%s" % (
+        psnr(cmse), cmax, psnr(amse), da.getextrema()[1], over, note)
+
+
 def compare_img(theirs, mine):
     theirs = theirs.convert("RGBA")
     note = ""
     if theirs.size != mine.size:
         note = " (size %dx%d vs %dx%d, ours resized)" % (theirs.size + mine.size)
         mine = mine.resize(theirs.size, Image.LANCZOS)
-    a1, a2 = theirs.getchannel("A"), mine.getchannel("A")
-    da = ImageChops.difference(a1, a2)
-    amse = ImageStat.Stat(da).rms[0] ** 2
-    both = ImageChops.darker(a1, a2).point(lambda v: 255 if v > 0 else 0)
-    d = ImageChops.difference(theirs.convert("RGB"), mine.convert("RGB"))
-    st = ImageStat.Stat(d, both)
-    n = ImageStat.Stat(both).sum[0] / 255
-    cmse = sum(r * r for r in st.rms) / 3 if n else 0
-    cmax = max(hi for lo, hi in d.getextrema()) if n else 0
-    if n:
-        cmax = max(ImageStat.Stat(d.point(lambda v: v), both).extrema[i][1] for i in range(3))
-    return "colour PSNR %.1f dB max %d | alpha PSNR %.1f dB max %d%s" % (
-        psnr(cmse), cmax, psnr(amse), da.getextrema()[1], note)
+    return stats(theirs, mine.convert("RGBA"), note)
+
+
+def compare_placed(theirs, tbox, mine, mbox):
+    """Both pictures put where they lie on the stage (boxes [l, t, r, b], any units), at the
+    scale of the canvas picture, so a box that moved does not count as a picture change."""
+    theirs = theirs.convert("RGBA")
+    k = theirs.width / float(tbox[2] - tbox[0])
+    u = [min(tbox[0], mbox[0]), min(tbox[1], mbox[1]), max(tbox[2], mbox[2]), max(tbox[3], mbox[3])]
+    size = (int(math.ceil((u[2] - u[0]) * k)), int(math.ceil((u[3] - u[1]) * k)))
+    def place(im, box):
+        f = Image.new("RGBA", size, (0, 0, 0, 0))
+        w, h = max(1, round((box[2] - box[0]) * k)), max(1, round((box[3] - box[1]) * k))
+        f.paste(im if im.size == (w, h) else im.resize((w, h), Image.LANCZOS),
+                (round((box[0] - u[0]) * k), round((box[1] - u[1]) * k)))
+        return f
+    return stats(place(theirs, tbox), place(mine.convert("RGBA"), mbox), " (placed by box)")
 
 
 def dev_line(label, old, new, src_scale, desk=True):
@@ -106,7 +128,10 @@ def main():
         if not o: print(k, "missing in stand"); continue
         print("\nPhone", k)
         print(dev_line("rect L,T,W,H", [o["L"], o["T"], o["W"], o["H"]], e["rect"], s))
+        r = e["rect"]
         print("%-28s %s" % ("picture", compare_img(data_img(o["png"]), ours(e["src"]))))
+        print("%-28s %s" % ("", compare_placed(data_img(o["png"]), [o["L"], o["T"], o["L"] + o["W"], o["T"] + o["H"]],
+                                                     ours(e["src"]), [r[0], r[1], r[0] + r[2], r[1] + r[3]])))
     print("\nPanels")
     for n, o in st["panels"].items():
         e = ui[n]["panel"]
@@ -114,6 +139,7 @@ def main():
         print("%-28s canvas %dx%d ya %d yb %d -> file %dx%d ya %d yb %d" % (
             "", o["cw"], o["ch"], o["ya"], o["yb"], e["w"], e["h"], e["ya"], e["yb"]))
         print("%-28s %s" % ("", compare_img(data_img(o["png"]), ours(e["src"]))))
+        print("%-28s %s" % ("", compare_placed(data_img(o["png"]), [o["L"], o["T"], o["R"], o["B"]], ours(e["src"]), e["rect"])))
         # Where the canvas saw rough rows (getArt: mean row difference >= 1.5 on a 240 px copy).
         look = data_img(o["png"]).convert("RGBA")
         look = look.resize((min(look.width, 240), look.height), Image.BOX)
