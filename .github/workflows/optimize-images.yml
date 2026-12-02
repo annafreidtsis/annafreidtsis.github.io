@@ -1,57 +1,77 @@
+# Makes the light web copies of the pictures after every upload.
+# Anna drops originals into a picture folder on github.com; a minute or two later this
+# job has written thumbs/, web/ and web/manifest.json (see tools/gallery.py) and the
+# site shows the new pictures. Nothing to do by hand.
 name: Optimize images
 
 on:
   push:
     branches: [main]
-    paths:
-      - 'photos/**'
-      - 'illustrations/**'
-      - 'illustrationes/**'
-      - 'vector-illustrations/**'
-      - 'sketches/**'
-      - 'characters/**'
-      - 'book-ideas/**'
-      - 'personal/**'
-      - 'book/**'
-      - 'book-fish/**'
+    # Page-only and generated changes do not need a run.
+    paths-ignore:
+      - 'index.html'
+      - 'web/**'
+      - 'thumbs/**'
+      - 'img/**'
   workflow_dispatch:
 
 permissions:
   contents: write
+  pages: write
+
+concurrency:
+  group: optimize-images
+  cancel-in-progress: false
 
 jobs:
   optimize:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
         with:
-          fetch-depth: 0
+          python-version: '3.12'
 
-      - name: Create web and thumb copies
+      - name: Install Pillow
         run: |
-          mkdir -p web thumbs
-          for dir in photos illustrations illustrationes vector-illustrations sketches characters book-ideas personal book book-fish; do
-            if [ -d "$dir" ]; then
-              mkdir -p "web/$dir" "thumbs/$dir"
-              find "$dir" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) -print0 |
-              while IFS= read -r -d '' file; do
-                name="$(basename "$file")"
-                base="${name%.*}"
-                magick "$file" -resize '1800x1800>' -quality 78 "web/$dir/$base.webp"
-                magick "$file" -resize '400x400>' -quality 75 "thumbs/$dir/$base.webp"
-                magick "$file" -resize '400x400>' -quality 75 "thumbs/$dir/$name"
-              done
-            fi
-          done
+          python -m pip install --quiet pillow==11.3.0
+          python -c "from PIL import features; assert features.check('avif') and features.check('webp'), 'Pillow without AVIF/WebP'"
 
-      - name: Commit optimised images
+      - name: Build, commit and push the web copies
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add web thumbs
-          if git diff --cached --quiet; then
-            echo "No new optimised images"
-          else
-            git commit -m "Create web and thumb images"
-            git push
-          fi
+          # Somebody may push while the pictures are being built: take their commits and try again.
+          for attempt in 1 2 3 4 5; do
+            python tools/gallery.py
+            git add -A -- web
+            if [ -d thumbs ]; then git add -A -- thumbs; fi
+            git diff --cached --quiet || git commit --quiet -m "Update web copies of the pictures"
+            if [ "$(git rev-list --count origin/main..HEAD)" = "0" ]; then
+              echo "Web copies are up to date"
+              exit 0
+            fi
+            if git push origin HEAD:main; then
+              echo "pushed=1" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            git fetch origin main
+            # Keep what is already built, but as one commit on top of the new main.
+            if git rebase origin/main; then
+              git reset --soft origin/main
+            else
+              git rebase --abort || true
+              git reset --hard origin/main
+            fi
+          done
+          echo "Could not push after 5 attempts" >&2
+          exit 1
+
+      # A push made by this job does not start the Pages build by itself: ask for it.
+      - name: Publish the site
+        if: env.pushed == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "::warning::Pages build was not requested; the next push will publish the copies"
