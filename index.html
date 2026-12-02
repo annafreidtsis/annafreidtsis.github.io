@@ -51,9 +51,11 @@
           On the closed front cover only the right arrow is shown (it opens the book), on the back cover only the left one; a tap on an arrow never closes the window. The tap zones on the pages work as before.
      (24) BOOK COVER PANEL: on the closed front cover and on the back cover (no drawn book backing there) the cover lies on the SAME white rounded panel as an opened photo
           (#bookPanel = assets/portfolio-bg, made solid the same way, placed by fitCard like #lbPanel). The gap around the cover is the photo gap --lbpad (2.4cqw wide version, 4.5cqw phone),
-          one knob for both. The panel follows the real cover size (layoutBookPanel: after a cover loads, on resize and on a mode change), is hidden on the inner pages and never takes a tap. -->
+          one knob for both. The panel follows the real cover size (layoutBookPanel: after a cover loads, on resize and on a mode change), is hidden on the inner pages and never takes a tap.
+     (25) The two covers (#coverFront, #coverBack, all books and languages) have the same rounded corners as an opened photo: ONE knob --photo-r (6px) in :root, used by .lbphoto and .cover.
+          All cover pictures are opaque to their edges, so the css radius really cuts the corners. The inner pages and the page-turn animation stay square. -->
 <style>
-:root{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;font-weight:400;color:#192c33;--note-fs:16px}
+:root{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;font-weight:400;color:#192c33;--note-fs:16px;--photo-r:6px}
 button,input,textarea,select{font-family:inherit;font-weight:inherit}
 *{box-sizing:border-box;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 .tablet button,.tablet a,.tablet img,.tablet div{outline:none!important}
@@ -139,7 +141,7 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 .bookbg.show{display:block}
 .bookpanel{position:absolute;inset:0;padding:var(--lbpad);display:none;pointer-events:none}.bookpanel.show{display:block}.bookpanel img{position:absolute;max-width:none;pointer-events:none}
 .cover,.bookpage{display:none;position:absolute;transform:translate(-50%,-50%);width:auto;max-width:none;object-fit:contain;border:0;background:transparent}
-.cover{left:var(--bx);top:var(--by);height:var(--ch);pointer-events:auto;cursor:pointer}
+.cover{left:var(--bx);top:var(--by);height:var(--ch);border-radius:var(--photo-r);pointer-events:auto;cursor:pointer}
 .bookpage{left:var(--px);top:var(--py);height:var(--ph)}
 .cover.show,.bookpage.show{display:block}
 .tap{display:none;position:absolute;left:var(--hx);top:var(--hy);width:var(--hw);height:auto;transform:translate(-50%,-50%);pointer-events:none;border:0;background:transparent;animation:tapPulse 1.8s ease-in-out infinite}
@@ -159,7 +161,7 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 .lightbox.active{display:flex;align-items:center;justify-content:center}
 .lbpanel{position:absolute;left:0;top:0;width:0;height:0;max-width:none;object-fit:fill;pointer-events:none;visibility:hidden}
 .lbframe{position:relative;flex:0 0 auto;padding:var(--lbpad)}
-.lbphoto{position:relative;display:block;max-width:52cqw;max-height:46cqw;width:auto;height:auto;object-fit:contain;border-radius:6px}
+.lbphoto{position:relative;display:block;max-width:52cqw;max-height:46cqw;width:auto;height:auto;object-fit:contain;border-radius:var(--photo-r)}
 #lightVid{display:none;background:#000}
 .arrow{position:absolute;top:50%;transform:translateY(-50%);padding:0;border:0;background:transparent;cursor:pointer;overflow:visible;visibility:hidden;z-index:2}
 .arrow.prev{left:1.2cqw}
