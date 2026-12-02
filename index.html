@@ -33,7 +33,10 @@
           the window body 79 -> 204 (31% -> 80% solid), the title bar 134 -> 230 (52% -> 90%); values in between are interpolated, so soft edges stay soft. To make the windows even more solid raise 204 and 230.
           The veil and the notes window (already solid) are not affected.
      (20) A WINDOW CLOSES ONLY BY A TAP OUTSIDE IT: a tap on an empty part of the window itself (the yellow title bar of the notes, the title bar or a free spot of a folder, the frame around the portfolio) does nothing.
-          "The window" = the drawn panel: panelRect() takes it from the picture (its non-transparent box) in the wide version and from the panel canvas in the phone version. The book is not affected. -->
+"The window" = the drawn panel: panelRect() takes it from the picture (its non-transparent box) in the wide version and from the panel canvas in the phone version. The book is not affected.
+     (21) NOTES, THE CHOSEN SECTION: the three section buttons are drawn in the notes picture (assets/4517) as free-hand spots. The chosen one is shown by making THAT DRAWN SPOT darker, exactly in its own shape -
+          not by a geometric rectangle laid over it. The script finds the spot inside each button area of the picture (the pixels coloured like the middle of the button, unlike its corners) and lays a soft dark
+          copy of that shape over it. THE STRENGTH is ONE number NOTE_SEL in the script (.14 = 14% darker; 0 = no highlight). If the picture cannot be read, the old rounded rectangle is used instead. -->
 <style>
 :root{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;font-weight:400;color:#192c33;--note-fs:16px}
 button,input,textarea,select{font-family:inherit;font-weight:inherit}
@@ -100,7 +103,9 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 .empty{grid-column:1/-1;width:100%;color:#345;align-self:center;text-align:center;margin-top:20%;font-size:14px}
 .n-title{position:absolute;left:39.8%;top:9.3%;transform:translateY(-50%);font-size:2.4cqw;font-weight:500;color:#5b4a00;z-index:15;pointer-events:none;white-space:nowrap}
 .n-btn{position:absolute;border:0;background:transparent;color:#3d4a3f;font-size:1.5cqw;font-weight:400;cursor:pointer;border-radius:16px;z-index:17;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 3%;line-height:1.2}
-.n-btn.sel{background:#0000001a;font-weight:500}
+.n-btn.sel{font-weight:500}
+.n-btn.sel:not(.shaped){background:#0000001a}
+.n-btn.shaped.sel::before{content:'';position:absolute;inset:-12% -4%;background:var(--selart) center/100% 100% no-repeat;z-index:-1;pointer-events:none}
 .notes-pane{position:absolute;left:35.5%;top:15%;width:60.5%;height:70%;z-index:14;overflow:auto;padding:1.2% 1.5%;-webkit-overflow-scrolling:touch}
 .note-text{font-size:1.35cqw;font-weight:400;line-height:1.5;white-space:pre-wrap;color:#232b25;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}
 .note-text a{color:#1f5f99;text-decoration:underline}
@@ -429,6 +434,14 @@ async function layoutLight(){const lb=$('lightbox');if(!lb.classList.contains('a
 function renderNoteLabels(){const n=N();$('wTitle').textContent=n.title;$('nTitle').textContent=n.title;$('mTitle').textContent=n.title;for(let i=0;i<3;i++){$('wItem'+i).textContent=n.labels[i];$('mItem'+i).textContent=n.labels[i];$('nBtn'+i).textContent=n.labels[i]}}
 function renderNotes(){renderNoteLabels();for(let i=0;i<3;i++)$('nBtn'+i).classList.toggle('sel',i===activeNote);const box=$('noteText');box.replaceChildren();String(N().texts[activeNote]||'').split(/(https?:\/\/[^\s]+)/g).forEach(p=>{if(/^https?:\/\//.test(p)){const a=document.createElement('a');a.href=p;a.target='_blank';a.rel='noopener';a.textContent=p;a.addEventListener('click',e=>e.stopPropagation());box.append(a)}else box.append(document.createTextNode(p))});$('noteText').parentNode.scrollTop=0}
 for(let i=0;i<3;i++)$('nBtn'+i).addEventListener('click',e=>{e.stopPropagation();activeNote=i;renderNotes()});
+const NOTE_SEL=.14;
+(async()=>{const im=await loadIm(NOTES_ART_URL);if(!im)return;const nw=im.naturalWidth,nh=im.naturalHeight,s0=Math.min(IMG_W/nw,IMG_H/nh),ox=(IMG_W-nw*s0)/2,oy=(IMG_H-nh*s0)/2;
+  NBTN.forEach((s,i)=>{try{const w=s[2]*IMG_W/100,h=s[3]*IMG_H/100,l=s[0]*IMG_W/100-.04*w,t=s[1]*IMG_H/100-.12*h,ax=Math.max(0,(l-ox)/s0),ay=Math.max(0,(t-oy)/s0),aw=Math.min(nw-ax,1.08*w/s0),ah=Math.min(nh-ay,1.24*h/s0),k=Math.min(1,640/aw);
+    const c=document.createElement('canvas');c.width=Math.round(aw*k);c.height=Math.round(ah*k);const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(im,ax,ay,aw,ah,0,0,c.width,c.height);
+    const d=x.getImageData(0,0,c.width,c.height),p=d.data,W=c.width,H=c.height,avg=(x0,y0,x1,y1)=>{const a=[0,0,0];let n=0;for(let y=y0;y<y1;y++)for(let q=x0;q<x1;q++){const j=(y*W+q)*4;a[0]+=p[j];a[1]+=p[j+1];a[2]+=p[j+2];n++}return a.map(v=>v/n)};
+    const m=Math.max(2,Math.round(W*.02)),cs=[avg(0,0,m,m),avg(W-m,0,W,m),avg(0,H-m,m,H),avg(W-m,H-m,W,H)],bg=[0,1,2].map(q=>(cs[0][q]+cs[1][q]+cs[2][q]+cs[3][q])/4),bl=avg(Math.round(W*.4),Math.round(H*.4),Math.round(W*.6),Math.round(H*.6)),v=[0,1,2].map(q=>bl[q]-bg[q]),len=v[0]*v[0]+v[1]*v[1]+v[2]*v[2];if(len<60)return;
+    for(let j=0;j<p.length;j+=4){const f=((p[j]-bg[0])*v[0]+(p[j+1]-bg[1])*v[1]+(p[j+2]-bg[2])*v[2])/len,a=Math.max(0,Math.min(1,(f-.3)/.5));p[j]=p[j+1]=p[j+2]=0;p[j+3]=Math.round(255*NOTE_SEL*a)}
+    x.putImageData(d,0,0);c.toBlob(b=>{if(!b)return;const e=$('nBtn'+i);e.style.setProperty('--selart','url('+URL.createObjectURL(b)+')');e.classList.add('shaped');c.width=c.height=0},'image/png')}catch(e){console.warn('note highlight failed',e)}})})();
 const labelOf=k=>{const s=t(k);return k==='t_portfolio'?s.toUpperCase():s};
 function applyLang(){document.documentElement.lang=LANG;document.querySelectorAll('[data-i18n]').forEach(e=>{e.textContent=t(e.dataset.i18n)});document.querySelectorAll('.window').forEach(w=>{const x=w.querySelector('.wintitle');if(x)x.textContent=t('t_'+w.id).replace('\n',' ')});iconEls.forEach(o=>{const s=labelOf(o.key);o.d.textContent=s;o.b.title=s.replace('\n',' ')});mIconEls.forEach(o=>{const s=labelOf(o.key);o.d.textContent=mLabel(o.key,s);o.b.title=s.replace('\n',' ')});$('lTitle').textContent=t('langs');$('langBtn').title=t('langs');$('mLang').title=t('langs');document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('sel',b.dataset.lang===LANG));renderNotes();if(current&&folders.hasOwnProperty(current))renderFolder(current);const pm=document.querySelector('.pdf-msg');if(pm)pm.textContent=t('pdf_none');if(current==='book')openBook(curBookKey);if(isMob())fitMobile()}
 document.querySelectorAll('[data-lang]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();LANG=b.dataset.lang;applyLang();$('langMenu').classList.remove('active')}));
