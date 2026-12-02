@@ -78,6 +78,8 @@
      (30) OPENED PHOTO SIZE: the photo with its white rounded frame uses the WHOLE SCREEN, not only the middle 4:3 part: it is as big as possible with its proportions kept and stays exactly in the
           middle of the screen (fitPhoto in the script). Room is kept for the arrows at the sides (the frame never touches them in the wide version) and for the close cross: the cross sits either above
           the right corner (wide photos) or to the right of the upper corner (tall photos), the script picks the place that gives the bigger photo. A photo is never shown bigger than its real pixel size.
+          In the wide version the arrows move out from the middle 4:3 part towards the screen edges (placeLightArrows) as far as a wide 16:9 picture of full height needs, so wide pictures can grow too.
+          Their place depends only on the screen, not on the picture, so the arrows stay under the cursor while browsing.
           Phone: the width stays as before (86% of the screen, the small arrows may touch the frame), only the height limit follows the screen.
           THE SIZE is ONE number PHOTO_FILL in the script (1 = all the free room; .9 = 10% smaller).
           A YouTube video in the viewer (the .lbyt frame) is treated like a wide 16:9 photo and follows the same rule.
@@ -510,11 +512,14 @@ function layoutVeil(){if(!PANEL_BOX)return;const v=$('veil'),r=$('stage').getBou
 (async()=>{const u=await firstOf(FILES.portfolioBg);if(!u){console.warn('portfolio-bg.png NOT FOUND');return}PORTFOLIO_URL=u;$('veilA').src=u;$('veilB').src=u;const solid=await solidUrl(u);$('portfolioArt').src=solid;$('lbPanel').src=solid;$('bookPanelImg').src=solid;PANEL_BOX=await opaqueBox(u);layoutPortfolio();layoutVeil();layoutLight();layoutClose();layoutBookPanel();if(current&&isMob())layoutMWindow(current)})();
 const PHOTO_FILL=1;
 async function layoutLight(){const lb=$('lightbox');if(!lb.classList.contains('active')||!PANEL_BOX)return;
-  await sizeArrows($('lightPrev'),$('lightNext'),lb.getBoundingClientRect().width);fitPhoto(lb);
+  placeLightArrows(lb,await sizeArrows($('lightPrev'),$('lightNext'),lb.getBoundingClientRect().width));fitPhoto(lb);
   const R=lb.getBoundingClientRect(),F=$('lbFrame').getBoundingClientRect();
   fitCard($('lbPanel'),PANEL_BOX,F.left-R.left,F.top-R.top,F.width,F.height);
   placeClose(lb.querySelector('.winclose'),F);
   lb.classList.add('ready')}
+function placeLightArrows(lb,gw){const P=$('lightPrev').style,N=$('lightNext').style,x=lb.querySelector('.winclose'),w=x.offsetWidth;if(isMob()||!gw||!w){P.left=N.left=N.right='';return}
+  const V=viewSize(),R=lb.getBoundingClientRect(),S=$('stage').getBoundingClientRect(),e=ARROW_EDGE*R.width,g=XGAP*w,m=Math.max(4,.12*w),half=(V.H-2*(g+m))*PHOTO_FILL*16/9/2,lx=Math.max(e,Math.min(S.left+e,V.W/2-half-g-gw));
+  P.left=(lx-R.left)+'px';N.left=(V.W-lx-gw-R.left)+'px';N.right='auto'}
 function fitPhoto(lb){const im=$('lightImg'),yt=$('lbFrame').querySelector('.lbyt'),nw=yt?16:im.naturalWidth,nh=yt?9:im.naturalHeight,x=lb.querySelector('.winclose');if(!nw||!nh||!x.offsetWidth)return;
   const V=viewSize(),pad=parseFloat(getComputedStyle($('lbFrame')).paddingTop)||0,w=x.offsetWidth,h=x.offsetHeight,g=XGAP*w,m=Math.max(4,.12*w),e=g+m,P=$('lightPrev').getBoundingClientRect(),N=$('lightNext').getBoundingClientRect();
   const mx=isMob()?.07*V.W-pad:Math.max(P.right,V.W-N.left)+g,fit=(W,H)=>{W=Math.max(1,W*PHOTO_FILL-2*pad);H=Math.max(1,H*PHOTO_FILL-2*pad);return{W,H,k:Math.min(W/nw,H/nh)}};
