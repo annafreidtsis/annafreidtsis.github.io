@@ -44,7 +44,11 @@
               covers the content or the drawings (placeClose). The distance from the window is ONE number XGAP in the script (.25 = a quarter of the cross width). Near the screen edge the cross is pushed back inside
               the screen: on phones it therefore sits above the right end of the window.
               Outside the window the cross lies on the desktop, which can be light there (the notes icon), so it gets a soft dark shadow (css rule "#notes .winclose,#portfolio .winclose,.lightbox .winclose") to stay visible on any background.
-          SIZE: ONE css number "--xw" on .pstage (4.2cqw = 4.2% of the stage width in the wide version; 26-34 px on phones). If assets/close is missing, a plain "x" character is shown instead. -->
+          SIZE: ONE css number "--xw" on .pstage (4.2cqw = 4.2% of the stage width in the wide version; 26-34 px on phones). If assets/close is missing, a plain "x" character is shown instead.
+     (23) BOOK ARROWS: the open book has the SAME arrows as an opened photo (assets/arrow-right.png, mirrored for "back"), drawn by the same code (sizeArrows) with the same size knobs ARROW_IMG / ARROW_MAX,
+          so they have the same size as the photo arrows in every version (on the phone too: small, at the screen edges). They sit at the left / right edge (ARROW_EDGE = the 1.2% gap of the photo arrows),
+          pushed further out when the open book is wider than that, never past the screen edge, and centered on the page height. They do the same as a tap on the page (bookStep: page-turn animation).
+          On the closed front cover only the right arrow is shown (it opens the book), on the back cover only the left one; a tap on an arrow never closes the window. The tap zones on the pages work as before. -->
 <style>
 :root{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;font-weight:400;color:#192c33;--note-fs:16px}
 button,input,textarea,select{font-family:inherit;font-weight:inherit}
@@ -152,11 +156,11 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 .lbframe{position:relative;flex:0 0 auto;padding:var(--lbpad)}
 .lbphoto{position:relative;display:block;max-width:52cqw;max-height:46cqw;width:auto;height:auto;object-fit:contain;border-radius:6px}
 #lightVid{display:none;background:#000}
-.lightbox .arrow{position:absolute;top:50%;transform:translateY(-50%);padding:0;border:0;background:transparent;cursor:pointer;overflow:visible;visibility:hidden;z-index:2}
-.lightbox .prev{left:1.2cqw}
-.lightbox .next{right:1.2cqw}
-.lightbox .arrow img{position:absolute;display:block;max-width:none;pointer-events:none}
-.lightbox .prev img{transform:scaleX(-1)}
+.arrow{position:absolute;top:50%;transform:translateY(-50%);padding:0;border:0;background:transparent;cursor:pointer;overflow:visible;visibility:hidden;z-index:2}
+.arrow.prev{left:1.2cqw}
+.arrow.next{right:1.2cqw}
+.arrow img{position:absolute;display:block;max-width:none;pointer-events:none}
+.arrow.prev img{transform:scaleX(-1)}
 .lightbox.ready .lbpanel,.lightbox.ready .arrow{visibility:visible}
 .winclose{position:absolute;left:-200%;top:0;z-index:20;width:var(--xw);aspect-ratio:var(--xr,1.06);transform:translate(-50%,-50%);padding:0;border:0;background:transparent center/100% 100% no-repeat;cursor:pointer;color:#192c33;font-size:calc(var(--xw)*.8);line-height:1}
 .winclose::after{content:'';position:absolute;inset:-22%}
@@ -167,6 +171,7 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 .lightbox .winclose{visibility:hidden;z-index:3}
 .lightbox.ready .winclose{visibility:visible}
 .tablet.lbopen .window.active{visibility:hidden}
+#book .arrow{z-index:17;display:none}#book .arrow.show{display:block;visibility:visible}
 .footer{display:none}
 .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#102331;color:#fff;padding:11px 20px;border-radius:12px;z-index:100;display:none}
 .mobilehint{display:none}
@@ -217,6 +222,8 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 </div>
 <button class="bookzone l" id="bookPrev"></button>
 <button class="bookzone r" id="bookNext"></button>
+<button class="arrow prev" id="bookArrL"><img src="assets/arrow-right.png" alt=""></button>
+<button class="arrow next" id="bookArrR"><img src="assets/arrow-right.png" alt=""></button>
 <div class="bookcount" id="bookCount"></div>
 </div>
 <div class="langmenu" id="langMenu">
@@ -412,7 +419,7 @@ const langOk=n=>{const m=n.replace(/\.[^.]+$/,'').match(/[-_](ru|en|es)$/);retur
 const TAPHINT={dx:0,dy:0.08,w:0.42};
 const FLIP_MS=1150,FLIP_ON=true,FLIP_SOFT=17,FLIP_STRIPS=110;
 const PF_EXTRA=0.024;
-const ARROW_IMG=0.50, ARROW_MAX=0.17;
+const ARROW_IMG=0.50, ARROW_MAX=0.17, ARROW_EDGE=0.012;
 const GAL_STRETCH=1.6;
 const VEIL_B=1;
 const THUMBS_DIR='thumbs/';
@@ -449,12 +456,13 @@ async function layoutLight(){const lb=$('lightbox');if(!lb.classList.contains('a
   const R=lb.getBoundingClientRect(),F=$('lbFrame').getBoundingClientRect();
   fitCard($('lbPanel'),PANEL_BOX,F.left-R.left,F.top-R.top,F.width,F.height);
   placeClose(lb.querySelector('.winclose'),F);
-  const A=await opaqueBox('assets/arrow-right.png');
-  if(A){const f=(A.x1-A.x0)/A.w;let iw=ARROW_IMG*R.width;if(iw*f>ARROW_MAX*R.width)iw=ARROW_MAX*R.width/f;const k=iw/A.w,gw=(A.x1-A.x0)*k,gh=(A.y1-A.y0)*k;
-    const size=(btn,mirror)=>{btn.style.width=gw+'px';btn.style.height=gh+'px';const im=btn.firstElementChild;im.style.width=iw+'px';im.style.height=(A.h*k)+'px';im.style.left=(-(mirror?(A.w-A.x1):A.x0)*k)+'px';im.style.top=(-A.y0*k)+'px'};
-    size($('lightNext'),false);
-    size($('lightPrev'),true)}
+  await sizeArrows($('lightPrev'),$('lightNext'),R.width);
   lb.classList.add('ready')}
+async function sizeArrows(prev,next,W){const A=await opaqueBox('assets/arrow-right.png');
+  if(A){const f=(A.x1-A.x0)/A.w;let iw=ARROW_IMG*W;if(iw*f>ARROW_MAX*W)iw=ARROW_MAX*W/f;const k=iw/A.w,gw=(A.x1-A.x0)*k,gh=(A.y1-A.y0)*k;
+    const size=(btn,mirror)=>{btn.style.width=gw+'px';btn.style.height=gh+'px';const im=btn.firstElementChild;im.style.width=iw+'px';im.style.height=(A.h*k)+'px';im.style.left=(-(mirror?(A.w-A.x1):A.x0)*k)+'px';im.style.top=(-A.y0*k)+'px'};
+    size(next,false);
+    size(prev,true);return gw}}
 function renderNoteLabels(){const n=N();$('wTitle').textContent=n.title;$('nTitle').textContent=n.title;$('mTitle').textContent=n.title;for(let i=0;i<3;i++){$('wItem'+i).textContent=n.labels[i];$('mItem'+i).textContent=n.labels[i];$('nBtn'+i).textContent=n.labels[i]}}
 function renderNotes(){renderNoteLabels();for(let i=0;i<3;i++)$('nBtn'+i).classList.toggle('sel',i===activeNote);const box=$('noteText');box.replaceChildren();String(N().texts[activeNote]||'').split(/(https?:\/\/[^\s]+)/g).forEach(p=>{if(/^https?:\/\//.test(p)){const a=document.createElement('a');a.href=p;a.target='_blank';a.rel='noopener';a.textContent=p;a.addEventListener('click',e=>e.stopPropagation());box.append(a)}else box.append(document.createTextNode(p))});$('noteText').parentNode.scrollTop=0}
 for(let i=0;i<3;i++)$('nBtn'+i).addEventListener('click',e=>{e.stopPropagation();activeNote=i;renderNotes()});
@@ -492,11 +500,14 @@ async function loadBookFrom(dir,first,hint){let list=[];fmt=null;let start=first
 async function loadBook(token){let ratio=0;let list=await loadBookFrom(CUR.dir,CUR.first,CUR.hintName);if(!list.length&&CUR.alt&&token===loadToken)list=await loadBookFrom(CUR.alt.dir,CUR.alt.first,null);if(token!==loadToken)return;
   bookOrig={};let pages=list;if(list.length&&await probe(webOf(list[0]))){pages=list.map(u=>{const w=webOf(u);bookOrig[w]=u;return w})}
   if(token!==loadToken)return;bookPages=pages;if(pages.length){await new Promise(r=>{const im=new Image();im.onload=()=>{ratio=im.naturalHeight/im.naturalWidth;r()};im.onerror=r;im.src=pages[0]});pageRatio=ratio}}
-function setBookH(){const s=$('bookStage');const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;const G=CUR.geo;let ph=G.pageH*H;if(pageRatio)ph=Math.min(ph,G.pageMaxW*W*pageRatio);s.style.setProperty('--ph',ph+'px');s.style.setProperty('--ch',(G.backingH*H)+'px');s.style.setProperty('--px',(G.px*100)+'%');s.style.setProperty('--py',(G.py*100)+'%');s.style.setProperty('--bx',(G.cx*100)+'%');s.style.setProperty('--by',(G.cy*100)+'%');s.style.setProperty('--hx',((G.cx+TAPHINT.dx)*100)+'%');s.style.setProperty('--hy',((G.cy+TAPHINT.dy)*100)+'%');s.style.setProperty('--hw',(TAPHINT.w*W)+'px')}
+function setBookH(){const s=$('bookStage');const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;const G=CUR.geo;let ph=G.pageH*H;if(pageRatio)ph=Math.min(ph,G.pageMaxW*W*pageRatio);s.style.setProperty('--ph',ph+'px');s.style.setProperty('--ch',(G.backingH*H)+'px');s.style.setProperty('--px',(G.px*100)+'%');s.style.setProperty('--py',(G.py*100)+'%');s.style.setProperty('--bx',(G.cx*100)+'%');s.style.setProperty('--by',(G.cy*100)+'%');s.style.setProperty('--hx',((G.cx+TAPHINT.dx)*100)+'%');s.style.setProperty('--hy',((G.cy+TAPHINT.dy)*100)+'%');s.style.setProperty('--hw',(TAPHINT.w*W)+'px');layoutBookArrows()}
+async function layoutBookArrows(){const s=$('bookStage'),W=s.clientWidth,H=s.clientHeight,P=$('pstage').clientWidth;if(!W||!H||!P)return;const gw=await sizeArrows($('bookArrL'),$('bookArrR'),P);if(!gw)return;
+  const b=$('book').getBoundingClientRect(),r=s.getBoundingClientRect(),S=$('stage').getBoundingClientRect(),V=viewSize(),G=CUR.geo,e=ARROW_EDGE*P;let ph=G.pageH*H;if(pageRatio)ph=Math.min(ph,G.pageMaxW*W*pageRatio);const half=pageRatio?ph/pageRatio/2:G.pageMaxW*W/2,cx=r.left+G.px*W;
+  const lx=Math.max(e,Math.min(S.left+e,cx-half-e-gw)),rx=Math.min(V.W-e-gw,Math.max(S.right-e-gw,cx+half+e)),L=$('bookArrL').style,R=$('bookArrR').style;L.left=(lx-b.left)+'px';R.left=(rx-b.left)+'px';R.right='auto';L.top=R.top=(r.top+G.py*H-b.top)+'px'}
 window.addEventListener('resize',setBookH);
 function lastState(){return bookPages.length+1}
 function preloadNeighbours(){[state,state+1,state-2].forEach(i=>{if(i>=0&&i<bookPages.length)loadImg(bookPages[i])})}
-function renderBook(){setBookH();const front=state===0,back=state===lastState()&&bookPages.length>0,mid=!front&&!back;const on=(el,f)=>el.classList.toggle('show',f&&el.dataset.ok==='1');on($('bgCover'),front);on($('bgPages'),mid);on($('bgBack'),back);on($('spineShadow'),mid);on($('tapHint'),front);$('coverFront').classList.toggle('show',front&&$('coverFront').dataset.ok==='1');$('coverBack').classList.toggle('show',back&&$('coverBack').dataset.ok==='1');$('bookImg').classList.toggle('show',mid);$('bookPrev').classList.toggle('show',!front);$('bookNext').classList.toggle('show',mid);if(mid){$('bookImg').src=bookPages[state-1];let msg=state+' / '+bookPages.length;if(DEBUG&&$('bgPages').dataset.ok!=='1')msg+='  (no pages backing found)';$('bookCount').textContent=msg}else $('bookCount').textContent='';if(front&&bookPages.length)loadImg(bookPages[0]);if(mid)preloadNeighbours()}
+function renderBook(){setBookH();const front=state===0,back=state===lastState()&&bookPages.length>0,mid=!front&&!back;const on=(el,f)=>el.classList.toggle('show',f&&el.dataset.ok==='1');on($('bgCover'),front);on($('bgPages'),mid);on($('bgBack'),back);on($('spineShadow'),mid);on($('tapHint'),front);$('coverFront').classList.toggle('show',front&&$('coverFront').dataset.ok==='1');$('coverBack').classList.toggle('show',back&&$('coverBack').dataset.ok==='1');$('bookImg').classList.toggle('show',mid);$('bookPrev').classList.toggle('show',!front);$('bookNext').classList.toggle('show',mid);$('bookArrL').classList.toggle('show',!front);$('bookArrR').classList.toggle('show',!back&&bookPages.length>0);if(mid){$('bookImg').src=bookPages[state-1];let msg=state+' / '+bookPages.length;if(DEBUG&&$('bgPages').dataset.ok!=='1')msg+='  (no pages backing found)';$('bookCount').textContent=msg}else $('bookCount').textContent='';if(front&&bookPages.length)loadImg(bookPages[0]);if(mid)preloadNeighbours()}
 $('bookImg').addEventListener('error',()=>{const cur=bookPages[state-1],o=cur&&bookOrig[cur];if(o&&$('bookImg').getAttribute('src')===cur){bookPages[state-1]=o;$('bookImg').src=o}});
 function clearFlip(){cancelAnimationFrame(flipRaf);clearTimeout(flipTimer);busy=false;document.querySelectorAll('.flipcanvas').forEach(e=>e.remove())}
 const imgCache={};
@@ -509,6 +520,8 @@ $('coverFront').addEventListener('click',async e=>{e.stopPropagation();await pag
 function pageHit(e){const r=$('bookImg').getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom}
 $('bookPrev').addEventListener('click',e=>{e.stopPropagation();e.currentTarget.blur();if(!pageHit(e)){closeAll();return}bookStep(-1)});
 $('bookNext').addEventListener('click',e=>{e.stopPropagation();e.currentTarget.blur();if(!pageHit(e)){closeAll();return}bookStep(1)});
+$('bookArrL').addEventListener('click',e=>{e.stopPropagation();e.currentTarget.blur();bookStep(-1)});
+$('bookArrR').addEventListener('click',e=>{e.stopPropagation();e.currentTarget.blur();bookStep(1)});
 function stopVid(){const v=$('lightVid');try{v.pause()}catch(e){}v.removeAttribute('src');v.load()}
 function hideLight(){stopVid();$('lightbox').classList.remove('active','ready');$('tablet').classList.remove('lbopen')}
 function openWin(id,bk){clearFlip();hideLight();document.querySelectorAll('.window').forEach(w=>w.classList.remove('active'));$(id).classList.add('active');$('tablet').classList.add('inwin');layoutVeil();current=id;if(id==='book')openBook(bk);if(id==='notes')renderNotes();if(id==='portfolio'){renderPortfolio();layoutPortfolio()}if(folders.hasOwnProperty(id))renderFolder(id);if(isMob())layoutMWindow(id);layoutClose()}
