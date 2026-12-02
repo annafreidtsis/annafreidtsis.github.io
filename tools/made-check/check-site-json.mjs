@@ -41,6 +41,8 @@ check("close_button.bar / gap = XBAR / XGAP", same([site.build.close_button.bar,
 
 const S = site, B = site.build, ob = B.opaque_box, ic = B.icon_centers, pd = B.phone_desk, pp = B.phone_panels, nb = B.note_buttons, cb = B.close_button, bc = B.book_clean;
 code("opaque_box.alpha_over (scanBoxOnce)", `if(p[(j*w+i)*4+3]>${ob.alpha_over}){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}}if(x1>=0){res({w:W,h:H`);
+code("opaque_box.scan_size (scanBoxOnce)", `const s=Math.min(1,${ob.scan_size}/Math.max(W,H));`);
+code("opaque_box.scan_size (cropArt)", `H=im.naturalHeight,s=Math.min(1,${ob.scan_size}/Math.max(W,H)),w=`);
 code("icon_centers.margin", `oy=(IMG_H-im.naturalHeight*s0)/2,M=${ic.margin};`);
 code("icon_centers.alpha_over", `if(p[(j*cw+i)*4+3]>${ic.alpha_over}){if(i<x0)x0=i;if(i>x1)x1=i}`);
 code("icon_centers.max_shift", `if(Math.abs(cx-(ic.x+ic.w/2))<${ic.max_shift})ic.cx=cx`);

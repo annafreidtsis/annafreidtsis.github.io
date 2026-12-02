@@ -326,7 +326,7 @@ def shown_psnr(a, b, alpha):
 # What the page used to measure and repaint on a canvas, made here once (see "made" above).
 # Every rule below repeats a function of the page step by step; the numbers come from
 # data/site.json. Bump MADE_SETTINGS when a rule changes: everything made is then rebuilt.
-MADE_SETTINGS = 1
+MADE_SETTINGS = 3
 # Written into the manifest next to "ui", so the format is explained where it is read.
 UI_ABOUT = (
     "ui.<name>: one entry per drawing in assets/. box = [x0, y0, x1, y1] of the visible part "
@@ -375,7 +375,7 @@ def site_tasks(site, assets):
     try:
         stage = {k: site["stage"][k] for k in ("width", "height")}
         roles, build = site["drawings"], site["build"]
-        box = {"alpha_over": build["opaque_box"]["alpha_over"]}
+        box = {"alpha_over": build["opaque_box"]["alpha_over"], "scan_size": build["opaque_box"]["scan_size"]}
         alpha_curve = build["panel_alpha"]["curve"]
         ladder_widths = build["size_ladder"]["widths"]
         pd, pp, nb, cb, bc = (build["phone_desk"], build["phone_panels"], build["note_buttons"],
@@ -404,7 +404,7 @@ def site_tasks(site, assets):
             "drawings.notes_panel")
         add(roles["notes_panel"], "note_buttons", dict(stage=stage, **{k: v for k, v in nb.items() if k != "_about"}),
             "drawings.notes_panel")
-        add(roles["close"], "close", {k: cb[k] for k in ("alpha_over", "max_size")}, "drawings.close")
+        add(roles["close"], "close", dict(scan_size=build["opaque_box"]["scan_size"], **{k: cb[k] for k in ("alpha_over", "max_size")}), "drawings.close")
         for key, book in site["books"].items():
             if key.startswith("_"):
                 continue
@@ -473,12 +473,29 @@ def below(band, limit):
     return band.point([255 if v < limit else 0 for v in range(256)])
 
 
-def visible_box(alpha, limit, w, h):
-    """[x0, y0, x1, y1] of the pixels more opaque than limit (end exclusive); None if there are none."""
+def visible_box(alpha, limit, w, h, scan):
+    """[x0, y0, x1, y1] of the pixels more opaque than limit (end exclusive); None if there are none.
+
+    Like scanBoxOnce, the drawing is first looked at shrunk to scan px on its long side, so a
+    few stray dots of dust far from the drawing do not count. Then each edge is found exactly
+    on the full-size alpha, one shrunk pixel around the shrunk edge."""
     if alpha is None:
         return [0, 0, w, h]
-    box = above(alpha, limit).getbbox()
-    return list(box) if box else None
+    k = min(1.0, scan / float(max(w, h)))
+    if k >= 1:
+        box = above(alpha, limit).getbbox()
+        return list(box) if box else None
+    sw, sh = max(1, jsround(w * k)), max(1, jsround(h * k))
+    rough = above(alpha.resize((sw, sh), Image.BOX), limit).getbbox()
+    if not rough:
+        return None
+    fx, fy = w / float(sw), h / float(sh)
+    x0, y0 = max(0, int(math.floor((rough[0] - 1) * fx))), max(0, int(math.floor((rough[1] - 1) * fy)))
+    x1, y1 = min(w, int(math.ceil((rough[2] + 1) * fx))), min(h, int(math.ceil((rough[3] + 1) * fy)))
+    fine = above(alpha.crop((x0, y0, x1, y1)), limit).getbbox()
+    if not fine:
+        return None
+    return [x0 + fine[0], y0 + fine[1], x0 + fine[2], y0 + fine[3]]
 
 
 def premul(im, alpha):
@@ -588,7 +605,7 @@ def make_phone(name, s, im, alpha, icc, pm, out):
     st = s["stage"]
     W, H = im.width, im.height
     s0, ox, oy = fit(st, W, H)
-    b = visible_box(alpha, s["box"]["alpha_over"], W, H)
+    b = visible_box(alpha, s["box"]["alpha_over"], W, H, s["box"]["scan_size"])
     bad = b is None or (b[2] - b[0]) * (b[3] - b[1]) / float(W * H) > s["too_big"]
     if bad:
         fb = s["fallback"]
@@ -616,7 +633,7 @@ def make_panel(name, s, im, alpha, icc, pm, out, srgb_pm):
     """A phone window panel (getArt): cut to its visible part, a smooth band to stretch, solid."""
     st, band = s["stage"], s["band"]
     W, H = im.width, im.height
-    b = visible_box(alpha, s["box"]["alpha_over"], W, H)
+    b = visible_box(alpha, s["box"]["alpha_over"], W, H, s["box"]["scan_size"])
     if b is None:
         raise ValueError("the panel is fully transparent")
     bw, bh = b[2] - b[0], b[3] - b[1]
@@ -628,7 +645,8 @@ def make_panel(name, s, im, alpha, icc, pm, out, srgb_pm):
     sw = min(cw, band["smooth_scan_width"])
     look = cut(srgb_pm, tuple(b), (cw, ch), True).resize((sw, ch), Image.BOX).convert("RGBA")
     rd = row_diffs(look)
-    min_y = s["min_y"]
+    # notes_min_y in site.json is a share of the stage height, like .58 * IMG_H on the page.
+    min_y = s["min_y"] * st["height"]
     row_min = max(0, min(ch - 2, jsround((min_y - T) / (B - T) * ch))) if min_y else 0
     best, y = [0, 0], row_min
     while y < ch - 1:
@@ -688,7 +706,7 @@ def make_wide(name, s, im, alpha, icc, pm, out):
 
 def make_close(name, s, im, alpha, icc, pm, out):
     """The close cross (cropArt): cut to its opaque part, at most max_size pixels."""
-    b = visible_box(alpha, s["alpha_over"], im.width, im.height)
+    b = visible_box(alpha, s["alpha_over"], im.width, im.height, s["scan_size"])
     if b is None:
         raise ValueError("the cross is fully transparent")
     bw, bh = b[2] - b[0], b[3] - b[1]
@@ -771,7 +789,7 @@ def make_clean(name, s, im, alpha, icc, pm, out, srgb_pm):
     rgb_out, a_out = unpremul(small)
     a_out = ImageChops.multiply(a_out, ImageChops.invert(grow))
     src = write_made(name, "clean.webp", rgb_out, a_out, icc)
-    out["clean"] = {"src": src, "w": w, "h": h, "box": visible_box(a_out, s["box"]["alpha_over"], w, h)}
+    out["clean"] = {"src": src, "w": w, "h": h, "box": visible_box(a_out, s["box"]["alpha_over"], w, h, s["box"]["scan_size"])}
 
 
 MAKERS = [("box", None), ("icons", make_icons), ("phone", make_phone), ("panel", make_panel), ("solid", make_solid),
@@ -788,7 +806,7 @@ def make_all(name, tasks, im, alpha, icc, entry):
         srgb = (to_srgb(im, icc) if icc else None) or im
         srgb_pm = premul(srgb, alpha)
     if "box" in tasks:
-        out["box"] = visible_box(alpha, tasks["box"]["alpha_over"], im.width, im.height)
+        out["box"] = visible_box(alpha, tasks["box"]["alpha_over"], im.width, im.height, tasks["box"]["scan_size"])
     for task, maker in MAKERS:
         if maker and task in tasks:
             if task in NEEDS_SRGB:
@@ -1035,7 +1053,7 @@ def main():
     try:
         site = load_site()
         tasks_of = site_tasks(site, set(ui_drawings(assets)))
-        box = {"alpha_over": site["build"]["opaque_box"]["alpha_over"]}
+        box = {"alpha_over": site["build"]["opaque_box"]["alpha_over"], "scan_size": site["build"]["opaque_box"]["scan_size"]}
     except (SiteError, KeyError, TypeError) as e:
         sys.exit("ERROR: %s" % e)
     for n in ui_drawings(assets):

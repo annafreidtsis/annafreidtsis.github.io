@@ -47,8 +47,9 @@
  "build": {
   "_about": "How tools/gallery.py prepares the drawings of assets/ for the page (what the page used to do on a canvas). The results are in web/manifest.json (ui) and web/assets/made/.",
   "opaque_box": {
-   "_about": "The visible part of a drawing: pixels more opaque than alpha_over (0-255). Page: scanBoxOnce.",
-   "alpha_over": 24
+   "_about": "The visible part of a drawing: pixels more opaque than alpha_over (0-255), first looked for on a copy scan_size px on its long side (so stray dust does not count), then edges taken exactly. Page: scanBoxOnce, cropArt.",
+   "alpha_over": 24,
+   "scan_size": 800
   },
   "icon_centers": {
    "_about": "The caption is centred under the drawn icon: look this far around the box (margin), at pixels more opaque than alpha_over (0-255); a centre further than max_shift from the box centre is ignored.",
