@@ -3283,10 +3283,12 @@ $("mInsta").onclick = (e) => {
   e.stopPropagation();
   window.open(INSTA_URL, "_blank", "noopener");
 };
-$("emailBtn").onclick = () => {
+$("emailBtn").onclick = (e) => {
+  e.stopPropagation();
   location.href = MAIL_URL;
 };
-$("mMail").onclick = () => {
+$("mMail").onclick = (e) => {
+  e.stopPropagation();
   location.href = MAIL_URL;
 };
 applyLang();
