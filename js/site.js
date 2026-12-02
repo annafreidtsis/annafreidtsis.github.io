@@ -1080,6 +1080,10 @@ function loadPic(u) {
       };
       i.onerror = () => r(false);
       i.src = u;
+    }).then((ok) => {
+      // A failed load is not remembered, so a network hiccup is retried later.
+      if (!ok) delete picOk[u];
+      return ok;
     }))
   );
 }
@@ -1528,7 +1532,9 @@ async function setFirst(img, list, name, matchKey, clean, token) {
     if (list.length)
       console.warn(name, "NOT FOUND:", list.slice(0, 3).join(", "));
   }
-  firstCache[ck] = src;
+  // "Not found" is remembered only when the manifest answered it; without the
+  // manifest it may be a network failure, so the next opening looks again.
+  if (src || MANV) firstCache[ck] = src;
   put();
   return src;
 }
@@ -1625,6 +1631,8 @@ function opaqueBox(u) {
     })();
     boxCache[u].then((r) => {
       boxDone[u] = r;
+      // The picture did not load: forget it, so the next call loads it again.
+      if (!r) delete boxCache[u];
     });
   }
   return boxCache[u];
@@ -2205,6 +2213,9 @@ function repoImages(id) {
       }
       let list = await listViaGithub(cfg.dir, cfg.word, true);
       if (!list.length) list = await seqFiles(cfg.dir);
+      // Without the manifest an empty list may be a network failure: the next
+      // opening of the folder asks again.
+      if (!list.length) setTimeout(() => delete repoCache[id]);
       const pfx = cfg.dir + "/",
         seen = new Set(
           list.map((u) => {
@@ -2614,6 +2625,10 @@ function loadImg(u) {
         loadImg(o).then(r);
       };
       im.src = u;
+    }).then((im) => {
+      // A failed load is not remembered: the next turn to this page tries again.
+      if (!im) delete imgCache[u];
+      return im;
     }))
   );
 }
