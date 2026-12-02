@@ -1,0 +1,264 @@
+// Opening and closing windows, the veil and the close button.
+// Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
+import { $ } from "../core/dom.js?v=2";
+import { later, runLater } from "../core/later.js?v=2";
+import { hideLight, layoutLight, stepLight } from "./lightbox.js?v=2";
+import { folders, renderFolder } from "./folder.js?v=2";
+import { firstOf, variants } from "../media/manifest.js?v=2";
+import { isMob, layoutMWindow, viewSize } from "../layout/mode.js?v=2";
+import { PANEL_BOX, PF_EXTRA, layoutPortfolio, renderPortfolio } from "./portfolio.js?v=2";
+import { NOTES_ART_URL, renderNotes } from "./notes.js?v=2";
+import { boxDone, cropArt, opaqueBox, solidUrl } from "../media/canvas.js?v=2";
+import { bookRect, bookStep, clearFlip, lastState, openBook, state } from "./book.js?v=2";
+
+export let current = null;
+export let activeNote = 0;
+export let FOLDER_ART_URL = null;
+export const XBAR = [0.9172, 0.088, 0.0945];
+export const XGAP = 0.25;
+document.querySelectorAll(".fwin,#portfolio,#book,#lightbox").forEach((w) => {
+  const b = document.createElement("button");
+  b.className = "winclose";
+  b.type = "button";
+  b.setAttribute("aria-label", "Close");
+  if (w.classList.contains("fwin") && w.id !== "notes") {
+    b.style.setProperty("--hx", XBAR[0] * 100 + "%");
+    b.style.setProperty("--hy", XBAR[1] * 100 + "%");
+  }
+  b.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (w.id === "lightbox") hideLight();
+    else closeAll();
+  });
+  w.append(b);
+});
+const VEIL_B = 1;
+export const FILES = {
+  folderBlank: ["assets/folder-blank.png"],
+  portfolioBg: ["assets/portfolio-bg.png"],
+};
+later(async () => {
+  const blank = await firstOf(FILES.folderBlank);
+  const src = blank;
+  FOLDER_ART_URL = src;
+  if (src) opaqueBox(src);
+  opaqueBox(NOTES_ART_URL).then(() => layoutClose());
+  const art = src ? await solidUrl(src) : null;
+  document.querySelectorAll(".folderart").forEach((i) => {
+    if (art) i.src = art;
+  });
+  if (blank)
+    document
+      .querySelectorAll(".wintitle")
+      .forEach((x) => x.classList.add("show"));
+  if (current && isMob()) layoutMWindow(current);
+});
+later(async () => {
+  const u = await firstOf(variants("close")),
+    a = u ? await cropArt(u, 128, 320) : null;
+  document.querySelectorAll(".winclose").forEach((b) => {
+    if (a) {
+      b.style.backgroundImage = "url(" + a.url + ")";
+      b.style.setProperty("--xr", String(a.ratio));
+    } else b.textContent = "\u00d7";
+  });
+  if (!a) console.warn("close.png NOT FOUND");
+  layoutClose();
+  layoutLight();
+});
+export function fitCard(img, box, l, tp, w, h) {
+  const sx = w / (box.x1 - box.x0),
+    sy = h / (box.y1 - box.y0);
+  const s = img.style;
+  s.position = "absolute";
+  s.inset = "auto";
+  s.transform = "none";
+  s.left = l - box.x0 * sx + "px";
+  s.top = tp - box.y0 * sy + "px";
+  s.width = box.w * sx + "px";
+  s.height = box.h * sy + "px";
+}
+export function layoutVeil() {
+  if (!PANEL_BOX) return;
+  const v = $("veil"),
+    r = $("stage").getBoundingClientRect(),
+    s = viewSize(),
+    W = s.W,
+    H = s.H;
+  if (W < 50 || H < 50) return;
+  v.style.left = -r.left + "px";
+  v.style.top = -r.top + "px";
+  v.style.width = W + "px";
+  v.style.height = H + "px";
+  const ex = 0.03;
+  ["veilA", "veilB"].forEach((id) =>
+    fitCard(
+      $(id),
+      PANEL_BOX,
+      -ex * W,
+      -ex * H,
+      (1 + 2 * ex) * W,
+      (1 + 2 * ex) * H,
+    ),
+  );
+  $("veilB").style.opacity = String(VEIL_B);
+}
+for (let i = 0; i < 3; i++)
+  $("nBtn" + i).addEventListener("click", (e) => {
+    e.stopPropagation();
+    activeNote = i;
+    renderNotes();
+  });
+function openWin(id, bk) {
+  runLater();
+  clearFlip();
+  hideLight();
+  document
+    .querySelectorAll(".window")
+    .forEach((w) => w.classList.remove("active"));
+  $(id).classList.add("active");
+  $("tablet").classList.add("inwin");
+  layoutVeil();
+  current = id;
+  if (id === "book") openBook(bk);
+  if (id === "notes") renderNotes();
+  if (id === "portfolio") {
+    renderPortfolio();
+    layoutPortfolio();
+  }
+  if (folders.hasOwnProperty(id)) renderFolder(id);
+  if (isMob()) layoutMWindow(id);
+  layoutClose();
+}
+export function closeAll() {
+  clearFlip();
+  document
+    .querySelectorAll(".window")
+    .forEach((w) => w.classList.remove("active"));
+  $("tablet").classList.remove("inwin");
+  hideLight();
+  $("langMenu").classList.remove("active");
+  current = null;
+}
+function noteRow(e, el) {
+  const rows = String(el.dataset.rows || "")
+    .split(",")
+    .map(Number);
+  if (rows.length < 3 || rows.some(isNaN)) return null;
+  const r = el.getBoundingClientRect();
+  if (!r.height) return null;
+  const f = (e.clientY - r.top) / r.height;
+  const gap = rows[1] - rows[0];
+  if (f < rows[0] - gap / 2) return null;
+  let best = 0;
+  rows.forEach((y, i) => {
+    if (Math.abs(f - y) < Math.abs(f - rows[best])) best = i;
+  });
+  return best;
+}
+document.querySelectorAll("[data-open]").forEach((b) =>
+  b.addEventListener("click", (e) => {
+    e.stopPropagation();
+    $("langMenu").classList.remove("active");
+    if (b.dataset.open === "notes" && b.dataset.rows) {
+      const idx = noteRow(e, b);
+      if (idx !== null) activeNote = idx;
+    }
+    openWin(b.dataset.open, b.dataset.book);
+  }),
+);
+function panelRect(id) {
+  const w = $(id);
+  if (!w || id === "book") return null;
+  if (isMob()) {
+    const c = w.querySelector("canvas.mpanel");
+    return c && c.width ? c.getBoundingClientRect() : null;
+  }
+  const r = $("pstage").getBoundingClientRect();
+  if (id === "portfolio") {
+    const E = PF_EXTRA * r.width;
+    return {
+      left: r.left + 0.13 * r.width - E,
+      top: r.top + 0.134 * r.height - E,
+      right: r.left + 0.87 * r.width + E,
+      bottom: r.top + 0.844 * r.height + E,
+    };
+  }
+  const b = boxDone[id === "notes" ? NOTES_ART_URL : FOLDER_ART_URL];
+  if (!b || b.guess) return null;
+  const k = Math.min(r.width / b.w, r.height / b.h),
+    ox = r.left + (r.width - b.w * k) / 2,
+    oy = r.top + (r.height - b.h * k) / 2;
+  return {
+    left: ox + b.x0 * k,
+    top: oy + b.y0 * k,
+    right: ox + b.x1 * k,
+    bottom: oy + b.y1 * k,
+  };
+}
+export function placeClose(b, r) {
+  if (!b || !r) return;
+  const w = b.offsetWidth,
+    h = b.offsetHeight;
+  if (!w || !h) return;
+  const P = b.parentNode.getBoundingClientRect(),
+    V = viewSize(),
+    g = XGAP * w,
+    m = Math.max(4, 0.12 * w);
+  const cx = Math.min(r.right + g + w / 2, V.W - m - w / 2),
+    cy = Math.max(r.top - g - h / 2, m + h / 2);
+  b.style.left = cx - P.left + "px";
+  b.style.top = cy - P.top + "px";
+}
+export function layoutClose() {
+  if (!current) return;
+  const w = $(current);
+  if (!w || (w.classList.contains("fwin") && current !== "notes")) return;
+  const b = w.querySelector(".winclose");
+  if (current === "book") {
+    const r = bookRect();
+    b.style.visibility = r ? "" : "hidden";
+    placeClose(b, r);
+    return;
+  }
+  placeClose(b, panelRect(current));
+}
+function onPanel(e) {
+  const r = panelRect(current);
+  return (
+    !!r &&
+    e.clientX >= r.left &&
+    e.clientX <= r.right &&
+    e.clientY >= r.top &&
+    e.clientY <= r.bottom
+  );
+}
+document.addEventListener("click", (e) => {
+  if (!current) return;
+  if (
+    e.target.closest("#langMenu") ||
+    e.target.closest("#langBtn") ||
+    e.target.closest("#mLang")
+  )
+    return;
+  if (e.target.classList.contains("window") && onPanel(e)) return;
+  if (
+    e.target.classList.contains("window") ||
+    e.target.classList.contains("bookstage") ||
+    !e.target.closest(".window.active")
+  )
+    closeAll();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    if ($("lightbox").classList.contains("active")) hideLight();
+    else closeAll();
+  }
+  if ($("lightbox").classList.contains("active")) {
+    if (e.key === "ArrowRight") stepLight(1);
+    if (e.key === "ArrowLeft") stepLight(-1);
+  } else if (current === "book") {
+    if (e.key === "ArrowRight" && state < lastState()) bookStep(1);
+    if (e.key === "ArrowLeft") bookStep(-1);
+  }
+});

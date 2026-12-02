@@ -4,8 +4,8 @@ Portfolio site of the illustrator Anna Freidtsis, served by GitHub Pages from `m
 
 ## How the site is made
 
-- `index.html` is the markup. The styles are `css/site.css`, the script is `js/site.js` (a classic script at the end of `<body>`).
-- GitHub Pages lets browsers keep any file for 10 minutes. When you change `css/site.css` or `js/site.js`, raise the number in `?v=N` where `index.html` links it, so the page and its script always come from the same version.
+- `index.html` is the markup. The styles are `css/site.css`, the script is native ES modules in `js/` with no bundler: `js/main.js` is the start, `core/` (dom helpers, later queue, language), `layout/` (desk or phone mode), `media/` (manifest, pictures, video), `ui/` (one file per window or part of the desk). `index.html` loads `js/main.js` as `type="module"` at the end of `<body>` with a `modulepreload` line for every other module. Modules do not run from `file://`; open the site through a local web server.
+- GitHub Pages lets browsers keep any file for 10 minutes. When you change `css/site.css`, raise the number in `?v=N` where `index.html` links it. When you change any file in `js/`, raise the one `?v=N` of the script everywhere at once: on every `import` in `js/`, on every `modulepreload` line and on `js/main.js` in `index.html` (for example `grep -rl "js?v=2" index.html js | xargs sed -i "" "s/\.js?v=2\"/.js?v=3\"/g"`). All of them must have the same number, or a browser may mix modules of two versions and the page breaks.
 - The page is a drawn desk (layers `assets/4493.png`, `4494.png`, `4495.png` over the background `img/desk-bg/`). Icons open windows: picture folders, the portfolio, the notes, two books.
 - Picture folders are plain folders in the site root (`illustrationes/`, `photos/`, `sketches/`, `book/`, `book-fish/`, `pages/` ...). The drawings of the site itself are in `assets/`.
 - `RULES.md` holds the numbered rules of how the site must look and behave, each with the place in the code. Read it before changing behaviour, and update the rule in the same commit.
