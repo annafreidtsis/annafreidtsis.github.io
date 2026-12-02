@@ -84,7 +84,12 @@
      (31) THE OPEN BOOK IS IN THE MIDDLE OF THE SCREEN: the visible book (the white panel around a cover, the drawn page backing on a spread) is centered on the screen both ways (layoutBookBox in the script).
           The book window is moved as one real box (left/top in px, never a css transform, see (13) and (15)), so the pages, the backing, the spine shadow, the page-turn animation, the tap zones,
           the arrows, the cross and the page counter move together. All spreads have the same place, so nothing moves while turning pages. The drawn backing box is stored in BOOKS[...].geo.bg =
-          [left, top, right, bottom] as parts of the book window (measured from the backing pictures): if a backing picture is redrawn with a different book place, update these 4 numbers. -->
+          [left, top, right, bottom] as parts of the book window (measured from the backing pictures): if a backing picture is redrawn with a different book place, update these 4 numbers.
+     (32) THE OPEN BOOK USES THE FREE SCREEN SPACE: the book window (13) is enlarged by one factor S (layoutBookBox), never made smaller than before. S is the largest size at which the closed front cover
+          (with its white panel) AND every spread still fit: above and below the book stays the room for the cross (its height + its gap XGAP + the screen margin), the page counter is centered in the room
+          under the pages; in the wide version left and right of the pages stay the arrows with their gap ARROW_EDGE on both sides, on the phone a small side margin. S does not depend on the page
+          pictures, so the cover, the arrows and the cross do not move when the pages arrive, and all spreads have the same size. THE KNOB is BOOK_FILL in the script: 1 = all the free space,
+          0 = the old size, 0.5 = halfway. -->
 <style>
 :root{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;font-weight:400;color:#192c33;--note-fs:16px;--photo-r:6px}
 button,input,textarea,select{font-family:inherit;font-weight:inherit}
@@ -466,7 +471,7 @@ const langOk=n=>{const m=n.replace(/\.[^.]+$/,'').match(/[-_](ru|en|es)$/);retur
 const TAPHINT={dx:0,dy:0.08,w:0.42};
 const FLIP_MS=1150,FLIP_ON=true,FLIP_SOFT=17,FLIP_STRIPS=110;
 const PF_EXTRA=0.024;
-const ARROW_IMG=0.50, ARROW_MAX=0.17, ARROW_EDGE=0.012;
+const ARROW_IMG=0.50, ARROW_MAX=0.17, ARROW_EDGE=0.012, BOOK_FILL=1;
 const GAL_STRETCH=1.6;
 const VEIL_B=1;
 const THUMBS_DIR='thumbs/';
@@ -514,8 +519,9 @@ function fitPhoto(lb){const im=$('lightImg'),yt=$('lbFrame').querySelector('.lby
   const V=viewSize(),pad=parseFloat(getComputedStyle($('lbFrame')).paddingTop)||0,w=x.offsetWidth,h=x.offsetHeight,g=XGAP*w,m=Math.max(4,.12*w),e=g+m,P=$('lightPrev').getBoundingClientRect(),N=$('lightNext').getBoundingClientRect();
   const mx=isMob()?.07*V.W-pad:Math.max(P.right,V.W-N.left)+g,fit=(W,H)=>{W=Math.max(1,W*PHOTO_FILL-2*pad);H=Math.max(1,H*PHOTO_FILL-2*pad);return{W,H,k:Math.min(W/nw,H/nh)}};
   const a=fit(V.W-2*mx,V.H-2*(h+g+m)),b=fit(V.W-2*Math.max(mx,w+e),V.H-2*e),c=b.k>a.k?b:a;if(yt){yt.style.width=Math.min(c.W,c.H*16/9)+'px';yt.style.maxWidth=yt.style.maxHeight='none'}else{im.style.maxWidth=c.W+'px';im.style.maxHeight=c.H+'px'}}
+function arrowIW(A,W){const f=(A.x1-A.x0)/A.w;let iw=ARROW_IMG*W;if(iw*f>ARROW_MAX*W)iw=ARROW_MAX*W/f;return iw}
 async function sizeArrows(prev,next,W){const A=await opaqueBox('assets/arrow-right.png');
-  if(A){const f=(A.x1-A.x0)/A.w;let iw=ARROW_IMG*W;if(iw*f>ARROW_MAX*W)iw=ARROW_MAX*W/f;const k=iw/A.w,gw=(A.x1-A.x0)*k,gh=(A.y1-A.y0)*k;
+  if(A){const iw=arrowIW(A,W),k=iw/A.w,gw=(A.x1-A.x0)*k,gh=(A.y1-A.y0)*k;
     const size=(btn,mirror)=>{btn.style.width=gw+'px';btn.style.height=gh+'px';const im=btn.firstElementChild;im.style.width=iw+'px';im.style.height=(A.h*k)+'px';im.style.left=(-(mirror?(A.w-A.x1):A.x0)*k)+'px';im.style.top=(-A.y0*k)+'px'};
     size(next,false);
     size(prev,true);return gw}}
@@ -561,11 +567,14 @@ function bookKinds(W,H){const G=CUR.geo,K={},p=PANEL_BOX?parseFloat(getComputedS
   [['front','coverFront'],['back','coverBack']].forEach(([k,id])=>{const c=$(id).naturalWidth?$(id):f;if(c.naturalWidth){const h=G.backingH*H,w=h*c.naturalWidth/c.naturalHeight;K[k]={l:G.cx*W-w/2,t:G.cy*H-h/2,r:G.cx*W+w/2,b:G.cy*H+h/2,p}}});
   if(G.bg)K.mid={l:G.bg[0]*W,t:G.bg[1]*H,r:G.bg[2]*W,b:G.bg[3]*H,p:0};return K}
 function layoutBookBox(){const b=$('book'),st=b.style;st.left=st.top=st.width=st.height='';if(current!=='book')return;const B=b.getBoundingClientRect(),W=B.width,H=B.height;if(!W||!H)return;
-  const V=viewSize(),K=bookKinds(W,H),S=1,r=K[state===0?'front':state===lastState()&&bookPages.length?'back':'mid']||K.mid;if(!r)return;
-  const P=b.offsetParent.getBoundingClientRect(),L=V.W/2-(r.l+r.r)/2*S,T=V.H/2-(r.t+r.b)/2*S;st.left=(L-P.left)+'px';st.top=(T-P.top)+'px';st.width=W*S+'px';st.height=H*S+'px'}
+  const V=viewSize(),K=bookKinds(W,H),x=$('book').querySelector('.winclose'),xw=x.offsetWidth,my=x.offsetHeight+XGAP*xw+Math.max(4,.12*xw),P0=$('pstage').clientWidth,e=ARROW_EDGE*P0,A=boxDone['assets/arrow-right.png'],aw=A?arrowIW(A,P0)*(A.x1-A.x0)/A.w:0;
+  let Smax=Infinity;[K.front,K.mid].forEach(k=>{if(!k)return;const w=k===K.mid?CUR.geo.pageMaxW*W:k.r-k.l+2*k.p;Smax=Math.min(Smax,(V.H-2*my-2*k.p)/(k.b-k.t),(isMob()?V.W-2*my/3:V.W-4*e-2*aw)/w,(V.W-2*Math.max(4,.12*xw))/(k.r-k.l+2*k.p))});
+  const S=isFinite(Smax)?Math.max(1,1+BOOK_FILL*(Smax-1)):1,r=K[state===0?'front':state===lastState()&&bookPages.length?'back':'mid']||K.mid;if(!r)return;
+  const P=b.offsetParent.getBoundingClientRect(),L=V.W/2-(r.l+r.r)/2*S,T=V.H/2-(r.t+r.b)/2*S;st.left=(L-P.left)+'px';st.top=(T-P.top)+'px';st.width=W*S+'px';st.height=H*S+'px';
+  const c=$('bookCount').style,bot=V.H/2+(r.b-r.t)*S/2+r.p,ch=1.3*(parseFloat(getComputedStyle($('bookCount')).fontSize)||0);c.bottom='auto';c.top=(bot+Math.max(0,(Math.min(my,V.H-bot)-ch)/2)-T)+'px'}
 function setBookH(){layoutBookBox();const s=$('bookStage');const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;const G=CUR.geo;let ph=G.pageH*H;if(pageRatio)ph=Math.min(ph,G.pageMaxW*W*pageRatio);s.style.setProperty('--ph',ph+'px');s.style.setProperty('--ch',(G.backingH*H)+'px');s.style.setProperty('--px',(G.px*100)+'%');s.style.setProperty('--py',(G.py*100)+'%');s.style.setProperty('--bx',(G.cx*100)+'%');s.style.setProperty('--by',(G.cy*100)+'%');s.style.setProperty('--hx',((G.cx+TAPHINT.dx)*100)+'%');s.style.setProperty('--hy',((G.cy+TAPHINT.dy)*100)+'%');s.style.setProperty('--hw',(TAPHINT.w*W)+'px');layoutBookArrows()}
 async function layoutBookArrows(){const s=$('bookStage'),W=s.clientWidth,H=s.clientHeight,P=$('pstage').clientWidth;if(!W||!H||!P)return;const gw=await sizeArrows($('bookArrL'),$('bookArrR'),P);if(!gw)return;
-  const b=$('book').getBoundingClientRect(),r=s.getBoundingClientRect(),S=$('stage').getBoundingClientRect(),V=viewSize(),G=CUR.geo,e=ARROW_EDGE*P;let ph=G.pageH*H;if(pageRatio)ph=Math.min(ph,G.pageMaxW*W*pageRatio);const half=pageRatio?ph/pageRatio/2:G.pageMaxW*W/2,cx=r.left+G.px*W;
+  const b=$('book').getBoundingClientRect(),r=s.getBoundingClientRect(),S=$('stage').getBoundingClientRect(),V=viewSize(),G=CUR.geo,e=ARROW_EDGE*P,cx=r.left+G.px*W,br=bookRect(),half=Math.max(G.pageMaxW*W/2,br?Math.max(cx-br.left,br.right-cx):0);
   const lx=Math.max(e,Math.min(S.left+e,cx-half-e-gw)),rx=Math.min(V.W-e-gw,Math.max(S.right-e-gw,cx+half+e)),L=$('bookArrL').style,R=$('bookArrR').style;L.left=(lx-b.left)+'px';R.left=(rx-b.left)+'px';R.right='auto';L.top=R.top=(r.top+G.py*H-b.top)+'px'}
 function layoutBookPanel(){const w=$('bookPanel'),c=[$('coverFront'),$('coverBack')].find(e=>e.classList.contains('show'));w.classList.toggle('show',!!(current==='book'&&PANEL_BOX&&c&&c.naturalWidth&&$('bookPanelImg').getAttribute('src')));if(!w.classList.contains('show'))return;
   const r=w.getBoundingClientRect(),C=c.getBoundingClientRect(),p=parseFloat(getComputedStyle(w).paddingTop)||0;fitCard($('bookPanelImg'),PANEL_BOX,C.left-r.left-p,C.top-r.top-p,C.width+2*p,C.height+2*p)}
