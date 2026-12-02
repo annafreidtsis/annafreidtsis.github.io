@@ -16,8 +16,8 @@
   5. prints the <picture> markup to paste into index.html.
 
 `favicon` archives the original the same way (id "favicon"), cuts the empty transparent frame
-off the drawing, squares it and writes img/favicon/: favicon.ico (16/32/48), favicon-32.png,
-favicon-192.png, favicon-512.png and apple-touch-icon.png (180 px, on a solid background,
+off the drawing, squares it and writes favicon.ico (16/32/48) into the site root and, into
+img/favicon/, favicon-32.png, favicon-192.png and apple-touch-icon.png (180 px, on a solid background,
 because iOS paints transparent corners black). It prints the <link> tags for index.html.
 
 Needs Pillow >= 11.3 (AVIF + WebP). Originals folder: $ANNA_ORIGINALS overrides the default.
@@ -270,14 +270,15 @@ def build_favicon(original):
     os.makedirs(out, exist_ok=True)
     files = {}
 
-    def save(name, picture, **kw):
-        path = os.path.join(out, name)
+    def save(name, picture, folder=out, **kw):
+        path = os.path.join(folder, name)
         picture.save(path, **kw)
         files[name] = os.path.getsize(path)
 
-    for px in (32, 192, 512):
+    for px in (32, 192):
         save("favicon-%d.png" % px, at(px), optimize=True)
-    save("favicon.ico", at(48), sizes=[(16, 16), (32, 32), (48, 48)])
+    # the .ico lives in the site root: browsers ask for /favicon.ico there even without a <link>
+    save("favicon.ico", at(48), folder=ROOT, sizes=[(16, 16), (32, 32), (48, 48)])
     # background of the touch icon = the most common solid colour of the drawing (its paper)
     solid = [c[:3] for c in at(64).getdata() if c[3] > 200]
     paper = max(set(solid), key=solid.count) if solid else (255, 255, 255)
@@ -293,7 +294,7 @@ def build_favicon(original):
 def favicon_snippet():
     d = "img/%s/" % FAVICON_ID
     return "\n".join([
-        '<link rel="icon" href="%sfavicon.ico" sizes="48x48">' % d,
+        '<link rel="icon" href="favicon.ico" sizes="48x48">',
         '<link rel="icon" type="image/png" sizes="32x32" href="%sfavicon-32.png">' % d,
         '<link rel="icon" type="image/png" sizes="192x192" href="%sfavicon-192.png">' % d,
         '<link rel="apple-touch-icon" href="%sapple-touch-icon.png">' % d,

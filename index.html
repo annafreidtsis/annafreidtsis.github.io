@@ -5,6 +5,10 @@
 <meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Anna Freidtsis — Portfolio</title>
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="img/favicon/favicon-192.png">
+<link rel="apple-touch-icon" href="img/favicon/apple-touch-icon.png">
 <!-- RULES: (1) the phone / tablet-portrait desktop NEVER scrolls. (2) Folder layout: ALWAYS 3 vertical columns as in the first picture.
      (3) The size of the phone desktop = CSS unit --u = min(width/100, height/182) times --fit. --fit is CALCULATED directly (fitMobile) from the real heights, never below 0.3: no loops, no stuck small size.
      (4) Folder labels are centered under their folder icon; the label "PORTFOLIO" is always in capital letters (all languages, all versions).
@@ -54,7 +58,9 @@
           (#bookPanel = assets/portfolio-bg, made solid the same way, placed by fitCard like #lbPanel). The gap around the cover is the photo gap --lbpad (2.4cqw wide version, 4.5cqw phone),
           one knob for both. The panel follows the real cover size (layoutBookPanel: after a cover loads, on resize and on a mode change), is hidden on the inner pages and never takes a tap.
      (25) The two covers (#coverFront, #coverBack, all books and languages) have the same rounded corners as an opened photo: ONE knob --photo-r (6px) in :root, used by .lbphoto and .cover.
-          All cover pictures are opaque to their edges, so the css radius really cuts the corners. The inner pages and the page-turn animation stay square. -->
+          All cover pictures are opaque to their edges, so the css radius really cuts the corners. The inner pages and the page-turn animation stay square.
+     (26) SITE ICON (favicon): the pencil drawn by Anna. The original has a big empty transparent frame, so it is NOT used directly: tools/img.py favicon <original> cuts the frame off and writes
+          favicon.ico (site root) + img/favicon/ (32 and 192 px, and apple-touch-icon.png for phones). To change the icon run that command with the new drawing; the <link> tags in <head> stay the same. -->
 <style>
 :root{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;font-weight:400;color:#192c33;--note-fs:16px;--photo-r:6px}
 button,input,textarea,select{font-family:inherit;font-weight:inherit}

@@ -1,0 +1,27 @@
+{
+ "favicon": {
+  "color": "#f3fffc",
+  "crop": [
+   2605,
+   2357,
+   3405,
+   3124
+  ],
+  "files": {
+   "apple-touch-icon.png": 9753,
+   "favicon-192.png": 26396,
+   "favicon-32.png": 1914,
+   "favicon.ico": 6250
+  },
+  "height": 832,
+  "kind": "favicon",
+  "original": {
+   "date": "2026-12-02",
+   "file": "favicon/2026-12-02_favicon_v1.png",
+   "received_as": "Pencil.png",
+   "sha256": "df589037aa0b6306a9a8f49e5b9759b335d9f92e87285e1613a49316845d297e",
+   "version": "1"
+  },
+  "width": 832
+ }
+}
