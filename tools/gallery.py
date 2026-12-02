@@ -17,6 +17,12 @@ A visitor must never download those: for every original this script writes
                                      every folder, every file, its size, average colour
                                      and a tiny blurred placeholder
 
+and for every drawing of the site itself in assets/ (desktop layers, windows, buttons, covers)
+
+  web/assets/<name>.webp             the same drawing, pixel for pixel the same size and the
+                                     same transparency, only several times lighter to download
+                                     (written only when it really is lighter)
+
 The originals are never changed. Colours: the embedded profile (Adobe RGB, Display P3)
 is kept in every copy, so a copy looks exactly like its original on any screen.
 Camera rotation is applied and all other metadata (EXIF, GPS) is left out.
@@ -27,7 +33,8 @@ GitHub Action ".github/workflows/optimize-images.yml" after every upload.
 Folders = every folder in the site root except assets, img, web, thumbs, tools.
 Everything inside web/<folder>/ and thumbs/<folder>/ belongs to this script: a file there
 without an original is removed. Files directly in web/ and thumbs/ are left alone.
-UI art (assets/, img/) is not handled here: see tools/img.py.
+The drawings in assets/ are never resized or cropped here (the page measures them);
+img/ belongs to tools/img.py.
 
 Needs Pillow >= 11.3 (AVIF + WebP).
 """
@@ -37,12 +44,13 @@ import concurrent.futures
 import hashlib
 import io
 import json
+import math
 import os
 import re
 import sys
 import unicodedata
 
-from PIL import Image, ImageCms, ImageOps, features
+from PIL import Image, ImageChops, ImageCms, ImageOps, ImageStat, features
 
 Image.MAX_IMAGE_PIXELS = None
 
@@ -72,6 +80,17 @@ LQIP_WIDTH = 24
 LQIP = dict(quality=35, method=6)
 # Profiles larger than this are converted to sRGB instead of being embedded in every copy.
 ICC_MAX_BYTES = 1024
+
+# Light copies of the site drawings (assets/). Bump UI_SETTINGS to rebuild them all.
+UI_SETTINGS = 1
+UI_FOLDER = "assets"
+UI_EXT = {".png", ".jpg", ".jpeg"}
+UI_LOSSLESS = dict(lossless=True, quality=75, method=5)
+# Colours at quality 90, transparency kept exactly (alpha_quality 100 = lossless alpha).
+UI_LOSSY = dict(quality=90, method=6, alpha_quality=100, use_sharp_yuv=True)
+UI_LOSSY_PSNR = 44.0  # ... and only when it differs from the original less than the eye can see (dB)
+UI_LOSSY_WINS = 0.7   # the lossy copy is taken only when it is this much smaller than the exact one
+UI_WORTH_IT = 0.8     # no copy at all unless it is at most this share of the original
 
 
 def natural_key(name):
@@ -260,6 +279,87 @@ def build_copies(folder, name, digest, im, alpha, icc):
     return entry
 
 
+def ui_path(name):
+    return os.path.join(WEB, UI_FOLDER, name + ".webp")
+
+
+def shown_psnr(a, b, alpha):
+    """How close two versions of a drawing look once laid over a mid-grey background (dB)."""
+    box = alpha.getbbox() if alpha is not None else None
+    if alpha is not None and box is None:
+        return 99.0
+    shown = []
+    for im in (a, b):
+        if alpha is not None:
+            base = Image.new("RGB", im.size, (128, 128, 128))
+            base.paste(im, (0, 0), alpha)
+            im = base.crop(box)
+        shown.append(im)
+    stat = ImageStat.Stat(ImageChops.difference(shown[0], shown[1]))
+    mse = sum(stat.sum2) / (3.0 * stat.count[0])
+    return 99.0 if mse == 0 else 10 * math.log10(255 * 255 / mse)
+
+
+def build_ui(job):
+    """Light copy of one drawing from assets/; return (name, manifest entry, warning or None)."""
+    name, digest = job
+    src = os.path.join(ROOT, UI_FOLDER, name)
+    entry = {"hash": digest}
+    try:
+        with open(src, "rb") as f:
+            is_jpeg = f.read(3) == b"\xff\xd8\xff"  # some covers are JPEGs named .png
+        im, alpha, icc = open_picture(src)
+        entry["width"], entry["height"] = im.width, im.height
+        whole = scaled(im, alpha, im.width)
+        opts = {"icc_profile": icc} if icc else {}
+        best = None
+        if not is_jpeg:
+            exact = io.BytesIO()
+            whole.save(exact, "WEBP", **dict(UI_LOSSLESS, **opts))
+            best = exact.getvalue()
+        lossy = io.BytesIO()
+        whole.save(lossy, "WEBP", **dict(UI_LOSSY, **opts))
+        lossy = lossy.getvalue()
+        if best is None or len(lossy) < UI_LOSSY_WINS * len(best):
+            back = Image.open(io.BytesIO(lossy))
+            same_alpha = alpha is None or (back.mode == "RGBA" and back.getchannel("A").tobytes() == alpha.tobytes())
+            if same_alpha and (is_jpeg or shown_psnr(im, back.convert("RGB"), alpha) >= UI_LOSSY_PSNR):
+                best = lossy
+        if best is not None and len(best) <= UI_WORTH_IT * os.path.getsize(src):
+            path = os.path.join(ROOT, ui_path(name))
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            tmp = "%s.%d.tmp" % (path, os.getpid())
+            with open(tmp, "wb") as f:
+                f.write(best)
+            os.replace(tmp, path)
+            entry["webp"] = len(best)
+        return name, entry, None
+    except Animated:
+        return name, entry, None
+    except Exception as e:
+        return name, entry, "%s/%s: no light copy (%s)" % (UI_FOLDER, name, e)
+
+
+def plan_ui(assets, old, force):
+    """Split the drawings of assets/ into entries kept as they are and jobs to build."""
+    known = old.get("ui") if isinstance(old.get("ui"), dict) else {}
+    same = old.get("ui_settings") == UI_SETTINGS and not force
+    ui, jobs = {}, []
+    for name in assets:
+        path = os.path.join(ROOT, UI_FOLDER, name)
+        if os.path.splitext(name)[1].lower() not in UI_EXT or os.path.getsize(path) < 1024:
+            continue
+        digest = file_hash(path)
+        entry = known.get(name)
+        if (same and isinstance(entry, dict) and entry.get("hash") == digest
+                and ("webp" not in entry or os.path.isfile(os.path.join(ROOT, ui_path(name))))):
+            ui[name] = entry
+        else:
+            ui[name] = None
+            jobs.append((name, digest))
+    return ui, jobs
+
+
 def scan(warnings):
     """{folder: [file names]} for every picture folder, in the order the page shows them."""
     found = {}
@@ -291,7 +391,7 @@ def load_manifest():
         return {}
 
 
-def dump_manifest(folders, assets):
+def dump_manifest(folders, assets, ui):
     """One line per picture: an upload changes only its own lines, so merges stay clean."""
     def one(value):
         return json.dumps(value, ensure_ascii=False, separators=(", ", ": "))
@@ -304,7 +404,10 @@ def dump_manifest(folders, assets):
         lines.append("  ]" + ("," if i < len(names) - 1 else ""))
     lines += [" },", ' "assets": [']
     lines += ["  %s%s" % (one(a), "," if k < len(assets) - 1 else "") for k, a in enumerate(assets)]
-    lines += [" ]", "}", ""]
+    lines += [" ],", ' "ui_settings": %d,' % UI_SETTINGS, ' "ui": {']
+    names = [n for n in assets if ui.get(n)]
+    lines += ["  %s: %s%s" % (one(n), one(ui[n]), "," if k < len(names) - 1 else "") for k, n in enumerate(names)]
+    lines += [" }", "}", ""]
     return "\n".join(lines)
 
 
@@ -348,8 +451,8 @@ def plan(found, old, force):
     return folders, jobs, warnings
 
 
-def expected_files(folders):
-    keep = set()
+def expected_files(folders, ui):
+    keep = set(ui_path(n) for n, e in ui.items() if e and "webp" in e)
     for folder, entries in folders.items():
         for e in entries:
             if "width" in e:
@@ -394,16 +497,18 @@ def main():
     if os.path.isdir(assets_dir):
         assets = sorted((n for n in os.listdir(assets_dir)
                          if not n.startswith(".") and os.path.isfile(os.path.join(assets_dir, n))), key=natural_key)
+    ui, ui_jobs = plan_ui(assets, load_manifest(), args.force)
 
     if args.check:
         ready = {f: [e for e in entries if isinstance(e, dict)] for f, entries in folders.items()}
-        stale = stale_files(expected_files(ready))
+        stale = stale_files(expected_files(ready, ui))
         current = None
         if os.path.isfile(MANIFEST):
             with open(MANIFEST, encoding="utf-8") as f:
                 current = f.read()
-        if jobs or stale or dump_manifest(ready, assets) != current:
-            print("Build needed: %d picture(s) to make, %d stale file(s)" % (len(jobs), len(stale)))
+        if jobs or ui_jobs or stale or dump_manifest(ready, assets, ui) != current:
+            print("Build needed: %d picture(s) and %d drawing(s) to make, %d stale file(s)"
+                  % (len(jobs), len(ui_jobs), len(stale)))
             sys.exit(1)
         print("Up to date")
         return
@@ -429,7 +534,20 @@ def main():
                 done.append(built[(folder, e)])
         folders[folder] = done
 
-    stale = stale_files(expected_files(folders))
+    if ui_jobs:
+        workers = max(1, min(args.jobs, len(ui_jobs)))
+        print("Building light copies of %d drawing(s) with %d worker(s)" % (len(ui_jobs), workers))
+        with concurrent.futures.ProcessPoolExecutor(max_workers=workers) as pool:
+            for name, entry, warning in pool.map(build_ui, ui_jobs):
+                ui[name] = entry
+                if warning:
+                    warnings.append(warning)
+                print("  %s/%s  %s" % (UI_FOLDER, name, "%d -> %d KB" % (
+                    os.path.getsize(os.path.join(ROOT, UI_FOLDER, name)) // 1024, entry["webp"] // 1024)
+                    if "webp" in entry else "kept as it is"))
+                sys.stdout.flush()
+
+    stale = stale_files(expected_files(folders, ui))
     for rel in stale:
         os.remove(os.path.join(ROOT, rel))
         print("  removed " + rel)
@@ -440,15 +558,20 @@ def main():
 
     os.makedirs(os.path.dirname(MANIFEST), exist_ok=True)
     with open(MANIFEST + ".tmp", "w", encoding="utf-8") as f:
-        f.write(dump_manifest(folders, assets))
+        f.write(dump_manifest(folders, assets, ui))
     os.replace(MANIFEST + ".tmp", MANIFEST)
 
     pictures = [(f, e) for f, entries in folders.items() for e in entries if "width" in e]
     originals = sum(os.path.getsize(os.path.join(ROOT, f, e["name"])) for f, e in pictures)
-    copies = sum(os.path.getsize(os.path.join(ROOT, rel)) for rel in expected_files(folders))
+    copies = sum(os.path.getsize(os.path.join(ROOT, rel)) for rel in expected_files(folders, {}))
     print("%d picture(s) in %d folder(s): originals %.1f MB, web copies %.1f MB; built %d, removed %d"
           % (len(pictures), len(folders), originals / 1e6, copies / 1e6,
              sum(1 for v in built.values() if v and "width" in v), len(stale)))
+    light = [(n, e) for n, e in ui.items() if e and "webp" in e]
+    if light:
+        print("%d drawing(s) in %s/: originals %.1f MB, light copies %.1f MB"
+              % (len(light), UI_FOLDER, sum(os.path.getsize(os.path.join(ROOT, UI_FOLDER, n)) for n, _ in light) / 1e6,
+                 sum(e["webp"] for _, e in light) / 1e6))
     for w in warnings:
         print("WARNING: " + w)
 
