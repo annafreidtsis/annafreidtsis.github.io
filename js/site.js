@@ -3261,7 +3261,7 @@ document.addEventListener("keydown", (e) => {
     if (e.key === "ArrowRight") stepLight(1);
     if (e.key === "ArrowLeft") stepLight(-1);
   } else if (current === "book") {
-    if (e.key === "ArrowRight" && state > 0 && state < lastState()) bookStep(1);
+    if (e.key === "ArrowRight" && state < lastState()) bookStep(1);
     if (e.key === "ArrowLeft") bookStep(-1);
   }
 });
