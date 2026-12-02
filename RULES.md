@@ -10,19 +10,19 @@ When you change what a rule describes, change the rule here in the same commit.
 
 the phone / tablet-portrait desktop NEVER scrolls.
 
-Where in the code: styles: the `.mob-on` rules, `overflow:clip` on `.tablet` and `.stage`; script: `fitMobile` (the phone desk is always scaled to fit, never scrolled).
+Where in the code: styles: the `.mob-on` rules, `overflow:clip` on `.tablet`; script: `fitMobile` (the phone desk is always scaled to fit, never scrolled).
 
 ## (2)
 
 Folder layout: ALWAYS 3 vertical columns as in the first picture.
 
-Where in the code: script: `buildMobileGrid` (`--c` = 3 columns); styles: `.mob-on .mgrid`.
+Where in the code: script: `buildMobileGrid`; styles: `.mgrid` (3 columns).
 
 ## (3)
 
 The size of the phone desktop = CSS unit --u = min(width/100, height/182) times --fit. --fit is CALCULATED directly (fitMobile) from the real heights, never below 0.3: no loops, no stuck small size.
 
-Where in the code: styles: `--u` and `--fit` in the `.mob-on` rules; script: `fitMobile`.
+Where in the code: styles: `--u` and `--fit` in `.mhome`; script: `fitMobile`.
 
 ## (4)
 
@@ -40,7 +40,7 @@ Where in the code: script: `renderPortfolio`.
 
 Phone desktop: folder rows have a fixed height (tile + two-line label + bigger vertical gap), the two book labels are always broken into two lines.
 
-Where in the code: styles: `.mob-on .mgrid`; script: `mLabel` (the two-line book labels).
+Where in the code: styles: `.mgrid` (row height); script: `mLabel` (the two-line book labels).
 
 ## (7)
 
@@ -64,7 +64,7 @@ Where in the code: styles: `--note-fs` in `:root` and `.mob-on .note-text`.
 
 The two buttons at the top ("Desktop" and "Admin panel") are removed: files are added only through GitHub. Windows close by tapping the free space (or Esc). The browser storage of the old admin page (IndexedDB) is not read either, so every visitor sees the same site.
 
-Where in the code: script: closing is the click handler of `#tablet`, `closeAll` and the `keydown` handler (Esc).
+Where in the code: script: closing is the `click` handler on `document` that calls `closeAll`, and the `keydown` handler (Esc).
 
 Corrected: the admin page was gone, but every visit still opened its IndexedDB and mixed its files into the folders; that code is removed in stage 2.
 
@@ -104,7 +104,7 @@ Where in the code: script: `flip`, `bookStep`; styles: the flip canvas, `--px`, 
 
 The main frame can never scroll (overflow: clip + a scroll reset), and the book buttons lose the focus after a tap: a tap can no longer shift the whole picture.
 
-Where in the code: styles: `overflow:clip` on `.tablet` and `.stage`; script: the scroll reset and `blur()` after book taps.
+Where in the code: styles: `overflow:clip` on `.tablet`; script: the scroll reset and `blur()` after book taps.
 
 ## (17)
 
@@ -116,7 +116,7 @@ Where in the code: script: `layoutMWindow`.
 
 VEIL: while ANY window is open (class "inwin" on #tablet) the desktop is covered by a veil = the half-transparent portfolio background (assets/portfolio-bg), stretched over the whole screen. It sits inside .stage (z-index 9): above the desktop but below the windows. A tap on the veil (anywhere outside the open window) closes the window. THE STRENGTH of the veil is ONE number in the css rule ".tablet.inwin .veil{opacity:.33}" (1 = strongest, 0 = invisible). It is now 3 times weaker than the first version (.33). Make it even weaker, e.g. .15, if needed. The SIZE of the veil is a separate number: ex = .03 in layoutVeil (the veil reaches 3% past the screen on each side).
 
-Where in the code: styles: `.veil`, `.tablet.inwin .veil{opacity:.33}`; script: `layoutVeil` (size and place), the `later(...)` block that loads `portfolio-bg`.
+Where in the code: styles: `.veil`, `.tablet.inwin .veil{opacity:.33}`; markup: `#veilA`, `#veilB` (two copies of the picture, the second one with opacity `VEIL_B`); script: `layoutVeil` (size and place), `VEIL_B`, the `later(...)` block that loads `portfolio-bg`.
 
 Corrected: the rule spoke of one number; the strength is one number, but the size has its own (ex in layoutVeil).
 
@@ -130,7 +130,7 @@ Where in the code: script: `PANEL_ALPHA`, `ALPHA_LUT`, `solidify`, `solidUrl`, `
 
 A WINDOW CLOSES ONLY BY A TAP OUTSIDE IT: a tap on an empty part of the window itself (the yellow title bar of the notes, the title bar or a free spot of a folder, the frame around the portfolio) does nothing. "The window" = the drawn panel: panelRect() takes it from the picture (its non-transparent box) in the wide version and from the panel canvas in the phone version. The book is not affected. An opened photo is the exception, kept on purpose: a tap on the free space around it closes the photo AND the folder under it (its cross returns to the folder, see (22)). How it works: every part of a window stops the tap (stopPropagation), so a NEW element inside a window must stop it too, or a tap on it closes the window.
 
-Where in the code: script: `panelRect`, `onPanel`, the click handler of `#tablet` and the `stopPropagation` calls on window parts.
+Where in the code: script: `panelRect`, `onPanel`, the `click` handler on `document` and the `stopPropagation` calls on window parts.
 
 Corrected: the rule did not mention the photo case and did not say how "a tap inside does nothing" is made.
 
