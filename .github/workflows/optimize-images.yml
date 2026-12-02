@@ -16,6 +16,7 @@ on:
       - 'js/**'
       - 'css/**'
       - 'og/**'
+      - 'tools/shots/**'
       - '**.md'
       - 'robots.txt'
       - 'sitemap.xml'
