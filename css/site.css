@@ -19,17 +19,22 @@ select {
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
-.tablet button,
-.tablet a,
-.tablet img,
-.tablet div {
+/* No outline after a mouse click or a tap; a visible ring only when the
+   keyboard moves the focus (:focus-visible). */
+.tablet button:not(:focus-visible),
+.tablet a:not(:focus-visible),
+.tablet img:not(:focus-visible),
+.tablet div:not(:focus-visible) {
   outline: none !important;
 }
 .tablet button:focus,
-.tablet button:focus-visible,
 .tablet button:active {
-  outline: none !important;
   box-shadow: none;
+}
+.tablet :focus-visible {
+  outline: 2px solid #fff !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px #3f5a62;
 }
 .tablet button {
   -webkit-appearance: none;
