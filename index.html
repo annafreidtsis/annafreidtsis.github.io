@@ -48,7 +48,10 @@
      (23) BOOK ARROWS: the open book has the SAME arrows as an opened photo (assets/arrow-right.png, mirrored for "back"), drawn by the same code (sizeArrows) with the same size knobs ARROW_IMG / ARROW_MAX,
           so they have the same size as the photo arrows in every version (on the phone too: small, at the screen edges). They sit at the left / right edge (ARROW_EDGE = the 1.2% gap of the photo arrows),
           pushed further out when the open book is wider than that, never past the screen edge, and centered on the page height. They do the same as a tap on the page (bookStep: page-turn animation).
-          On the closed front cover only the right arrow is shown (it opens the book), on the back cover only the left one; a tap on an arrow never closes the window. The tap zones on the pages work as before. -->
+          On the closed front cover only the right arrow is shown (it opens the book), on the back cover only the left one; a tap on an arrow never closes the window. The tap zones on the pages work as before.
+     (24) BOOK COVER PANEL: on the closed front cover and on the back cover (no drawn book backing there) the cover lies on the SAME white rounded panel as an opened photo
+          (#bookPanel = assets/portfolio-bg, made solid the same way, placed by fitCard like #lbPanel). The gap around the cover is the photo gap --lbpad (2.4cqw wide version, 4.5cqw phone),
+          one knob for both. The panel follows the real cover size (layoutBookPanel: after a cover loads, on resize and on a mode change), is hidden on the inner pages and never takes a tap. -->
 <style>
 :root{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;font-weight:400;color:#192c33;--note-fs:16px}
 button,input,textarea,select{font-family:inherit;font-weight:inherit}
@@ -89,7 +92,7 @@ body{margin:0;background:#0a0e14;min-height:100vh;min-height:100dvh;overflow:hid
 .mob-on .mpanel{display:block}
 .mob-on .fwin .art,.mob-on #portfolioArt{display:none}
 .mob-on .fwin .wintitle{display:block}
-.mob-on .lightbox{--lbpad:4.5cqw}
+.mob-on .lightbox,.mob-on .bookpanel{--lbpad:4.5cqw}
 .mob-on .lbphoto{max-width:86cqw;max-height:72dvh}
 .mob-on .gvid .play{width:9cqw;height:9cqw;font-size:4cqw}
 .mob-on .note-text{font-size:var(--note-fs)!important;line-height:1.5}
@@ -134,6 +137,7 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 .bookstage{position:absolute;inset:0;pointer-events:none;--bx:51.9%;--by:51.95%;--px:51.4%;--py:52%;--ph:57.8%;--ch:63.15%;--hx:51.9%;--hy:60%;--hw:14%}
 .bookbg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:none;border:0;background:transparent}
 .bookbg.show{display:block}
+.bookpanel{position:absolute;inset:0;padding:var(--lbpad);display:none;pointer-events:none}.bookpanel.show{display:block}.bookpanel img{position:absolute;max-width:none;pointer-events:none}
 .cover,.bookpage{display:none;position:absolute;transform:translate(-50%,-50%);width:auto;max-width:none;object-fit:contain;border:0;background:transparent}
 .cover{left:var(--bx);top:var(--by);height:var(--ch);pointer-events:auto;cursor:pointer}
 .bookpage{left:var(--px);top:var(--py);height:var(--ph)}
@@ -144,13 +148,14 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 .spine{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:none;border:0;background:transparent;pointer-events:none;z-index:7}
 .spine.show{display:block}
 .flipcanvas{position:absolute;z-index:6;pointer-events:none;display:block;transform:translate(-50%,-50%)}
-.bookstage.fade .bookbg.show,.bookstage.fade .cover.show,.bookstage.fade .bookpage.show{animation:bfade .45s ease}
+.bookstage.fade .bookbg.show,.bookstage.fade .bookpanel.show,.bookstage.fade .cover.show,.bookstage.fade .bookpage.show{animation:bfade .45s ease}
 @keyframes bfade{from{opacity:0}to{opacity:1}}
 .bookzone{position:absolute;top:8%;height:84%;width:36%;border:0;background:transparent;cursor:pointer;z-index:16;display:none;padding:0}
 .bookzone.l{left:7%}.bookzone.r{left:57%}
 .bookzone.show{display:block}
 .bookcount{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);font-size:1.2cqw;color:#e5eaf0;text-shadow:0 1px 3px #000;z-index:16;pointer-events:none;white-space:nowrap}
-.lightbox{position:absolute;inset:0;z-index:30;background:transparent;display:none;--lbpad:2.4cqw}
+.lightbox{position:absolute;inset:0;z-index:30;background:transparent;display:none}
+.lightbox,.bookpanel{--lbpad:2.4cqw}
 .lightbox.active{display:flex;align-items:center;justify-content:center}
 .lbpanel{position:absolute;left:0;top:0;width:0;height:0;max-width:none;object-fit:fill;pointer-events:none;visibility:hidden}
 .lbframe{position:relative;flex:0 0 auto;padding:var(--lbpad)}
@@ -214,6 +219,7 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 <img class="bookbg" id="bgCover" alt="">
 <img class="bookbg" id="bgPages" alt="">
 <img class="bookbg" id="bgBack" alt="">
+<div class="bookpanel" id="bookPanel"><img id="bookPanelImg" alt=""></div>
 <img class="cover" id="coverFront" alt="">
 <img class="cover" id="coverBack" alt="">
 <img class="tap" id="tapHint" alt="">
@@ -403,7 +409,7 @@ async function layoutMWindow(id){const win=$(id);if(!win||!isMob())return;const 
   cc.style.left=(left+cl)+'px';cc.style.top=(top+ct)+'px';cc.style.width=(Wc*k)+'px';cc.style.height=Math.max(60,ph-ct-cb)+'px';
   tt.style.left=(left+(.29*IMG_W-art.L)*k)+'px';tt.style.top=(top+(.086*IMG_H-art.T)*k)+'px';tt.style.fontSize=(.032*IMG_W*k)+'px'}
 const _timers=[];
-function refreshMode(){if(updateMode()){fitMobile();if(current)layoutMWindow(current)}else clearMStyles();layoutPortfolio();layoutLight();layoutVeil();layoutClose()}
+function refreshMode(){if(updateMode()){fitMobile();if(current)layoutMWindow(current)}else clearMStyles();layoutPortfolio();layoutLight();layoutVeil();layoutClose();layoutBookPanel()}
 function scheduleRefresh(){refreshMode();_timers.forEach(clearTimeout);_timers.length=0;[80,250,600,1200].forEach(ms=>_timers.push(setTimeout(refreshMode,ms)))}
 window.addEventListener('resize',scheduleRefresh);
 window.addEventListener('orientationchange',scheduleRefresh);
@@ -451,7 +457,7 @@ function fitCard(img,box,l,tp,w,h){const sx=w/(box.x1-box.x0),sy=h/(box.y1-box.y
 let PANEL_BOX=null;
 function layoutPortfolio(){if(!PANEL_BOX)return;const tb=$('pstage'),W=tb.clientWidth,H=tb.clientHeight,E=PF_EXTRA*W;fitCard($('portfolioArt'),PANEL_BOX,.13*W-E,.134*H-E,.74*W+2*E,.71*H+2*E)}
 function layoutVeil(){if(!PANEL_BOX)return;const v=$('veil'),r=$('stage').getBoundingClientRect(),s=viewSize(),W=s.W,H=s.H;if(W<50||H<50)return;v.style.left=(-r.left)+'px';v.style.top=(-r.top)+'px';v.style.width=W+'px';v.style.height=H+'px';const ex=.03;['veilA','veilB'].forEach(id=>fitCard($(id),PANEL_BOX,-ex*W,-ex*H,(1+2*ex)*W,(1+2*ex)*H));$('veilB').style.opacity=String(VEIL_B)}
-(async()=>{const u=await firstOf(FILES.portfolioBg);if(!u){console.warn('portfolio-bg.png NOT FOUND');return}PORTFOLIO_URL=u;$('veilA').src=u;$('veilB').src=u;const solid=await solidUrl(u);$('portfolioArt').src=solid;$('lbPanel').src=solid;PANEL_BOX=await opaqueBox(u);layoutPortfolio();layoutVeil();layoutLight();layoutClose();if(current&&isMob())layoutMWindow(current)})();
+(async()=>{const u=await firstOf(FILES.portfolioBg);if(!u){console.warn('portfolio-bg.png NOT FOUND');return}PORTFOLIO_URL=u;$('veilA').src=u;$('veilB').src=u;const solid=await solidUrl(u);$('portfolioArt').src=solid;$('lbPanel').src=solid;$('bookPanelImg').src=solid;PANEL_BOX=await opaqueBox(u);layoutPortfolio();layoutVeil();layoutLight();layoutClose();layoutBookPanel();if(current&&isMob())layoutMWindow(current)})();
 async function layoutLight(){const lb=$('lightbox');if(!lb.classList.contains('active')||!PANEL_BOX)return;
   const R=lb.getBoundingClientRect(),F=$('lbFrame').getBoundingClientRect();
   fitCard($('lbPanel'),PANEL_BOX,F.left-R.left,F.top-R.top,F.width,F.height);
@@ -504,10 +510,13 @@ function setBookH(){const s=$('bookStage');const W=s.clientWidth,H=s.clientHeigh
 async function layoutBookArrows(){const s=$('bookStage'),W=s.clientWidth,H=s.clientHeight,P=$('pstage').clientWidth;if(!W||!H||!P)return;const gw=await sizeArrows($('bookArrL'),$('bookArrR'),P);if(!gw)return;
   const b=$('book').getBoundingClientRect(),r=s.getBoundingClientRect(),S=$('stage').getBoundingClientRect(),V=viewSize(),G=CUR.geo,e=ARROW_EDGE*P;let ph=G.pageH*H;if(pageRatio)ph=Math.min(ph,G.pageMaxW*W*pageRatio);const half=pageRatio?ph/pageRatio/2:G.pageMaxW*W/2,cx=r.left+G.px*W;
   const lx=Math.max(e,Math.min(S.left+e,cx-half-e-gw)),rx=Math.min(V.W-e-gw,Math.max(S.right-e-gw,cx+half+e)),L=$('bookArrL').style,R=$('bookArrR').style;L.left=(lx-b.left)+'px';R.left=(rx-b.left)+'px';R.right='auto';L.top=R.top=(r.top+G.py*H-b.top)+'px'}
-window.addEventListener('resize',setBookH);
+function layoutBookPanel(){const w=$('bookPanel'),c=[$('coverFront'),$('coverBack')].find(e=>e.classList.contains('show'));w.classList.toggle('show',!!(current==='book'&&PANEL_BOX&&c&&c.naturalWidth&&$('bookPanelImg').getAttribute('src')));if(!w.classList.contains('show'))return;
+  const r=w.getBoundingClientRect(),C=c.getBoundingClientRect(),p=parseFloat(getComputedStyle(w).paddingTop)||0;fitCard($('bookPanelImg'),PANEL_BOX,C.left-r.left-p,C.top-r.top-p,C.width+2*p,C.height+2*p)}
+['coverFront','coverBack'].forEach(id=>$(id).addEventListener('load',layoutBookPanel));
+window.addEventListener('resize',()=>{setBookH();layoutBookPanel()});
 function lastState(){return bookPages.length+1}
 function preloadNeighbours(){[state,state+1,state-2].forEach(i=>{if(i>=0&&i<bookPages.length)loadImg(bookPages[i])})}
-function renderBook(){setBookH();const front=state===0,back=state===lastState()&&bookPages.length>0,mid=!front&&!back;const on=(el,f)=>el.classList.toggle('show',f&&el.dataset.ok==='1');on($('bgCover'),front);on($('bgPages'),mid);on($('bgBack'),back);on($('spineShadow'),mid);on($('tapHint'),front);$('coverFront').classList.toggle('show',front&&$('coverFront').dataset.ok==='1');$('coverBack').classList.toggle('show',back&&$('coverBack').dataset.ok==='1');$('bookImg').classList.toggle('show',mid);$('bookPrev').classList.toggle('show',!front);$('bookNext').classList.toggle('show',mid);$('bookArrL').classList.toggle('show',!front);$('bookArrR').classList.toggle('show',!back&&bookPages.length>0);if(mid){$('bookImg').src=bookPages[state-1];let msg=state+' / '+bookPages.length;if(DEBUG&&$('bgPages').dataset.ok!=='1')msg+='  (no pages backing found)';$('bookCount').textContent=msg}else $('bookCount').textContent='';if(front&&bookPages.length)loadImg(bookPages[0]);if(mid)preloadNeighbours()}
+function renderBook(){setBookH();const front=state===0,back=state===lastState()&&bookPages.length>0,mid=!front&&!back;const on=(el,f)=>el.classList.toggle('show',f&&el.dataset.ok==='1');on($('bgCover'),front);on($('bgPages'),mid);on($('bgBack'),back);on($('spineShadow'),mid);on($('tapHint'),front);$('coverFront').classList.toggle('show',front&&$('coverFront').dataset.ok==='1');$('coverBack').classList.toggle('show',back&&$('coverBack').dataset.ok==='1');$('bookImg').classList.toggle('show',mid);$('bookPrev').classList.toggle('show',!front);$('bookNext').classList.toggle('show',mid);$('bookArrL').classList.toggle('show',!front);$('bookArrR').classList.toggle('show',!back&&bookPages.length>0);if(mid){$('bookImg').src=bookPages[state-1];let msg=state+' / '+bookPages.length;if(DEBUG&&$('bgPages').dataset.ok!=='1')msg+='  (no pages backing found)';$('bookCount').textContent=msg}else $('bookCount').textContent='';if(front&&bookPages.length)loadImg(bookPages[0]);if(mid)preloadNeighbours();layoutBookPanel()}
 $('bookImg').addEventListener('error',()=>{const cur=bookPages[state-1],o=cur&&bookOrig[cur];if(o&&$('bookImg').getAttribute('src')===cur){bookPages[state-1]=o;$('bookImg').src=o}});
 function clearFlip(){cancelAnimationFrame(flipRaf);clearTimeout(flipTimer);busy=false;document.querySelectorAll('.flipcanvas').forEach(e=>e.remove())}
 const imgCache={};
