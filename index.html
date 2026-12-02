@@ -36,7 +36,12 @@
 "The window" = the drawn panel: panelRect() takes it from the picture (its non-transparent box) in the wide version and from the panel canvas in the phone version. The book is not affected.
      (21) NOTES, THE CHOSEN SECTION: the three section buttons are drawn in the notes picture (assets/4517) as free-hand spots. The chosen one is shown by making THAT DRAWN SPOT darker, exactly in its own shape -
           not by a geometric rectangle laid over it. The script finds the spot inside each button area of the picture (the pixels coloured like the middle of the button, unlike its corners) and lays a soft dark
-          copy of that shape over it. THE STRENGTH is ONE number NOTE_SEL in the script (.14 = 14% darker; 0 = no highlight). If the picture cannot be read, the old rounded rectangle is used instead. -->
+          copy of that shape over it. THE STRENGTH is ONE number NOTE_SEL in the script (.14 = 14% darker; 0 = no highlight). If the picture cannot be read, the old rounded rectangle is used instead.
+     (22) CLOSE CROSS: every window (the notes, all folders, the video folder, the portfolio and an opened photo) has the cross drawn by Anna = assets/close (png/jpg/webp). The script cuts the drawn spot out of the big
+          picture once (cropArt) and puts it on a button with class "winclose". A tap on it closes the window; on an opened photo it closes the photo and returns to the folder. PLACE: notes and folders = the right end of
+          the title bar; the list XBAR in the script holds, for the notes and for the folder picture, [right edge of the title bar, its middle line, its height] as parts of the stage (width, height, height).
+          Portfolio and opened photo (no title bar) = the upper right corner of the white panel, slightly overhanging it. SIZE: ONE css number "--xw" on .pstage (4.2cqw = 4.2% of the stage width in the wide version;
+          26-34 px on phones). If assets/close is missing, a plain "x" character is shown instead. The book has no cross: it still closes by a tap outside the page. -->
 <style>
 :root{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;font-weight:400;color:#192c33;--note-fs:16px}
 button,input,textarea,select{font-family:inherit;font-weight:inherit}
@@ -150,6 +155,13 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 .lightbox .arrow img{position:absolute;display:block;max-width:none;pointer-events:none}
 .lightbox .prev img{transform:scaleX(-1)}
 .lightbox.ready .lbpanel,.lightbox.ready .arrow{visibility:visible}
+.winclose{position:absolute;left:-200%;top:0;z-index:20;width:var(--xw);aspect-ratio:var(--xr,1.06);transform:translate(-50%,-50%);padding:0;border:0;background:transparent center/100% 100% no-repeat;cursor:pointer;color:#192c33;font-size:calc(var(--xw)*.8);line-height:1}
+.winclose::after{content:'';position:absolute;inset:-22%}
+.pstage{--xw:4.2cqw}
+.mob-on .pstage{--xw:clamp(26px,8cqw,34px)}
+.fwin .winclose{left:calc(var(--hx) - .8*var(--xw));top:var(--hy)}
+.lightbox .winclose{visibility:hidden;z-index:3}
+.lightbox.ready .winclose{visibility:visible}
 .tablet.lbopen .window.active{visibility:hidden}
 .footer{display:none}
 .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#102331;color:#fff;padding:11px 20px;border-radius:12px;z-index:100;display:none}
@@ -352,8 +364,14 @@ function getArt(url,minStageY){const key=url+'|'+(minStageY||0);if(!ARTS[key])AR
 function drawPanel(cv,art,pw,ph){const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(pw*dpr);cv.height=Math.round(ph*dpr);cv.style.width=pw+'px';cv.style.height=ph+'px';const g=cv.getContext('2d');g.imageSmoothingQuality='high';const sc=cv.width/art.cw,topH=art.ya*sc,botH=(art.ch-art.yb)*sc,midH=Math.max(2,cv.height-topH-botH);
   g.drawImage(art.cv,0,0,art.cw,art.ya,0,0,cv.width,topH);g.drawImage(art.cv,0,art.ya,art.cw,art.yb-art.ya,0,topH,cv.width,midH);g.drawImage(art.cv,0,art.yb,art.cw,art.ch-art.yb,0,topH+midH,cv.width,botH)}
 const NBTN=[[11.3,18.1,21.1,8.8],[11.8,32.9,20.3,9.3],[12.2,46.9,20.1,9.5]];
+const XBAR={notes:[.9657,.0855,.073],folder:[.9172,.088,.0945]};
+const xbar=id=>XBAR[id==='notes'?'notes':'folder'];
+function cropArt(u,thr,max){return new Promise(res=>{const im=new Image();im.onload=()=>{try{const W=im.naturalWidth,H=im.naturalHeight,s=Math.min(1,800/Math.max(W,H)),w=Math.max(1,Math.round(W*s)),h=Math.max(1,Math.round(H*s)),c=document.createElement('canvas');c.width=w;c.height=h;let x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);const p=x.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;for(let j=0;j<h;j++)for(let i=0;i<w;i++){if(p[(j*w+i)*4+3]>thr){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}}if(x1<0){res(null);return}
+  const bx=x0/s,by=y0/s,bw=(x1+1-x0)/s,bh=(y1+1-y0)/s,k=Math.min(1,max/Math.max(bw,bh));c.width=Math.max(1,Math.round(bw*k));c.height=Math.max(1,Math.round(bh*k));x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,bx,by,bw,bh,0,0,c.width,c.height);c.toBlob(b=>{res(b?{url:URL.createObjectURL(b),ratio:bw/bh}:null);c.width=c.height=0},'image/png')}catch(e){res(null)}};im.onerror=()=>res(null);im.src=u})}
+document.querySelectorAll('.fwin,#portfolio,#lightbox').forEach(w=>{const b=document.createElement('button');b.className='winclose';b.type='button';b.setAttribute('aria-label','Close');if(w.classList.contains('fwin')){const g=xbar(w.id);b.style.setProperty('--hx',g[0]*100+'%');b.style.setProperty('--hy',g[1]*100+'%')}b.addEventListener('click',e=>{e.stopPropagation();if(w.id==='lightbox')hideLight();else closeAll()});w.append(b)});
 function clearMStyles(){document.querySelectorAll('.fwin').forEach(w=>{const a=w.querySelector('.wintitle'),b=w.querySelector('.folder-content');if(a){a.style.left=a.style.top=a.style.fontSize=''}if(b&&w.id!=='video'){b.style.left=b.style.top=b.style.width=b.style.height=''}});
   const v=$('pdfView');v.style.left=v.style.top=v.style.width=v.style.height='';
+  document.querySelectorAll('.window>.winclose').forEach(b=>{b.style.left=b.style.top=b.style.width=''});
   const nt=$('nTitle');nt.style.left=nt.style.top=nt.style.fontSize='';
   NBTN.forEach((s,i)=>{const b=$('nBtn'+i);b.style.left=s[0]+'%';b.style.top=s[1]+'%';b.style.width=s[2]+'%';b.style.height=s[3]+'%';b.style.fontSize=''});
   const np=document.querySelector('.notes-pane');np.style.left=np.style.top=np.style.width=np.style.height='';$('noteText').style.fontSize=''}
@@ -362,8 +380,9 @@ async function layoutMWindow(id){const win=$(id);if(!win||!isMob())return;const 
   const P=$('pstage'),W=P.clientWidth,H=P.clientHeight;if(W<100||H<100)return;const base=H-64-.12*H,ph=Math.max(220,(isPf?.90:.88)*base),pw=Math.min(.96*W,820),left=(W-pw)/2,top=(H-ph)/2;
   let cv=win.querySelector('canvas.mpanel');if(!cv){cv=document.createElement('canvas');cv.className='mpanel';win.prepend(cv)}
   cv.style.left=left+'px';cv.style.top=top+'px';drawPanel(cv,art,pw,ph);
-  if(isPf){const E=PF_EXTRA*IMG_W,k=pw/(.74*IMG_W+2*E),v=$('pdfView');v.style.left=(left+E*k)+'px';v.style.top=(top+E*k)+'px';v.style.width=(pw-2*E*k)+'px';v.style.height=(ph-2*E*k)+'px';return}
+  if(isPf){const E=PF_EXTRA*IMG_W,k=pw/(.74*IMG_W+2*E),v=$('pdfView');v.style.left=(left+E*k)+'px';v.style.top=(top+E*k)+'px';v.style.width=(pw-2*E*k)+'px';v.style.height=(ph-2*E*k)+'px';const xb=win.querySelector('.winclose');if(xb){xb.style.left='calc('+(left+pw)+'px - .3*var(--xw))';xb.style.top='calc('+top+'px + .3*var(--xw))'}return}
   const k=pw/(art.R-art.L);
+  const xb=win.querySelector('.winclose');if(xb){const g=xbar(id),sz=Math.max(26,Math.min(34,.85*g[2]*IMG_H*k));xb.style.width=sz+'px';xb.style.left=(left+(g[0]*IMG_W-art.L)*k-.8*sz)+'px';xb.style.top=(top+(g[1]*IMG_H-art.T)*k)+'px'}
   if(id==='notes'){const rx=p=>left+(p*IMG_W/100-art.L)*k,ry=p=>top+(p*IMG_H/100-art.T)*k;
     const nt=$('nTitle');nt.style.left=rx(39.8)+'px';nt.style.top=ry(9.3)+'px';nt.style.fontSize=(.024*IMG_W*k)+'px';
     NBTN.forEach((s,i)=>{const b=$('nBtn'+i);b.style.left=rx(s[0])+'px';b.style.top=ry(s[1])+'px';b.style.width=(s[2]*IMG_W/100*k)+'px';b.style.height=(s[3]*IMG_H/100*k)+'px';b.style.fontSize=(.015*IMG_W*k)+'px'});
@@ -414,17 +433,19 @@ const BOOKIMGS=['bgCover','bgPages','bgBack','spineShadow','coverFront','coverBa
 BOOKIMGS.forEach(id=>{const e=$(id);e.addEventListener('error',()=>{e.dataset.ok='';e.classList.remove('show');e.removeAttribute('src')})});
 async function setFirst(img,list,name,matchKey,clean){let u=await firstOf(list);if(!u&&matchKey){const names=await assetNames();const hits=names.filter(n=>MATCH[matchKey](n.toLowerCase())&&langOk(n.toLowerCase()));for(const h of hits){const cand='assets/'+encodeURIComponent(h);if(await probe(cand)){u=cand;break}}}if(u){img.dataset.ok='1';img.src=clean?await cleanedUrl(u):u;console.log(name,'->',u)}else{img.removeAttribute('src');img.dataset.ok='';console.warn(name,'NOT FOUND:',list.slice(0,3).join(', '))}return u}
 (async()=>{const blank=await firstOf(FILES.folderBlank);const src=blank||await firstOf(FILES.folderOld);FOLDER_ART_URL=src;if(src)opaqueBox(src);opaqueBox(NOTES_ART_URL);const art=src?await solidUrl(src):null;document.querySelectorAll('.folderart').forEach(i=>{if(art)i.src=art});if(blank)document.querySelectorAll('.wintitle').forEach(x=>x.classList.add('show'));if(current&&isMob())layoutMWindow(current)})();
+(async()=>{const u=await firstOf(variants('close')),a=u?await cropArt(u,128,320):null;document.querySelectorAll('.winclose').forEach(b=>{if(a){b.style.backgroundImage='url('+a.url+')';b.style.setProperty('--xr',String(a.ratio))}else b.textContent='\u00d7'});if(!a)console.warn('close.png NOT FOUND')})();
 const boxCache={},boxDone={};
 function scanBoxOnce(u){return new Promise(res=>{const im=new Image();im.onload=()=>{const W=im.naturalWidth,H=im.naturalHeight;const full={w:W,h:H,x0:0,y0:0,x1:W,y1:H,guess:true};try{const s=Math.min(1,800/Math.max(W,H));const w=Math.max(1,Math.round(W*s)),h=Math.max(1,Math.round(H*s));const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);const p=x.getImageData(0,0,w,h).data;c.width=c.height=0;let x0=w,y0=h,x1=-1,y1=-1;for(let j=0;j<h;j++)for(let i=0;i<w;i++){if(p[(j*w+i)*4+3]>24){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}}if(x1>=0){res({w:W,h:H,x0:x0/s,y0:y0/s,x1:(x1+1)/s,y1:(y1+1)/s});return}}catch(e){}res(full)};im.onerror=()=>res(null);im.src=u})}
 function opaqueBox(u){if(!boxCache[u]){boxCache[u]=(async()=>{let r=null;for(let i=0;i<4;i++){r=await scanBoxOnce(u);if(!r||!r.guess)return r;await sleep(300*(i+1))}return r})();boxCache[u].then(r=>{boxDone[u]=r})}return boxCache[u]}
 function fitCard(img,box,l,tp,w,h){const sx=w/(box.x1-box.x0),sy=h/(box.y1-box.y0);const s=img.style;s.position='absolute';s.inset='auto';s.transform='none';s.left=(l-box.x0*sx)+'px';s.top=(tp-box.y0*sy)+'px';s.width=(box.w*sx)+'px';s.height=(box.h*sy)+'px'}
 let PANEL_BOX=null;
-function layoutPortfolio(){if(!PANEL_BOX)return;const tb=$('pstage'),W=tb.clientWidth,H=tb.clientHeight,E=PF_EXTRA*W;fitCard($('portfolioArt'),PANEL_BOX,.13*W-E,.134*H-E,.74*W+2*E,.71*H+2*E)}
+function layoutPortfolio(){if(!PANEL_BOX)return;const tb=$('pstage'),W=tb.clientWidth,H=tb.clientHeight,E=PF_EXTRA*W;fitCard($('portfolioArt'),PANEL_BOX,.13*W-E,.134*H-E,.74*W+2*E,.71*H+2*E);const xb=$('portfolio').querySelector('.winclose');if(xb&&!isMob()){xb.style.left='calc('+(.87*W+E)+'px - .3*var(--xw))';xb.style.top='calc('+(.134*H-E)+'px + .3*var(--xw))'}}
 function layoutVeil(){if(!PANEL_BOX)return;const v=$('veil'),r=$('stage').getBoundingClientRect(),s=viewSize(),W=s.W,H=s.H;if(W<50||H<50)return;v.style.left=(-r.left)+'px';v.style.top=(-r.top)+'px';v.style.width=W+'px';v.style.height=H+'px';const ex=.03;['veilA','veilB'].forEach(id=>fitCard($(id),PANEL_BOX,-ex*W,-ex*H,(1+2*ex)*W,(1+2*ex)*H));$('veilB').style.opacity=String(VEIL_B)}
 (async()=>{const u=await firstOf(FILES.portfolioBg);if(!u){console.warn('portfolio-bg.png NOT FOUND');return}PORTFOLIO_URL=u;$('veilA').src=u;$('veilB').src=u;const solid=await solidUrl(u);$('portfolioArt').src=solid;$('lbPanel').src=solid;PANEL_BOX=await opaqueBox(u);layoutPortfolio();layoutVeil();layoutLight();if(current&&isMob())layoutMWindow(current)})();
 async function layoutLight(){const lb=$('lightbox');if(!lb.classList.contains('active')||!PANEL_BOX)return;
   const R=lb.getBoundingClientRect(),F=$('lbFrame').getBoundingClientRect();
   fitCard($('lbPanel'),PANEL_BOX,F.left-R.left,F.top-R.top,F.width,F.height);
+  const xb=lb.querySelector('.winclose');if(xb){xb.style.left='calc('+(F.right-R.left)+'px - .2*var(--xw))';xb.style.top='calc('+(F.top-R.top)+'px + .2*var(--xw))'}
   const A=await opaqueBox('assets/arrow-right.png');
   if(A){const f=(A.x1-A.x0)/A.w;let iw=ARROW_IMG*R.width;if(iw*f>ARROW_MAX*R.width)iw=ARROW_MAX*R.width/f;const k=iw/A.w,gw=(A.x1-A.x0)*k,gh=(A.y1-A.y0)*k;
     const size=(btn,mirror)=>{btn.style.width=gw+'px';btn.style.height=gh+'px';const im=btn.firstElementChild;im.style.width=iw+'px';im.style.height=(A.h*k)+'px';im.style.left=(-(mirror?(A.w-A.x1):A.x0)*k)+'px';im.style.top=(-A.y0*k)+'px'};
