@@ -1,0 +1,59 @@
+<!doctype html>
+<!-- Runs today's canvas functions of the page (legacy.js, copied out of index.html by extract.mjs)
+     and prints what they measure and draw as JSON into <pre id="out">; images as PNG data URLs.
+     Serve the site root over http and open tools/made-check/stand.html; it is done when
+     document.title becomes "done" (or "failed"). -->
+<html><head><meta charset="utf-8"><base href="../../"><title>running</title></head>
+<body><pre id="out"></pre>
+<script>
+const STAND = { later: [], times: {} };
+let MANV = null, MOB_READY = false;
+// Small stand-ins for the page around the copied functions.
+const fakes = {};
+function $(id) {
+  if (!fakes[id]) {
+    const style = { setProperty(k, v) { style[k] = v } };
+    fakes[id] = { id, style, dataset: {}, classList: { add() {}, remove() {}, toggle() {}, contains() { return false } } };
+  }
+  return fakes[id];
+}
+// The page loads the light copy of a drawing when the manifest has one (uiSet / uiCopy).
+function uiSet(im, u) {
+  const m = /^assets\/([^/?#]+)$/.exec(u), e = MANV && MANV.ui && m && MANV.ui[decodeURIComponent(m[1])];
+  im.src = e && e.webp ? 'web/assets/' + m[1] + '.webp' : u;
+}
+function later(f) { STAND.later.push(f) }
+function scheduleRefresh() {}
+const blobToData = u => fetch(u).then(r => r.blob()).then(b => new Promise(res => {
+  const f = new FileReader(); f.onload = () => res(f.result); f.readAsDataURL(b) }));
+const timed = async (name, p) => { const t = performance.now(); const r = await p; STAND.times[name] = Math.round(performance.now() - t); return r };
+async function run() {
+  MANV = await fetch('web/manifest.json').then(r => r.json());
+  await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'tools/made-check/legacy.js'; s.onload = res; s.onerror = rej; document.head.append(s) });
+  const out = { chrome: navigator.userAgent, boxes: {}, panels: {}, solid: {}, icons: {}, noteButtons: [] };
+  const names = Object.keys(MANV.ui).filter(n => /\.png$/i.test(n));
+  for (const n of names) out.boxes[n] = await timed('box ' + n, opaqueBox('assets/' + encodeURIComponent(n)));
+  window.iconEls = ICONS.map(() => ({ d: { style: {} } }));
+  window.mIconEls = ICONS.map(ic => ({ ic, im: { style: {} } }));
+  await timed('buildMobileDesk', buildMobileDesk());
+  out.centers = Object.fromEntries(ICONS.map(ic => [ic.key, ic.cx === undefined ? null : ic.cx]));
+  for (const o of mIconEls) out.icons[o.ic.key] = o.im.src;
+  for (const k of ['notes', 'dock']) { const c = STAND[k]; out[k] = c && { L: c.L, T: c.T, W: c.W, H: c.H, png: c.url } }
+  for (const [n, minY] of [['folder-blank.png', 0], ['portfolio-bg.png', 0], ['4517.png', .58 * IMG_H]]) {
+    const a = await timed('getArt ' + n, getArt('assets/' + n, minY));
+    out.panels[n] = a && { cw: a.cw, ch: a.ch, ya: a.ya, yb: a.yb, L: a.L, T: a.T, R: a.R, B: a.B, png: a.cv.toDataURL('image/png') };
+  }
+  for (const n of ['folder-blank.png', 'portfolio-bg.png']) out.solid[n] = await blobToData(await timed('solidUrl ' + n, solidUrl('assets/' + n)));
+  const x = await timed('cropArt close', cropArt('assets/close.png', 128, 320));
+  out.close = x && { ratio: x.ratio, png: await blobToData(x.url) };
+  const cl = await timed('cleanedUrl', cleanedUrl('assets/fish-bg-pages.png'));
+  out.clean = { png: await blobToData(cl), box: await scanBoxOnce(cl) };
+  await timed('note buttons', Promise.all(STAND.later.map(f => f())));
+  for (let i = 0; i < 200 && [0, 1, 2].some(i => !$('nBtn' + i).style['--selart']); i++) await sleep(50);
+  for (let i = 0; i < 3; i++) { const v = $('nBtn' + i).style['--selart']; out.noteButtons.push(v ? await blobToData(v.slice(4, -1)) : null) }
+  out.times = STAND.times;
+  document.getElementById('out').textContent = JSON.stringify(out);
+  document.title = 'done';
+}
+run().catch(e => { document.getElementById('out').textContent = 'FAILED ' + (e && e.stack || e); document.title = 'failed' });
+</script></body></html>

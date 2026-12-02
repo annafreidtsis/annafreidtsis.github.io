@@ -1,0 +1,132 @@
+{
+ "_about": "The one place for the numbers of the site. Read by tools/gallery.py (it prepares the drawings with them) and, later, by the page. Positions are in units of the desk picture field (stage, 1420 x 1080), unless said otherwise. After a change the GitHub Action rebuilds what depends on it.",
+ "stage": {
+  "_about": "The desk picture field: every drawing of assets/ is fitted (contain, centred) into it. Page: IMG_W, IMG_H.",
+  "width": 1420,
+  "height": 1080
+ },
+ "drawings": {
+  "_about": "Which file of assets/ plays which role: one role, one file. The build stops with an error when a file is missing.",
+  "notes_layer": "4493.png",
+  "icons_layer": "4494.png",
+  "dock_layer": "4495.png",
+  "folder_panel": "folder-blank.png",
+  "portfolio_panel": "portfolio-bg.png",
+  "notes_panel": "4517.png",
+  "close": "close.png",
+  "arrow": "arrow-right.png"
+ },
+ "desk_icons": {
+  "_about": "Folder and book icons on the desk: the clickable box x, y, w, h; ly moves the caption down. Page: ICONS.",
+  "icons": [
+   {"key": "t_photos", "open": "photos", "x": 102, "y": 141, "w": 95, "h": 72},
+   {"key": "t_ideas", "open": "ideas", "x": 102, "y": 312, "w": 95, "h": 72},
+   {"key": "t_vectors", "open": "vectors", "x": 102, "y": 486, "w": 95, "h": 72, "ly": 8},
+   {"key": "t_portfolio", "open": "portfolio", "x": 514, "y": 400, "w": 95, "h": 72},
+   {"key": "t_sketches", "open": "sketches", "x": 1114, "y": 400, "w": 95, "h": 72},
+   {"key": "t_characters", "open": "characters", "x": 103, "y": 682, "w": 95, "h": 72},
+   {"key": "t_brands", "open": "brands", "x": 310, "y": 682, "w": 95, "h": 72},
+   {"key": "t_personal", "open": "personal", "x": 1080, "y": 635, "w": 95, "h": 72},
+   {"key": "ic_fish", "open": "book", "book": "fish", "x": 643, "y": 203, "w": 95, "h": 72},
+   {"key": "ic_monkey", "open": "book", "book": "monkey", "x": 804, "y": 380, "w": 95, "h": 72}
+  ]
+ },
+ "books": {
+  "_about": "The books on the desk. clean: the backings are cleaned (book_clean). backing: cover / pages / back drawing of assets/ (a name, or {ru, en, es} per language, or null). spine: the spine shadow.",
+  "monkey": {
+   "clean": false,
+   "backing": {"cover": null, "pages": "book-bg-pages.png", "back": null},
+   "spine": "book-spine-shadow.png"
+  },
+  "fish": {
+   "clean": true,
+   "backing": {"cover": null, "pages": "fish-bg-pages.png", "back": null},
+   "spine": "fish-spine-shadow.png"
+  }
+ },
+ "build": {
+  "_about": "How tools/gallery.py prepares the drawings of assets/ for the page (what the page used to do on a canvas). The results are in web/manifest.json (ui) and web/assets/made/.",
+  "opaque_box": {
+   "_about": "The visible part of a drawing: pixels more opaque than alpha_over (0-255). Page: scanBoxOnce.",
+   "alpha_over": 24
+  },
+  "icon_centers": {
+   "_about": "The caption is centred under the drawn icon: look this far around the box (margin), at pixels more opaque than alpha_over (0-255); a centre further than max_shift from the box centre is ignored.",
+   "margin": 14,
+   "alpha_over": 40,
+   "max_shift": 35
+  },
+  "phone_desk": {
+   "_about": "Phone desk: icons are cut out of the icons layer with icon_pad around the box (MPAD); the notes card and the dock are cut out of their layers by the visible part plus box_margin source pixels. When the visible part is missing or larger than fallback_if_box_over of the drawing, the fallback box is used: [left, top, right, bottom] as shares of the field (FB_NOTES, FB_DOCK).",
+   "icon_pad": 8,
+   "box_margin": 4,
+   "fallback_if_box_over": 0.6,
+   "notes_fallback": [0.64, 0.085, 0.945, 0.265],
+   "dock_fallback": [0.275, 0.835, 0.8, 0.985]
+  },
+  "panel_alpha": {
+   "_about": "Window panels are made less see-through: the transparency curve [from, to] (0-255), straight lines in between (PANEL_ALPHA). The wide version is at most wide_max_width pixels wide.",
+   "curve": [[0, 0], [79, 204], [134, 230], [255, 255]],
+   "wide_max_width": 2400
+  },
+  "phone_panels": {
+   "_about": "Phone windows: the panel is cut to its visible part, at most max_width wide, and stretched in a smooth band of rows (found on a copy smooth_scan_width wide, rows that differ less than smooth_row_diff). The notes band starts below notes_min_y (share of the field height). Without a band at least band_min_share of the height, a band band_share high from band_start is used. The notes panel keeps its own transparency.",
+   "max_width": 1500,
+   "smooth_scan_width": 240,
+   "smooth_row_diff": 1.5,
+   "notes_min_y": 0.58,
+   "band_min_share": 0.05,
+   "band_start": 0.5,
+   "band_share": 0.12,
+   "band_top_skip": 2,
+   "band_bottom_skip": 1
+  },
+  "close_button": {
+   "_about": "The close cross: cut to pixels more opaque than alpha_over, at most max_size pixels. bar = [x, y, height] of the cross on folder windows as shares of the field (XBAR); gap = space under it (XGAP).",
+   "alpha_over": 128,
+   "max_size": 320,
+   "bar": [0.9172, 0.088, 0.0945],
+   "gap": 0.25
+  },
+  "note_buttons": {
+   "_about": "Shape of the selected note button, taken from the notes panel. rects = [left, top, width, height] in % of the field (NBTN); each is widened by pad_x/pad_y of its size on the left/top and grow_x/grow_y in total; at most max_width pixels; strength = darkness of the highlight (NOTE_SEL). corner = corner sample size (share of the width, at least corner_min px); a button whose colour differs from the paper less than min_contrast gets no shape.",
+   "rects": [[11.3, 18.1, 21.1, 8.8], [11.8, 32.9, 20.3, 9.3], [12.2, 46.9, 20.1, 9.5]],
+   "strength": 0.14,
+   "pad_x": 0.04,
+   "pad_y": 0.12,
+   "grow_x": 1.08,
+   "grow_y": 1.24,
+   "max_width": 640,
+   "corner": 0.02,
+   "corner_min": 2,
+   "centre": [0.4, 0.6],
+   "min_contrast": 60,
+   "ramp": [0.3, 0.5]
+  },
+  "book_clean": {
+   "_about": "Book backings of a book with clean: true (see books) lose the white paper around the book: light pixels (alpha under alpha_under or all colours over light_over) reached from the edge become transparent, plus one more ring of pixels over grow_over. Made at most max_width wide.",
+   "max_width": 1800,
+   "alpha_under": 12,
+   "light_over": 232,
+   "grow_over": 205
+  },
+  "size_ladder": {
+   "_about": "Smaller copies of the big desk and window drawings, so a screen downloads and unpacks only what it shows. Widths in pixels, never wider than the drawing itself; 2082/3123/4164 are 2/5, 3/5, 4/5 of 5205, so a 5205 x 3995 drawing keeps its proportion exactly (other sizes are rounded to the nearest pixel). The page must size a picture by width and height from the manifest, never by naturalWidth of the copy.",
+   "widths": [2082, 3123, 4164],
+   "drawings": [
+    "4493.png",
+    "4494.png",
+    "4495.png",
+    "4517.png",
+    "folder-blank.png",
+    "portfolio-bg.png",
+    "Dlia-perevoda.png",
+    "book-bg-pages.png",
+    "book-spine-shadow.png",
+    "fish-bg-pages.png",
+    "fish-spine-shadow.png",
+    "tap-hint.png"
+   ]
+  }
+ }
+}
