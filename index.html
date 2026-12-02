@@ -73,7 +73,14 @@
           until the page is reloaded, so the second opening of a book is instant (functions openBook, enterBook, setFirst, loadBook).
      (29) VIDEO (YouTube): on-site video playback is removed so the site never downloads video files. Every video in a folder (including the video/ folder) stays in its place as a "Coming soon on YouTube" tile (ru/en/es).
           To connect a YouTube video, add ONE line to the YOUTUBE object in the script with the file path and any YouTube link (youtu.be/..., youtube.com/watch?v=..., /shorts/..., /embed/...), e.g. 'video/Ideo01.mp4': 'https://youtu.be/VIDEO_ID'.
-          When a link is set, the tile shows the YouTube thumbnail and opens the video in the viewer; closing the viewer stops playback. -->
+          When a link is set, the tile shows the YouTube thumbnail and opens the video in the viewer; closing the viewer stops playback.
+
+     (30) OPENED PHOTO SIZE: the photo with its white rounded frame uses the WHOLE SCREEN, not only the middle 4:3 part: it is as big as possible with its proportions kept and stays exactly in the
+          middle of the screen (fitPhoto in the script). Room is kept for the arrows at the sides (the frame never touches them in the wide version) and for the close cross: the cross sits either above
+          the right corner (wide photos) or to the right of the upper corner (tall photos), the script picks the place that gives the bigger photo. A photo is never shown bigger than its real pixel size.
+          Phone: the width stays as before (86% of the screen, the small arrows may touch the frame), only the height limit follows the screen.
+          THE SIZE is ONE number PHOTO_FILL in the script (1 = all the free room; .9 = 10% smaller).
+          A YouTube video in the viewer (the .lbyt frame) is treated like a wide 16:9 photo and follows the same rule. -->
 <style>
 :root{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;font-weight:400;color:#192c33;--note-fs:16px;--photo-r:6px}
 button,input,textarea,select{font-family:inherit;font-weight:inherit}
@@ -492,12 +499,17 @@ let PANEL_BOX=null;
 function layoutPortfolio(){if(!PANEL_BOX)return;const tb=$('pstage'),W=tb.clientWidth,H=tb.clientHeight,E=PF_EXTRA*W;fitCard($('portfolioArt'),PANEL_BOX,.13*W-E,.134*H-E,.74*W+2*E,.71*H+2*E)}
 function layoutVeil(){if(!PANEL_BOX)return;const v=$('veil'),r=$('stage').getBoundingClientRect(),s=viewSize(),W=s.W,H=s.H;if(W<50||H<50)return;v.style.left=(-r.left)+'px';v.style.top=(-r.top)+'px';v.style.width=W+'px';v.style.height=H+'px';const ex=.03;['veilA','veilB'].forEach(id=>fitCard($(id),PANEL_BOX,-ex*W,-ex*H,(1+2*ex)*W,(1+2*ex)*H));$('veilB').style.opacity=String(VEIL_B)}
 (async()=>{const u=await firstOf(FILES.portfolioBg);if(!u){console.warn('portfolio-bg.png NOT FOUND');return}PORTFOLIO_URL=u;$('veilA').src=u;$('veilB').src=u;const solid=await solidUrl(u);$('portfolioArt').src=solid;$('lbPanel').src=solid;$('bookPanelImg').src=solid;PANEL_BOX=await opaqueBox(u);layoutPortfolio();layoutVeil();layoutLight();layoutClose();layoutBookPanel();if(current&&isMob())layoutMWindow(current)})();
+const PHOTO_FILL=1;
 async function layoutLight(){const lb=$('lightbox');if(!lb.classList.contains('active')||!PANEL_BOX)return;
+  await sizeArrows($('lightPrev'),$('lightNext'),lb.getBoundingClientRect().width);fitPhoto(lb);
   const R=lb.getBoundingClientRect(),F=$('lbFrame').getBoundingClientRect();
   fitCard($('lbPanel'),PANEL_BOX,F.left-R.left,F.top-R.top,F.width,F.height);
   placeClose(lb.querySelector('.winclose'),F);
-  await sizeArrows($('lightPrev'),$('lightNext'),R.width);
   lb.classList.add('ready')}
+function fitPhoto(lb){const im=$('lightImg'),yt=$('lbFrame').querySelector('.lbyt'),nw=yt?16:im.naturalWidth,nh=yt?9:im.naturalHeight,x=lb.querySelector('.winclose');if(!nw||!nh||!x.offsetWidth)return;
+  const V=viewSize(),pad=parseFloat(getComputedStyle($('lbFrame')).paddingTop)||0,w=x.offsetWidth,h=x.offsetHeight,g=XGAP*w,m=Math.max(4,.12*w),e=g+m,P=$('lightPrev').getBoundingClientRect(),N=$('lightNext').getBoundingClientRect();
+  const mx=isMob()?.07*V.W-pad:Math.max(P.right,V.W-N.left)+g,fit=(W,H)=>{W=Math.max(1,W*PHOTO_FILL-2*pad);H=Math.max(1,H*PHOTO_FILL-2*pad);return{W,H,k:Math.min(W/nw,H/nh)}};
+  const a=fit(V.W-2*mx,V.H-2*(h+g+m)),b=fit(V.W-2*Math.max(mx,w+e),V.H-2*e),c=b.k>a.k?b:a;if(yt){yt.style.width=Math.min(c.W,c.H*16/9)+'px';yt.style.maxWidth=yt.style.maxHeight='none'}else{im.style.maxWidth=c.W+'px';im.style.maxHeight=c.H+'px'}}
 async function sizeArrows(prev,next,W){const A=await opaqueBox('assets/arrow-right.png');
   if(A){const f=(A.x1-A.x0)/A.w;let iw=ARROW_IMG*W;if(iw*f>ARROW_MAX*W)iw=ARROW_MAX*W/f;const k=iw/A.w,gw=(A.x1-A.x0)*k,gh=(A.y1-A.y0)*k;
     const size=(btn,mirror)=>{btn.style.width=gw+'px';btn.style.height=gh+'px';const im=btn.firstElementChild;im.style.width=iw+'px';im.style.height=(A.h*k)+'px';im.style.left=(-(mirror?(A.w-A.x1):A.x0)*k)+'px';im.style.top=(-A.y0*k)+'px'};
