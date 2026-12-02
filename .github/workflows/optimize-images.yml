@@ -13,6 +13,12 @@ on:
       - 'web/**'
       - 'thumbs/**'
       - 'img/**'
+      - 'js/**'
+      - 'css/**'
+      - 'og/**'
+      - '**.md'
+      - 'robots.txt'
+      - 'sitemap.xml'
   workflow_dispatch:
 
 permissions:

@@ -30,7 +30,7 @@ Camera rotation is applied and all other metadata (EXIF, GPS) is left out.
 Only new or changed originals are processed (the manifest remembers a hash of each one),
 and copies of deleted originals are removed. The same script runs on this Mac and in the
 GitHub Action ".github/workflows/optimize-images.yml" after every upload.
-Folders = every folder in the site root except assets, img, web, thumbs, tools.
+Folders = every folder in the site root except assets, img, web, thumbs, tools, js, css, data, og.
 Everything inside web/<folder>/ and thumbs/<folder>/ belongs to this script: a file there
 without an original is removed. Files directly in web/ and thumbs/ are left alone.
 The drawings in assets/ are never resized or cropped here (the page measures them);
@@ -61,7 +61,8 @@ MANIFEST = os.path.join(ROOT, WEB, "manifest.json")
 
 # Bump when anything below changes the produced files: every picture is then rebuilt.
 SETTINGS = 1
-SKIP_FOLDERS = {"assets", "img", WEB, THUMBS, "tools", "node_modules"}
+# Folders of the site itself (code, data, link-preview picture), never picture folders.
+SKIP_FOLDERS = {"assets", "img", WEB, THUMBS, "tools", "node_modules", "js", "css", "data", "og"}
 PIC_EXT = {".jpg", ".jpeg", ".png", ".webp"}
 PLAIN_EXT = {".gif", ".avif", ".svg"}
 VIDEO_EXT = {".mp4", ".m4v", ".mov", ".webm", ".ogv"}
