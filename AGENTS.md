@@ -4,7 +4,8 @@ Portfolio site of the illustrator Anna Freidtsis, served by GitHub Pages from `m
 
 ## How the site is made
 
-- `index.html` is the whole page: markup, the `<style>` in `<head>` and one `<script>` at the end of `<body>`.
+- `index.html` is the markup. The styles are `css/site.css`, the script is `js/site.js` (a classic script at the end of `<body>`).
+- GitHub Pages lets browsers keep any file for 10 minutes. When you change `css/site.css` or `js/site.js`, raise the number in `?v=N` where `index.html` links it, so the page and its script always come from the same version.
 - The page is a drawn desk (layers `assets/4493.png`, `4494.png`, `4495.png` over the background `img/desk-bg/`). Icons open windows: picture folders, the portfolio, the notes, two books.
 - Picture folders are plain folders in the site root (`illustrationes/`, `photos/`, `sketches/`, `book/`, `book-fish/`, `pages/` ...). The drawings of the site itself are in `assets/`.
 - `RULES.md` holds the numbered rules of how the site must look and behave, each with the place in the code. Read it before changing behaviour, and update the rule in the same commit.

@@ -3,7 +3,7 @@
 These rules used to be the comment at the top of `index.html`. They are moved here word for word, with the same numbers.
 Under each rule: where it lives in the code. Where a rule did not match the code, the text is corrected and the change is noted under "Corrected".
 
-Words used below: "the script" is the `<script>` at the end of `index.html`, "the styles" is the `<style>` in its `<head>`, "markup" is its HTML.
+Words used below: "the script" is `js/site.js`, "the styles" is `css/site.css`, "markup" is the HTML of `index.html`.
 When you change what a rule describes, change the rule here in the same commit.
 
 ## (1)
