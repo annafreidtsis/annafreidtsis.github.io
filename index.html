@@ -26,7 +26,12 @@
      (16) The main frame can never scroll (overflow: clip + a scroll reset), and the book buttons lose the focus after a tap: a tap can no longer shift the whole picture.
      (17) Phone version: every opened window (folders, portfolio, notes) with the half-transparent panel is centered VERTICALLY on the screen (layoutMWindow: top = (H - panel height) / 2).
      (18) VEIL: while ANY window is open (class "inwin" on #tablet) the desktop is covered by a veil = the half-transparent portfolio background (assets/portfolio-bg), stretched over the whole screen. It sits inside .stage (z-index 9): above the desktop but below the windows.
-          A tap on the veil (anywhere outside the open window) closes the window. THE STRENGTH of the veil is ONE number in the css rule ".tablet.inwin .veil{opacity:.33}" (1 = strongest, 0 = invisible). It is now 3 times weaker than the first version (.33). Make it even weaker, e.g. .15, if needed. -->
+          A tap on the veil (anywhere outside the open window) closes the window. THE STRENGTH of the veil is ONE number in the css rule ".tablet.inwin .veil{opacity:.33}" (1 = strongest, 0 = invisible). It is now 3 times weaker than the first version (.33). Make it even weaker, e.g. .15, if needed.
+     (19) WINDOW PANELS ARE LESS SEE-THROUGH than the pictures they are drawn from, so the desktop behind an open window no longer competes with its content. The half-transparent panel pictures
+          (assets/folder-blank for the folder windows, assets/portfolio-bg for the portfolio window and the frame of an opened photo) are NOT changed: the script re-maps their transparency once after loading
+          (solidUrl for the wide version, solidify inside getArt for the phone panels). THE STRENGTH is the list PANEL_ALPHA in the script = pairs [alpha in the picture, alpha shown], 0 = invisible, 255 = solid:
+          the window body 79 -> 204 (31% -> 80% solid), the title bar 134 -> 230 (52% -> 90%); values in between are interpolated, so soft edges stay soft. To make the windows even more solid raise 204 and 230.
+          The veil and the notes window (already solid) are not affected. -->
 <style>
 :root{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;font-weight:400;color:#192c33;--note-fs:16px}
 button,input,textarea,select{font-family:inherit;font-weight:inherit}
@@ -319,6 +324,11 @@ async function buildMobileDesk(){
  }catch(e){console.warn('phone desktop failed',e)}}
 let FOLDER_ART_URL=null,PORTFOLIO_URL=null;
 const NOTES_ART_URL='assets/4517.png';
+const PANEL_ALPHA=[[0,0],[79,204],[134,230],[255,255]];
+const ALPHA_LUT=(()=>{const t=new Uint8ClampedArray(256);for(let k=1;k<PANEL_ALPHA.length;k++){const[a0,b0]=PANEL_ALPHA[k-1],[a1,b1]=PANEL_ALPHA[k];for(let a=a0;a<=a1;a++)t[a]=Math.round(b0+(b1-b0)*(a-a0)/(a1-a0))}return t})();
+function solidify(c){const x=c.getContext('2d',{willReadFrequently:true}),d=x.getImageData(0,0,c.width,c.height),p=d.data;for(let i=3;i<p.length;i+=4)p[i]=ALPHA_LUT[p[i]];x.putImageData(d,0,0)}
+const solidCache={};
+function solidUrl(u){if(!solidCache[u])solidCache[u]=new Promise(resolve=>{const im=new Image();im.onload=()=>{try{const sc=Math.min(1,2400/im.naturalWidth),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*sc);c.height=Math.round(im.naturalHeight*sc);const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);solidify(c);c.toBlob(b=>{resolve(b?URL.createObjectURL(b):u);c.width=c.height=0},'image/png')}catch(e){resolve(u)}};im.onerror=()=>resolve(u);im.src=u});return solidCache[u]}
 const ARTS={};
 function getArt(url,minStageY){const key=url+'|'+(minStageY||0);if(!ARTS[key])ARTS[key]=(async()=>{const im=await loadIm(url);if(!im)return null;const box=await opaqueBox(url);if(!box)return null;
   const bw=box.x1-box.x0,bh=box.y1-box.y0,sc=Math.min(1,1500/bw),cw=Math.max(2,Math.round(bw*sc)),ch=Math.max(2,Math.round(bh*sc));
@@ -330,6 +340,7 @@ function getArt(url,minStageY){const key=url+'|'+(minStageY||0);if(!ARTS[key])AR
   const rowMin=minStageY?Math.max(0,Math.min(ch-2,Math.round((minStageY-T)/(B-T)*ch))):0;
   let best=[0,0],y=rowMin;while(y<ch-1){if(rd[y]<1.5){let y2=y;while(y2<ch-1&&rd[y2]<1.5)y2++;if(y2-y>best[1]-best[0])best=[y,y2];y=y2}else y++}
   let ya=best[0]+2,yb=best[1]-1;if(yb-ya<ch*0.05){ya=Math.max(rowMin,Math.round(ch*.5));yb=Math.min(ch-2,ya+Math.round(ch*.12))}
+  if(url!==NOTES_ART_URL){try{solidify(cv)}catch(e){}}
   return{cv,cw,ch,ya,yb,L,T,R,B}})();return ARTS[key]}
 function drawPanel(cv,art,pw,ph){const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.round(pw*dpr);cv.height=Math.round(ph*dpr);cv.style.width=pw+'px';cv.style.height=ph+'px';const g=cv.getContext('2d');g.imageSmoothingQuality='high';const sc=cv.width/art.cw,topH=art.ya*sc,botH=(art.ch-art.yb)*sc,midH=Math.max(2,cv.height-topH-botH);
   g.drawImage(art.cv,0,0,art.cw,art.ya,0,0,cv.width,topH);g.drawImage(art.cv,0,art.ya,art.cw,art.yb-art.ya,0,topH,cv.width,midH);g.drawImage(art.cv,0,art.yb,art.cw,art.ch-art.yb,0,topH+midH,cv.width,botH)}
@@ -395,7 +406,7 @@ function assetNames(){if(!assetListPromise)assetListPromise=(async()=>{try{const
 const BOOKIMGS=['bgCover','bgPages','bgBack','spineShadow','coverFront','coverBack','tapHint'];
 BOOKIMGS.forEach(id=>{const e=$(id);e.addEventListener('error',()=>{e.dataset.ok='';e.classList.remove('show');e.removeAttribute('src')})});
 async function setFirst(img,list,name,matchKey,clean){let u=await firstOf(list);if(!u&&matchKey){const names=await assetNames();const hits=names.filter(n=>MATCH[matchKey](n.toLowerCase())&&langOk(n.toLowerCase()));for(const h of hits){const cand='assets/'+encodeURIComponent(h);if(await probe(cand)){u=cand;break}}}if(u){img.dataset.ok='1';img.src=clean?await cleanedUrl(u):u;console.log(name,'->',u)}else{img.removeAttribute('src');img.dataset.ok='';console.warn(name,'NOT FOUND:',list.slice(0,3).join(', '))}return u}
-(async()=>{const blank=await firstOf(FILES.folderBlank);const src=blank||await firstOf(FILES.folderOld);FOLDER_ART_URL=src;document.querySelectorAll('.folderart').forEach(i=>{if(src)i.src=src});if(blank)document.querySelectorAll('.wintitle').forEach(x=>x.classList.add('show'));if(current&&isMob())layoutMWindow(current)})();
+(async()=>{const blank=await firstOf(FILES.folderBlank);const src=blank||await firstOf(FILES.folderOld);FOLDER_ART_URL=src;const art=src?await solidUrl(src):null;document.querySelectorAll('.folderart').forEach(i=>{if(art)i.src=art});if(blank)document.querySelectorAll('.wintitle').forEach(x=>x.classList.add('show'));if(current&&isMob())layoutMWindow(current)})();
 const boxCache={};
 function scanBoxOnce(u){return new Promise(res=>{const im=new Image();im.onload=()=>{const W=im.naturalWidth,H=im.naturalHeight;const full={w:W,h:H,x0:0,y0:0,x1:W,y1:H,guess:true};try{const s=Math.min(1,800/Math.max(W,H));const w=Math.max(1,Math.round(W*s)),h=Math.max(1,Math.round(H*s));const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);const p=x.getImageData(0,0,w,h).data;c.width=c.height=0;let x0=w,y0=h,x1=-1,y1=-1;for(let j=0;j<h;j++)for(let i=0;i<w;i++){if(p[(j*w+i)*4+3]>24){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}}if(x1>=0){res({w:W,h:H,x0:x0/s,y0:y0/s,x1:(x1+1)/s,y1:(y1+1)/s});return}}catch(e){}res(full)};im.onerror=()=>res(null);im.src=u})}
 function opaqueBox(u){if(!boxCache[u])boxCache[u]=(async()=>{let r=null;for(let i=0;i<4;i++){r=await scanBoxOnce(u);if(!r||!r.guess)return r;await sleep(300*(i+1))}return r})();return boxCache[u]}
@@ -403,7 +414,7 @@ function fitCard(img,box,l,tp,w,h){const sx=w/(box.x1-box.x0),sy=h/(box.y1-box.y
 let PANEL_BOX=null;
 function layoutPortfolio(){if(!PANEL_BOX)return;const tb=$('pstage'),W=tb.clientWidth,H=tb.clientHeight,E=PF_EXTRA*W;fitCard($('portfolioArt'),PANEL_BOX,.13*W-E,.134*H-E,.74*W+2*E,.71*H+2*E)}
 function layoutVeil(){if(!PANEL_BOX)return;const v=$('veil'),r=$('stage').getBoundingClientRect(),s=viewSize(),W=s.W,H=s.H;if(W<50||H<50)return;v.style.left=(-r.left)+'px';v.style.top=(-r.top)+'px';v.style.width=W+'px';v.style.height=H+'px';const ex=.03;['veilA','veilB'].forEach(id=>fitCard($(id),PANEL_BOX,-ex*W,-ex*H,(1+2*ex)*W,(1+2*ex)*H));$('veilB').style.opacity=String(VEIL_B)}
-(async()=>{const u=await firstOf(FILES.portfolioBg);if(!u){console.warn('portfolio-bg.png NOT FOUND');return}PORTFOLIO_URL=u;$('portfolioArt').src=u;$('lbPanel').src=u;$('veilA').src=u;$('veilB').src=u;PANEL_BOX=await opaqueBox(u);layoutPortfolio();layoutVeil();layoutLight();if(current&&isMob())layoutMWindow(current)})();
+(async()=>{const u=await firstOf(FILES.portfolioBg);if(!u){console.warn('portfolio-bg.png NOT FOUND');return}PORTFOLIO_URL=u;$('veilA').src=u;$('veilB').src=u;const solid=await solidUrl(u);$('portfolioArt').src=solid;$('lbPanel').src=solid;PANEL_BOX=await opaqueBox(u);layoutPortfolio();layoutVeil();layoutLight();if(current&&isMob())layoutMWindow(current)})();
 async function layoutLight(){const lb=$('lightbox');if(!lb.classList.contains('active')||!PANEL_BOX)return;
   const R=lb.getBoundingClientRect(),F=$('lbFrame').getBoundingClientRect();
   fitCard($('lbPanel'),PANEL_BOX,F.left-R.left,F.top-R.top,F.width,F.height);
