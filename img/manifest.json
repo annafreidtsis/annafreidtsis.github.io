@@ -1,4 +1,39 @@
 {
+ "desk-bg": {
+  "alpha": false,
+  "color": "#3f5a62",
+  "files": {
+   "avif": {
+    "1280": 20221,
+    "1920": 32594,
+    "2560": 48345,
+    "3840": 94855,
+    "640": 9176,
+    "960": 14683
+   },
+   "jpg": {
+    "1920": 108789
+   },
+   "webp": {
+    "1280": 24346,
+    "1920": 41952,
+    "2560": 64600,
+    "3840": 131232,
+    "640": 9510,
+    "960": 16624
+   }
+  },
+  "height": 2625,
+  "lqip": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAADwAwCdASogABAAPu1mq04ppaQiMAgBMB2JZgC7H8AJWnfDg/gMLudAAP76+1bc3H/22hkc8V5sTiwi2tX4LO560695PE+ZTpuWFfX58fjv5+WDheAg/7G9wZgHPfIEaEb657FMzVjjqqJQaQAAAA==",
+  "original": {
+   "date": "2026-12-02",
+   "file": "desk-bg/2026-12-02_desk-bg_v1.tiff",
+   "received_as": "Fon.tiff",
+   "sha256": "444a783cbe615f72ba8f5c2a4cffdb135f0a366375d1ac057566b9719f2ffdaa",
+   "version": "1"
+  },
+  "width": 5212
+ },
  "favicon": {
   "color": "#f3fffc",
   "crop": [

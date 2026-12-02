@@ -60,7 +60,13 @@
      (25) The two covers (#coverFront, #coverBack, all books and languages) have the same rounded corners as an opened photo: ONE knob --photo-r (6px) in :root, used by .lbphoto and .cover.
           All cover pictures are opaque to their edges, so the css radius really cuts the corners. The inner pages and the page-turn animation stay square.
      (26) SITE ICON (favicon): the pencil drawn by Anna. The original has a big empty transparent frame, so it is NOT used directly: tools/img.py favicon <original> cuts the frame off and writes
-          favicon.ico (site root) + img/favicon/ (32 and 192 px, and apple-touch-icon.png for phones). To change the icon run that command with the new drawing; the <link> tags in <head> stay the same. -->
+          favicon.ico (site root) + img/favicon/ (32 and 192 px, and apple-touch-icon.png for phones). To change the icon run that command with the new drawing; the <link> tags in <head> stay the same.
+     (27) DESKTOP BACKGROUND = the long picture (5212x2625). It is NOT one big file: tools/img.py add <original> --id desk-bg made the set img/desk-bg/ (the same picture 640 ... 3840 px wide, as AVIF and WebP,
+          plus one JPG for old browsers) and the browser takes the smallest file that is sharp enough for the screen (<picture class="desk"> at the top of <body>). Until it arrives a tiny blurred copy
+          (inside the css rule ".desk") is shown instead of a dark screen. SCALE: the picture always fills the screen (cover); as it is long, on usual screens its height = the screen height, the same scale
+          as the desktop icons, and only the sides are cut. WHAT IS IN THE MIDDLE: ONE number --bgfx in the css rule ".desk" (.6 = the point at 60% of the picture width stands in the middle of the screen,
+          the same place as in the old short background; .5 = the exact middle). The picture never leaves an empty strip. On very wide screens the top (water) is cut, not the bottom.
+          To change the background run the command again with the new original (same --id desk-bg). The old file assets/4492.jpg is not used any more. -->
 <style>
 :root{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;font-weight:400;color:#192c33;--note-fs:16px;--photo-r:6px}
 button,input,textarea,select{font-family:inherit;font-weight:inherit}
@@ -68,9 +74,11 @@ button,input,textarea,select{font-family:inherit;font-weight:inherit}
 .tablet button,.tablet a,.tablet img,.tablet div{outline:none!important}
 .tablet button:focus,.tablet button:focus-visible,.tablet button:active{outline:none!important;box-shadow:none}
 .tablet button{-webkit-appearance:none;appearance:none}
-body{margin:0;background:#0a0e14;min-height:100vh;min-height:100dvh;overflow:hidden}
-.tablet{position:relative;width:100vw;height:100vh;height:100dvh;border:0;border-radius:0;box-shadow:none;overflow:hidden;overflow:clip;background:#0a0e14;user-select:none;-webkit-user-select:none}
-.desk{position:absolute;inset:0;background:url('assets/4492.jpg') center center/cover no-repeat}
+body{margin:0;background:#3f5a62;min-height:100vh;min-height:100dvh;overflow:hidden}
+.tablet{position:relative;width:100vw;height:100vh;height:100dvh;border:0;border-radius:0;box-shadow:none;overflow:hidden;overflow:clip;background:#3f5a62;user-select:none;-webkit-user-select:none}
+.desk{position:absolute;inset:0;overflow:hidden;--bgfx:.6;--bgw:max(100vw,calc(100vh*5212/2625));--bgw:max(100vw,calc(100dvh*5212/2625));--bgdx:clamp(calc((100vw - var(--bgw))/2),calc((.5 - var(--bgfx))*var(--bgw)),calc((var(--bgw) - 100vw)/2));
+  background:#3f5a62 url('data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAADwAwCdASogABAAPu1mq04ppaQiMAgBMB2JZgC7H8AJWnfDg/gMLudAAP76+1bc3H/22hkc8V5sTiwi2tX4LO560695PE+ZTpuWFfX58fjv5+WDheAg/7G9wZgHPfIEaEb657FMzVjjqqJQaQAAAA==') calc(50% + var(--bgdx)) 100%/cover no-repeat}
+.desk img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:calc(50% + var(--bgdx)) 100%;display:block;border:0;pointer-events:none}
 .stage,.pstage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100vw,calc(100dvh*1420/1080));aspect-ratio:1420/1080;container-type:inline-size}
 .stage{z-index:8;pointer-events:none}
 .stage>*{pointer-events:auto}
@@ -192,7 +200,11 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 </head>
 <body>
 <div class="tablet" id="tablet">
-<div class="desk"></div>
+<picture class="desk">
+<source type="image/avif" srcset="img/desk-bg/desk-bg-640.avif 640w, img/desk-bg/desk-bg-960.avif 960w, img/desk-bg/desk-bg-1280.avif 1280w, img/desk-bg/desk-bg-1920.avif 1920w, img/desk-bg/desk-bg-2560.avif 2560w, img/desk-bg/desk-bg-3840.avif 3840w" sizes="max(100vw, calc(100vh * 1.9855))">
+<source type="image/webp" srcset="img/desk-bg/desk-bg-640.webp 640w, img/desk-bg/desk-bg-960.webp 960w, img/desk-bg/desk-bg-1280.webp 1280w, img/desk-bg/desk-bg-1920.webp 1920w, img/desk-bg/desk-bg-2560.webp 2560w, img/desk-bg/desk-bg-3840.webp 3840w" sizes="max(100vw, calc(100vh * 1.9855))">
+<img src="img/desk-bg/desk-bg-1920.jpg" width="5212" height="2625" alt="" decoding="async" fetchpriority="high">
+</picture>
 <div class="mhome" id="mhome"><div class="mfit" id="mfit"><div class="minner" id="minner">
 <div class="mnotes" id="mNotes" data-open="notes" data-rows="0.38,0.62,0.86"><span class="mtext mtitle" id="mTitle" style="left:20%;top:14%"></span><span class="mtext mitem" id="mItem0" style="left:8%;top:38%"></span><span class="mtext mitem" id="mItem1" style="left:8%;top:62%"></span><span class="mtext mitem" id="mItem2" style="left:8%;top:86%"></span></div>
 <div class="mgrid" id="mGrid"></div>
