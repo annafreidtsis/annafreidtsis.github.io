@@ -2292,9 +2292,15 @@ async function loadBook(token) {
   const hit = pageCache[ck];
   if (hit) {
     if (token === loadToken) {
-      bookOrig = hit.orig;
-      bookPages = hit.pages;
       pageRatio = hit.ratio;
+      if (hit.items) {
+        // Manifest book: pick the page copies again for this screen.
+        bookItems = hit.items;
+        bookPick();
+      } else {
+        bookOrig = hit.orig;
+        bookPages = hit.pages;
+      }
     }
     return;
   }
@@ -2312,6 +2318,8 @@ async function loadBook(token) {
       if (im && token === loadToken)
         pageRatio = im.naturalHeight / im.naturalWidth;
     }
+    if (token === loadToken && pageRatio)
+      pageCache[ck] = { items: list, ratio: pageRatio };
     return;
   }
   bookOrig = {};
