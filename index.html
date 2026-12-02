@@ -43,7 +43,7 @@
           (b) windows without a free title bar (the notes - their yellow bar is taken by drawings; the portfolio; an opened photo; the books) carry the cross OUTSIDE, to the right of and above the upper right corner, so it never
               covers the content or the drawings (placeClose). The distance from the window is ONE number XGAP in the script (.25 = a quarter of the cross width). Near the screen edge the cross is pushed back inside
               the screen: on phones it therefore sits above the right end of the window.
-              Outside the window the cross lies on the desktop, which can be light there (the notes icon), so it gets a soft dark shadow (css rule "#notes .winclose,#portfolio .winclose,#book .winclose,.lightbox .winclose") to stay visible on any background.
+              The cross is shown exactly as drawn, with no shadow or other effects (like the photo arrows).
               THE BOOK: the cross follows what is shown (bookRect): the white panel around a cover, the drawn book backing when the book is open; turning pages does not move it.
           SIZE: ONE css number "--xw" on .pstage (4.2cqw = 4.2% of the stage width in the wide version; 26-34 px on phones). If assets/close is missing, a plain "x" character is shown instead.
      (23) BOOK ARROWS: the open book has the SAME arrows as an opened photo (assets/arrow-right.png, mirrored for "back"), drawn by the same code (sizeArrows) with the same size knobs ARROW_IMG / ARROW_MAX,
@@ -175,7 +175,6 @@ body.debug .hotspot{outline:2px dashed #ff0!important;background:#ffff0033}
 .pstage,#book{--xw:4.2cqw}
 .mob-on .pstage,.mob-on #book{--xw:clamp(26px,8cqw,34px)}
 .fwin:not(#notes) .winclose{left:calc(var(--hx) - .8*var(--xw));top:var(--hy)}
-#notes .winclose,#portfolio .winclose,#book .winclose,.lightbox .winclose{filter:drop-shadow(0 .03em .09em rgba(16,30,36,.55)) drop-shadow(0 0 .02em rgba(16,30,36,.5))}
 .lightbox .winclose{visibility:hidden;z-index:3}
 .lightbox.ready .winclose{visibility:visible}
 .tablet.lbopen .window.active{visibility:hidden}
