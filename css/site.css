@@ -167,13 +167,9 @@ body {
   position: relative;
   flex: none;
   width: calc(var(--u) * var(--home-notes-w));
-  aspect-ratio: 2.2;
   margin-bottom: calc(var(--u) * var(--home-notes-gap));
   cursor: pointer;
   container-type: inline-size;
-  background-position: center;
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
 }
 .mtext {
   position: absolute;
@@ -183,12 +179,8 @@ body {
   transform: translateY(-50%);
 }
 .mtitle {
-  font-size: 5cqw;
   font-weight: 500;
   color: #5b4a00;
-}
-.mitem {
-  font-size: 4cqw;
 }
 .mgrid {
   flex: 1 1 0;
@@ -257,10 +249,6 @@ body {
   position: relative;
   flex: none;
   width: calc(var(--u) * 90);
-  aspect-ratio: 5;
-  background-position: center;
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
 }
 .mdock button {
   position: absolute;
