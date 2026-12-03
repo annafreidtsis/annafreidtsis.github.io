@@ -267,15 +267,24 @@ block("start", [
 const deskBg = html.match(
   /<picture class="desk">\s*<source type="image\/avif" srcset="([^"]+)" sizes="([^"]+)">/,
 );
+// The desk drawings: a width ladder each (manifest ui[n].desk, the widest is the original), drawn with
+// object-fit: contain in .stage (1420:1080), so the drawn width is the stage height times their own ratio.
+const LAYERS = [DR.notes_layer, DR.icons_layer, DR.dock_layer];
+const layerSet = (n) => need(UI[n]?.desk, "desk width ladder (desk) of " + n);
+const layerSizes = (set) => {
+  const { w, h } = set.at(-1),
+    sh = site.stage.height / site.stage.width;
+  return `min(${+((sh * w * 100) / h).toFixed(3)}vw, ${+((w * 100) / h).toFixed(3)}vh)`;
+};
 if (!deskBg)
   throw new Error(
     '<picture class="desk"> with an avif <source> not found in index.html',
   );
 block("preload", [
   `<link rel="preload" as="image" type="image/avif" imagesrcset="${deskBg[1]}" imagesizes="${deskBg[2]}" fetchpriority="high">`,
-  ...[DR.notes_layer, DR.icons_layer, DR.dock_layer].map(
+  ...LAYERS.map(
     (n) =>
-      `<link rel="preload" as="image" href="web/assets/${n}.webp" media="${deskMedia}" fetchpriority="high">`,
+      `<link rel="preload" as="image" type="image/avif" imagesrcset="${srcset(layerSet(n), "avif")}" imagesizes="${layerSizes(layerSet(n))}" media="${deskMedia}" fetchpriority="high">`,
   ),
   ...[
     [nSet, nSizes],
@@ -285,8 +294,9 @@ block("preload", [
       `<link rel="preload" as="image" type="image/avif" imagesrcset="${srcset(set, "avif")}" imagesizes="${sizes}" media="${media}" fetchpriority="high">`,
   ),
 ]);
-// The desk drawings. On the phone the <source> gives an empty picture instead, so nothing is downloaded.
-// When a drawing has come, its words may show (css/site.css: html.wait-art).
+// The desk drawings. On the phone the first <source> gives an empty picture instead, so nothing is downloaded.
+// When a drawing has come, its words may show (css/site.css: html.wait-art). If no file of the
+// ladder comes, onerror drops the ladder and takes the original from assets/.
 const GIF =
   "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
 const ART = {
@@ -296,10 +306,11 @@ const ART = {
 };
 block(
   "layers",
-  [DR.notes_layer, DR.icons_layer, DR.dock_layer].map(
-    (n) =>
-      `<picture><source media="${media}" srcset="${GIF}"><img class="layer" src="web/assets/${n}.webp" alt="" fetchpriority="high" onload="this.closest('.homeD').classList.add('${ART[n]}')" onerror="this.onerror=null;this.src='assets/${n}'"></picture>`,
-  ),
+  LAYERS.map((n) => {
+    const set = layerSet(n),
+      sizes = layerSizes(set);
+    return `<picture><source media="${media}" srcset="${GIF}"><source type="image/avif" srcset="${srcset(set, "avif")}" sizes="${sizes}"><img class="layer" src="${set[0].webp}" srcset="${srcset(set, "webp")}" sizes="${sizes}" alt="" fetchpriority="high" onload="this.closest('.homeD').classList.add('${ART[n]}')" onerror="var i=this;i.onerror=null;i.parentNode.querySelectorAll('source').forEach(function(s){s.remove()});i.removeAttribute('srcset');i.src='assets/${n}'"></picture>`;
+  }),
 );
 // The folder windows, one for each item of kind "folder"; the scripts fill them.
 block(
