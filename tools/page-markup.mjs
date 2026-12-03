@@ -1,6 +1,7 @@
 // Writes the generated parts of index.html from data/site.json, data/texts.json and web/manifest.json:
 // - "start": a tiny script in <head> that turns the phone layout on (html.mob-on, rule site.phone.media)
 //   before the first drawing, and makes the desk labels wait for their drawing (html.wait-art, at most 4 s);
+//   without scripts a <noscript> style shows the phone desk by the same rule;
 // - "preload": the pictures of the first frame of the phone, before the data and the modules;
 // - "layers": the desk drawings; on the phone they are an empty picture, so the phone does not download them;
 // - "site": the page part of data/site.json (no build.*, no _about) as <script type="application/json" id="site">,
@@ -214,9 +215,11 @@ block("phone", [
   "</div>",
 ]);
 // The start script: the same rule as js/layout/mode.js, before the first drawing.
+// Without scripts the same rule shows the phone desk by CSS alone: it is all plain markup.
 const media = site.phone.media;
 block("start", [
   `<script>(function(d){d.classList.toggle("mob-on",matchMedia(${JSON.stringify(media)}).matches);d.classList.add("wait-art");setTimeout(function(){d.classList.remove("wait-art")},4000)})(document.documentElement)</script>`,
+  `<noscript><style>@media ${media}{.homeD{display:none}.mhome{display:block}}</style></noscript>`,
 ]);
 // The phone first frame: the notes card and the dock are CSS backgrounds, found late without a preload.
 block(
