@@ -1,5 +1,5 @@
 // Writes the generated parts of index.html from data/site.json, data/texts.json and web/manifest.json:
-// - "start": a tiny script in <head> that turns the phone layout on (html.mob-on, rule site.phone.media)
+// - "start": a tiny script in <head> that turns the phone layout on (html.mob-on when site.phone.desk_media does not match)
 //   before the first drawing, and makes the desk labels wait for their drawing (html.wait-art, at most 4 s);
 //   without scripts a <noscript> style shows the phone desk by the same rule;
 // - "preload": the pictures of the first frame of the phone, before the data and the modules;
@@ -240,23 +240,37 @@ block("phone", [
 ]);
 // The start script: the same rule as js/layout/mode.js, before the first drawing.
 // Without scripts the same rule shows the phone desk by CSS alone: it is all plain markup.
-const media = site.phone.media;
+const deskMedia = site.phone.desk_media,
+  media = "not all and " + deskMedia;
 block("start", [
   `<script>(function(d){d.classList.toggle("mob-on",matchMedia(${JSON.stringify(media)}).matches);d.classList.add("wait-art");setTimeout(function(){d.classList.remove("wait-art")},4000)})(document.documentElement)</script>`,
   `<noscript><style>@media ${media}{.homeD{display:none}.mhome{display:block}}</style></noscript>`,
 ]);
-// The phone first frame: the notes card and the dock, the same avif width and sizes as their <picture>,
-// so the browser takes the preloaded file. Browsers without avif skip the preload and take webp.
-block(
-  "preload",
-  [
+// The pictures of the first frame, in <head> before the data and the modules, so they are asked for first:
+// the desk background (the same avif srcset and sizes as <picture class="desk">), then the desk drawings
+// (desk only), then the phone notes card and dock (phone only, the same avif widths and sizes as their
+// <picture>). The browser takes the preloaded file; browsers without avif skip these and take webp.
+const deskBg = html.match(
+  /<picture class="desk">\s*<source type="image\/avif" srcset="([^"]+)" sizes="([^"]+)">/,
+);
+if (!deskBg)
+  throw new Error(
+    '<picture class="desk"> with an avif <source> not found in index.html',
+  );
+block("preload", [
+  `<link rel="preload" as="image" type="image/avif" imagesrcset="${deskBg[1]}" imagesizes="${deskBg[2]}" fetchpriority="high">`,
+  ...[DR.notes_layer, DR.icons_layer, DR.dock_layer].map(
+    (n) =>
+      `<link rel="preload" as="image" href="web/assets/${n}.webp" media="${deskMedia}" fetchpriority="high">`,
+  ),
+  ...[
     [nSet, nSizes],
     [dSet, dSizes],
   ].map(
     ([set, sizes]) =>
       `<link rel="preload" as="image" type="image/avif" imagesrcset="${srcset(set, "avif")}" imagesizes="${sizes}" media="${media}" fetchpriority="high">`,
   ),
-);
+]);
 // The desk drawings. On the phone the <source> gives an empty picture instead, so nothing is downloaded.
 // When a drawing has come, its words may show (css/site.css: html.wait-art).
 const GIF =

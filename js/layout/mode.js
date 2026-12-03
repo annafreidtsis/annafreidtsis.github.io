@@ -27,10 +27,11 @@ export const viewSize = () => {
   const r = $("tablet").getBoundingClientRect();
   return { W: r.width, H: r.height };
 };
-// The phone layout rule (data/site.json phone.media). The start script in index.html uses the same
-// rule for the first drawing; here it is checked again on every resize and turn of the screen.
-const PHONE = matchMedia(SITE.phone.media);
-const wantMobile = () => PHONE.matches;
+// The phone layout is on when the wide desk rule (data/site.json phone.desk_media) is not. The start
+// script in index.html uses the same rule for the first drawing; here it is checked again on every
+// resize and turn of the screen.
+const DESK = matchMedia(SITE.phone.desk_media);
+const wantMobile = () => !DESK.matches;
 export const isMob = () =>
   document.documentElement.classList.contains("mob-on");
 function updateMode() {
