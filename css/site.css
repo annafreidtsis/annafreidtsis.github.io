@@ -604,12 +604,9 @@ body.debug .hotspot {
   color: #1f5f99;
   text-decoration: underline;
 }
+/* Its place on the desk comes from windows.portfolio.view in data/site.json (tools/page-markup.mjs). */
 .pdf-view {
   position: absolute;
-  left: 13%;
-  top: 13.4%;
-  width: 74%;
-  height: 71%;
   z-index: 15;
   background: transparent;
   overflow-y: auto;

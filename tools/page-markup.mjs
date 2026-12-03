@@ -367,6 +367,7 @@ block("layout", [
   ...win.notes.tabs.map((b, i) => rule(`#nBtn${i}`, boxStyle(b))),
   rule(".notes-pane", boxStyle(win.notes.pane)),
   rule(".note-text", `font-size:${cqw(win.notes.text_font)}`),
+  rule(".pdf-view", boxStyle(win.portfolio.view)),
   "</style>",
 ]);
 // The notes card words (desk card, phone card, notes window buttons).
