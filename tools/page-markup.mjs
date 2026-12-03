@@ -1,9 +1,11 @@
-// Writes the desk icons, their labels, the phone desk tiles and the notes card words
-// into index.html as plain markup with the English words, so they show before any script runs.
-// The scripts then only find these elements and put in the words of the chosen language.
-// Source of truth: ICONS in js/ui/desktop.js, MCELLS and the tile sizes in js/ui/phone-desk.js, the en words in data/texts.json.
-// Run after changing any of them:  node tools/desk-markup.mjs        (writes index.html)
-//                                  node tools/desk-markup.mjs --check (exit 1 if index.html is not up to date)
+// Writes the generated parts of index.html from data/site.json and data/texts.json:
+// - "site": the page part of data/site.json (no build.*, no _about) as <script type="application/json" id="site">,
+//   read by js/core/data.js while the modules load, so the page never waits for it;
+// - the desk icons, their labels, the phone desk tiles and the notes card words as plain markup
+//   with the English words, so they show before any script runs (the scripts only find them and translate).
+// The same input always gives the same output. The GitHub Action runs it after every change of data/.
+// Run after changing data/site.json or data/texts.json:  node tools/page-markup.mjs
+// Check that index.html is up to date:                   node tools/page-markup.mjs --check
 import fs from "fs";
 
 const read = (f) => fs.readFileSync(new URL("../" + f, import.meta.url), "utf8");
@@ -13,11 +15,12 @@ function constOf(src, name) {
   if (!m) throw new Error(`const ${name} not found`);
   return Function(`return (${m[1]});`)();
 }
-const desk = read("js/ui/desktop.js"),
-  phone = read("js/ui/phone-desk.js");
-const IMG_W = constOf(desk, "IMG_W"),
-  IMG_H = constOf(desk, "IMG_H"),
-  ICONS = constOf(desk, "ICONS");
+const site = JSON.parse(read("data/site.json"));
+const IMG_W = site.stage.width,
+  IMG_H = site.stage.height,
+  ICONS = site.desk_icons.icons;
+// Not moved to data/site.json yet: still read from the script.
+const phone = read("js/ui/phone-desk.js");
 const MCELLS = constOf(phone, "MCELLS"),
   F = constOf(phone, "F"),
   TILE_K = constOf(phone, "TILE_K"),
@@ -45,11 +48,18 @@ const cells = MCELLS.map((mc) => {
 });
 
 let html = read("index.html");
+// A generated part sits between <!-- page-markup:NAME ... --> and <!-- /page-markup:NAME -->.
+const NOTE = "generated from data/site.json and data/texts.json by tools/page-markup.mjs, do not edit by hand";
 const block = (name, lines) => {
-  const re = new RegExp(`(<!-- desk-markup:${name} -->)[\\s\\S]*?(<!-- /desk-markup:${name} -->)`);
-  if (!re.test(html)) throw new Error(`markers desk-markup:${name} not found in index.html`);
-  html = html.replace(re, (_, a, b) => a + "\n" + lines.join("\n") + "\n" + b);
+  const re = new RegExp(`<!-- page-markup:${name}\\b[^>]*-->[\\s\\S]*?<!-- /page-markup:${name} -->`);
+  if (!re.test(html)) throw new Error(`markers page-markup:${name} not found in index.html`);
+  html = html.replace(re, () => `<!-- page-markup:${name}: ${NOTE} -->\n` + lines.join("\n") + `\n<!-- /page-markup:${name} -->`);
 };
+// The page part of site.json: every section but build, without the _about notes.
+const strip = (v) =>
+  Array.isArray(v) ? v.map(strip) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).filter(([k]) => k !== "_about").map(([k, x]) => [k, strip(x)])) : v;
+const pageSite = strip(Object.fromEntries(Object.entries(site).filter(([k]) => k !== "build")));
+block("site", [`<script type="application/json" id="site">${JSON.stringify(pageSite).replace(/</g, "\\u003c")}</script>`]);
 block("icons", icons);
 block("phone", cells);
 // The notes card words (desk card, phone card, notes window buttons).
@@ -63,11 +73,11 @@ for (let i = 0; i < 3; i++) for (const p of ["wItem", "mItem", "nBtn"]) text(p +
 
 if (process.argv.includes("--check")) {
   if (html !== read("index.html")) {
-    console.error("index.html is not up to date: run node tools/desk-markup.mjs");
+    console.error("index.html is not up to date: run node tools/page-markup.mjs");
     process.exit(1);
   }
-  console.log("desk markup: up to date");
+  console.log("page markup: up to date");
 } else {
   fs.writeFileSync(new URL("../index.html", import.meta.url), html);
-  console.log(`desk markup: ${icons.length} icons, ${cells.length} phone tiles written`);
+  console.log(`page markup: ${icons.length} icons, ${cells.length} phone tiles written`);
 }

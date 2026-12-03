@@ -8,7 +8,7 @@ import { labelOf, phoneLabel } from "../core/i18n.js?v=5";
 import { on } from "../core/events.js?v=5";
 
 const F = 0.1937;
-// TILE_K: tile size; used by tools/desk-markup.mjs for the tiles in index.html.
+// TILE_K: tile size; used by tools/page-markup.mjs for the tiles in index.html.
 const TILE_K = 1.45;
 const NOTES_U = 96;
 const ROW_U = 34;
@@ -30,7 +30,7 @@ const MCELLS = [
 ];
 export let MOB_READY = false;
 export const mIconEls = [];
-// The tiles are plain markup in index.html (tools/desk-markup.mjs writes them from MCELLS),
+// The tiles are plain markup in index.html (tools/page-markup.mjs writes them from MCELLS),
 // so they show before the scripts run. Here we only find them, in MCELLS order.
 (function findMobileGrid() {
   const cells = $("mGrid").querySelectorAll(".mcell");

@@ -1,35 +1,17 @@
 // The wide desk: icons, captions, contact buttons.
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
 import { $ } from "../core/dom.js?v=5";
+import { SITE } from "../core/data.js?v=5";
 import { uiEntry } from "../media/manifest.js?v=5";
 import { labelOf } from "../core/i18n.js?v=5";
 import { on } from "../core/events.js?v=5";
 
 const INSTA_URL = "https://www.instagram.com/anna.freidtsis/";
-export const IMG_W = 1420;
-export const IMG_H = 1080;
-export const ICONS = [
-  { key: "t_photos", open: "photos", x: 102, y: 141, w: 95, h: 72 },
-  { key: "t_ideas", open: "ideas", x: 102, y: 312, w: 95, h: 72 },
-  { key: "t_vectors", open: "vectors", x: 102, y: 486, w: 95, h: 72, ly: 8 },
-  { key: "t_portfolio", open: "portfolio", x: 514, y: 400, w: 95, h: 72 },
-  { key: "t_sketches", open: "sketches", x: 1114, y: 400, w: 95, h: 72 },
-  { key: "t_characters", open: "characters", x: 103, y: 682, w: 95, h: 72 },
-  { key: "t_brands", open: "brands", x: 310, y: 682, w: 95, h: 72 },
-  { key: "t_personal", open: "personal", x: 1080, y: 635, w: 95, h: 72 },
-  { key: "ic_fish", open: "book", book: "fish", x: 643, y: 203, w: 95, h: 72 },
-  {
-    key: "ic_monkey",
-    open: "book",
-    book: "monkey",
-    x: 804,
-    y: 380,
-    w: 95,
-    h: 72,
-  },
-];
+export const IMG_W = SITE.stage.width;
+export const IMG_H = SITE.stage.height;
+export const ICONS = SITE.desk_icons.icons;
 export const iconEls = [];
-// The icon buttons and labels are plain markup in index.html (tools/desk-markup.mjs writes them
+// The icon buttons and labels are plain markup in index.html (tools/page-markup.mjs writes them
 // from ICONS), so they show before the scripts run. Here we only find them, in ICONS order.
 (function findIcons() {
   const L = $("iconLayer"),

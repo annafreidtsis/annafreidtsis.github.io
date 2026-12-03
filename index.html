@@ -32,6 +32,9 @@
 <!-- Data the script fetches at start; the URLs must be the same as in the fetch() calls, or the file comes twice. -->
 <link rel="preload" href="data/texts.json" as="fetch" crossorigin>
 <link rel="preload" href="web/manifest.json" as="fetch" crossorigin>
+<!-- page-markup:site: generated from data/site.json and data/texts.json by tools/page-markup.mjs, do not edit by hand -->
+<script type="application/json" id="site">{"stage":{"width":1420,"height":1080},"drawings":{"notes_layer":"4493.png","icons_layer":"4494.png","dock_layer":"4495.png","folder_panel":"folder-blank.png","portfolio_panel":"portfolio-bg.png","notes_panel":"4517.png","close":"close.png","arrow":"arrow-right.png"},"desk_icons":{"icons":[{"key":"t_photos","open":"photos","x":102,"y":141,"w":95,"h":72},{"key":"t_ideas","open":"ideas","x":102,"y":312,"w":95,"h":72},{"key":"t_vectors","open":"vectors","x":102,"y":486,"w":95,"h":72,"ly":8},{"key":"t_portfolio","open":"portfolio","x":514,"y":400,"w":95,"h":72},{"key":"t_sketches","open":"sketches","x":1114,"y":400,"w":95,"h":72},{"key":"t_characters","open":"characters","x":103,"y":682,"w":95,"h":72},{"key":"t_brands","open":"brands","x":310,"y":682,"w":95,"h":72},{"key":"t_personal","open":"personal","x":1080,"y":635,"w":95,"h":72},{"key":"ic_fish","open":"book","book":"fish","x":643,"y":203,"w":95,"h":72},{"key":"ic_monkey","open":"book","book":"monkey","x":804,"y":380,"w":95,"h":72}]},"books":{"monkey":{"clean":false,"backing":{"cover":null,"pages":"book-bg-pages.png","back":null},"spine":"book-spine-shadow.png"},"fish":{"clean":true,"backing":{"cover":null,"pages":"fish-bg-pages.png","back":null},"spine":"fish-spine-shadow.png"}}}</script>
+<!-- /page-markup:site -->
 <!-- The script: ES modules, all listed here so the browser fetches them at once, next to the styles. A module runs only after the page is parsed. -->
 <link rel="modulepreload" href="js/core/dom.js?v=5">
 <link rel="modulepreload" href="js/core/events.js?v=5">
@@ -41,6 +44,7 @@
 <link rel="modulepreload" href="js/media/asset.js?v=5">
 <link rel="modulepreload" href="js/media/manifest.js?v=5">
 <link rel="modulepreload" href="js/core/later.js?v=5">
+<link rel="modulepreload" href="js/core/data.js?v=5">
 <link rel="modulepreload" href="js/ui/desktop.js?v=5">
 <link rel="modulepreload" href="js/ui/notes.js?v=5">
 <link rel="modulepreload" href="js/media/canvas.js?v=5">
@@ -73,7 +77,7 @@
 </picture>
 <div class="mhome" id="mhome"><div class="mfit" id="mfit"><div class="minner" id="minner">
 <div class="mnotes" id="mNotes" data-open="notes" data-rows="0.38,0.62,0.86"><span class="mtext mtitle" id="mTitle" style="left:20%;top:14%">Notes</span><span class="mtext mitem" id="mItem0" style="left:8%;top:38%">New price list</span><span class="mtext mitem" id="mItem1" style="left:8%;top:62%">Draft letter to a publisher</span><span class="mtext mitem" id="mItem2" style="left:8%;top:86%">Agency</span></div>
-<div class="mgrid" id="mGrid"><!-- desk-markup:phone -->
+<div class="mgrid" id="mGrid"><!-- page-markup:phone: generated from data/site.json and data/texts.json by tools/page-markup.mjs, do not edit by hand -->
 <div class="mcell" role="button" data-open="photos" style="--c:1;--r:1" title="Photos"><img alt="" draggable="false" style="width:calc(var(--u)*31.176015000000003);aspect-ratio:111/88"><div class="mlab">Photos</div></div>
 <div class="mcell" role="button" data-open="portfolio" style="--c:2;--r:1" title="PORTFOLIO"><img alt="" draggable="false" style="width:calc(var(--u)*31.176015000000003);aspect-ratio:111/88"><div class="mlab">PORTFOLIO</div></div>
 <div class="mcell" role="button" data-open="ideas" style="--c:1;--r:2" title="Illustrations"><img alt="" draggable="false" style="width:calc(var(--u)*31.176015000000003);aspect-ratio:111/88"><div class="mlab">Illustrations</div></div>
@@ -87,7 +91,7 @@ needs a publisher</div></div>
 <div class="mcell" role="button" data-open="characters" style="--c:1;--r:4" title="Characters"><img alt="" draggable="false" style="width:calc(var(--u)*31.176015000000003);aspect-ratio:111/88"><div class="mlab">Characters</div></div>
 <div class="mcell" role="button" data-open="brands" style="--c:2;--r:4" title="Book ideas"><img alt="" draggable="false" style="width:calc(var(--u)*31.176015000000003);aspect-ratio:111/88"><div class="mlab">Book ideas</div></div>
 <div class="mcell" role="button" data-open="personal" style="--c:3;--r:4" title="Personal"><img alt="" draggable="false" style="width:calc(var(--u)*31.176015000000003);aspect-ratio:111/88"><div class="mlab">Personal</div></div>
-<!-- /desk-markup:phone --></div>
+<!-- /page-markup:phone --></div>
 <div class="mdock" id="mDock">
 <button id="mWa" title="WhatsApp" style="left:5%;width:12%"></button>
 <button id="mMail" title="Email" style="left:20%;width:12%"></button>
@@ -101,7 +105,7 @@ needs a publisher</div></div>
 <img class="layer" src="web/assets/4493.png.webp" alt="" fetchpriority="high" onerror="this.onerror=null;this.src='assets/4493.png'">
 <img class="layer" src="web/assets/4494.png.webp" alt="" fetchpriority="high" onerror="this.onerror=null;this.src='assets/4494.png'">
 <img class="layer" src="web/assets/4495.png.webp" alt="" fetchpriority="high" onerror="this.onerror=null;this.src='assets/4495.png'">
-<div id="iconLayer"><!-- desk-markup:icons -->
+<div id="iconLayer"><!-- page-markup:icons: generated from data/site.json and data/texts.json by tools/page-markup.mjs, do not edit by hand -->
 <button class="hotspot" data-open="photos" style="left:7.183098591549296%;top:13.055555555555557%;width:6.690140845070422%;height:6.666666666666667%" title="Photos"></button><div class="iconlabel" style="left:10.528169014084506%;top:20.09259259259259%">Photos</div>
 <button class="hotspot" data-open="ideas" style="left:7.183098591549296%;top:28.888888888888886%;width:6.690140845070422%;height:6.666666666666667%" title="Illustrations"></button><div class="iconlabel" style="left:10.528169014084506%;top:35.92592592592593%">Illustrations</div>
 <button class="hotspot" data-open="vectors" style="left:7.183098591549296%;top:45%;width:6.690140845070422%;height:6.666666666666667%" title="Vector illustrations"></button><div class="iconlabel" style="left:10.528169014084506%;top:52.77777777777778%">Vector
@@ -113,7 +117,7 @@ illustrations</div>
 <button class="hotspot" data-open="personal" style="left:76.05633802816901%;top:58.79629629629629%;width:6.690140845070422%;height:6.666666666666667%" title="Personal"></button><div class="iconlabel" style="left:79.40140845070422%;top:65.83333333333333%">Personal</div>
 <button class="hotspot" data-open="book" data-book="fish" style="left:45.28169014084507%;top:18.796296296296298%;width:6.690140845070422%;height:6.666666666666667%" title="The fish book needs a publisher"></button><div class="iconlabel" style="left:48.62676056338028%;top:25.833333333333336%">The fish book needs a publisher</div>
 <button class="hotspot" data-open="book" data-book="monkey" style="left:56.61971830985916%;top:35.18518518518518%;width:6.690140845070422%;height:6.666666666666667%" title="The monkey book needs a publisher"></button><div class="iconlabel" style="left:59.96478873239437%;top:42.22222222222222%">The monkey book needs a publisher</div>
-<!-- /desk-markup:icons --></div>
+<!-- /page-markup:icons --></div>
 <div class="wtext wtitle" id="wTitle" style="left:71.8%;top:10.9%">Notes</div>
 <div class="wtext witem" id="wItem0" style="left:68.8%;top:14.7%">New price list</div>
 <div class="wtext witem" id="wItem1" style="left:68.8%;top:19.1%">Draft letter to a publisher</div>
