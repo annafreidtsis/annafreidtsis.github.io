@@ -252,11 +252,12 @@ block("phone", [
 ]);
 // The start script: the same rule as js/layout/mode.js, before the first drawing.
 // Without scripts the same rule shows the phone desk by CSS alone: it is all plain markup.
+// "html" makes these rules win over css/site.css, which comes later in the page.
 const deskMedia = site.phone.desk_media,
   media = "not all and " + deskMedia;
 block("start", [
   `<script>(function(d){d.classList.toggle("mob-on",matchMedia(${JSON.stringify(media)}).matches);d.classList.add("wait-art");setTimeout(function(){d.classList.remove("wait-art")},4000)})(document.documentElement)</script>`,
-  `<noscript><style>@media ${media}{.homeD{display:none}.mhome{display:block}}</style></noscript>`,
+  `<noscript><style>@media ${media}{html .homeD{display:none}html .mhome{display:block}}</style></noscript>`,
 ]);
 // The pictures of the first frame, in <head> before the data and the modules, so they are asked for first:
 // the desk background (the same avif srcset and sizes as <picture class="desk">), then the desk drawings
