@@ -7,7 +7,7 @@ import { IMG_H, IMG_W } from "../ui/desktop.js?v=5";
 import { MOB_READY, fitMobile } from "../ui/phone-desk.js?v=5";
 import { PF_EXTRA, PORTFOLIO_URL, layoutPortfolio } from "../ui/portfolio.js?v=5";
 import { NBTN, NOTES_ART_URL } from "../ui/notes.js?v=5";
-import { drawPanel, getArt } from "../media/canvas.js?v=5";
+import { uiEntry } from "../media/manifest.js?v=5";
 import { layoutBookPanel, setBookH } from "../ui/book.js?v=5";
 import { upgradePics } from "../media/pic.js?v=5";
 
@@ -58,6 +58,29 @@ function clearMStyles() {
   np.style.left = np.style.top = np.style.width = np.style.height = "";
   $("noteText").style.fontSize = "";
 }
+// The phone window panel: the file tools/gallery.py made (manifest
+// ui[name].panel). Rows ya..yb of it are the plain band that stretches.
+async function panelArt(url) {
+  const e = await uiEntry(url),
+    p = e && e.panel;
+  if (!p) return null;
+  const [L, T, R, B] = p.rect;
+  return { ...p, L, T, R, B };
+}
+// Top and bottom of the panel keep their shape, the band between them
+// stretches to the height ph (border-image does what the canvas did).
+function showPanel(pn, art, pw, ph) {
+  const k = pw / art.w,
+    topH = art.ya * k,
+    botH = (art.h - art.yb) * k,
+    s = pn.style;
+  s.boxSizing = "border-box";
+  s.width = pw + "px";
+  s.height = Math.max(ph, topH + botH + 1) + "px";
+  s.borderStyle = "solid";
+  s.borderWidth = `${topH}px 0 ${botH}px 0`;
+  s.borderImage = `url("${art.src}") ${art.ya} 0 ${art.h - art.yb} 0 fill / ${topH}px 0 ${botH}px 0 stretch`;
+}
 export async function layoutMWindow(id) {
   const win = $(id);
   if (!win || !isMob()) return;
@@ -69,7 +92,7 @@ export async function layoutMWindow(id) {
       ? NOTES_ART_URL
       : FOLDER_ART_URL;
   if (!url) return;
-  const art = await getArt(url, id === "notes" ? 0.58 * IMG_H : 0);
+  const art = await panelArt(url);
   if (!art || !isMob() || current !== id) return;
   const P = $("pstage"),
     W = P.clientWidth,
@@ -80,15 +103,15 @@ export async function layoutMWindow(id) {
     pw = Math.min(0.96 * W, 820),
     left = (W - pw) / 2,
     top = (H - ph) / 2;
-  let cv = win.querySelector("canvas.mpanel");
-  if (!cv) {
-    cv = document.createElement("canvas");
-    cv.className = "mpanel";
-    win.prepend(cv);
+  let pn = win.querySelector(".mpanel");
+  if (!pn) {
+    pn = document.createElement("div");
+    pn.className = "mpanel";
+    win.prepend(pn);
   }
-  cv.style.left = left + "px";
-  cv.style.top = top + "px";
-  drawPanel(cv, art, pw, ph);
+  pn.style.left = left + "px";
+  pn.style.top = top + "px";
+  showPanel(pn, art, pw, ph);
   if (isPf) {
     const E = PF_EXTRA * IMG_W,
       k = pw / (0.74 * IMG_W + 2 * E),

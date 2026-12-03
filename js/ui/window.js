@@ -173,8 +173,8 @@ function panelRect(id) {
   const w = $(id);
   if (!w || id === "book") return null;
   if (isMob()) {
-    const c = w.querySelector("canvas.mpanel");
-    return c && c.width ? c.getBoundingClientRect() : null;
+    const c = w.querySelector(".mpanel");
+    return c && c.style.width ? c.getBoundingClientRect() : null;
   }
   const r = $("pstage").getBoundingClientRect();
   if (id === "portfolio") {
