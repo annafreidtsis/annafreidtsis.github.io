@@ -122,7 +122,7 @@ onClick("#nBtn0, #nBtn1, #nBtn2", (e, b) => {
 function openWin(id, bk) {
   runLater();
   clearFlip();
-  hideLight();
+  hideLight(false);
   document
     .querySelectorAll(".window")
     .forEach((w) => w.classList.remove("active"));
@@ -147,10 +147,10 @@ export function closeAll() {
     .querySelectorAll(".window")
     .forEach((w) => w.classList.remove("active"));
   $("tablet").classList.remove("inwin");
-  hideLight();
+  const light = hideLight(false);
   $("langMenu").classList.remove("active");
   current = null;
-  clearAddress();
+  clearAddress(light ? 1 : 0);
 }
 // The address of the open window: #photos (a folder), #portfolio, #book-fish, #notes-2 (the tab).
 // A link with it opens the window, "back" closes it. A window opened by a click adds one history
@@ -183,13 +183,29 @@ function setAddress() {
   if (winOfAddress()) history.replaceState(history.state, "", h);
   else history.pushState({ win: 1 }, "", h);
 }
-function clearAddress() {
-  if (byAddress || !winOfAddress()) return;
+// extra: the open picture had its own entry on top (lightbox.js), step back over it too.
+let dropAfterBack = false;
+const dropAddress = () =>
+  history.replaceState(null, "", location.pathname + location.search);
+function clearAddress(extra = 0) {
+  if (byAddress) return;
+  if (!winOfAddress()) {
+    if (extra) history.go(-extra);
+    return;
+  }
   // Our own entry: step back to the page without it. A window that came with the link: drop
   // only the address, "back" would leave the site.
-  if (history.state && history.state.win) history.back();
-  else history.replaceState(null, "", location.pathname + location.search);
+  if (history.state && history.state.win) history.go(-1 - extra);
+  else if (extra) {
+    dropAfterBack = true;
+    history.go(-extra);
+  } else dropAddress();
 }
+addEventListener("popstate", () => {
+  if (!dropAfterBack) return;
+  dropAfterBack = false;
+  dropAddress();
+});
 // The windows have the ids of their addresses, and the browser may scroll their (clipped) boxes
 // to show them; the page itself never scrolls, so this puts it back.
 function unscroll() {

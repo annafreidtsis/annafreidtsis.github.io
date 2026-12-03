@@ -147,11 +147,23 @@ function clearYt() {
     .querySelectorAll(".lbyt")
     .forEach((e) => e.remove());
 }
-export function hideLight() {
+// "Back" closes the open picture first: opening it adds one history entry with the same address
+// (state.light). Closing it with the cross or Esc steps back over that entry (step); closeAll
+// does the step itself together with the window's own entry, so it passes false and gets
+// whether there was such an entry.
+export function hideLight(step = true) {
+  const lb = $("lightbox"),
+    own = lb.classList.contains("active") && !!history.state?.light;
   clearYt();
-  $("lightbox").classList.remove("active", "ready");
+  lb.classList.remove("active", "ready");
   $("tablet").classList.remove("lbopen");
+  if (own && step) history.back();
+  return own;
 }
+addEventListener("popstate", () => {
+  if (!history.state?.light && $("lightbox").classList.contains("active"))
+    hideLight(false);
+});
 onClick("#lightbox", (e) => {
   if (e.target.closest(".arrow") || e.target.closest(".lbframe")) return;
   closeAll();
@@ -197,6 +209,8 @@ function showItem() {
 export function showLight(arr, i) {
   lightItems = arr;
   photoIndex = i;
+  if (!$("lightbox").classList.contains("active"))
+    history.pushState({ ...history.state, light: 1 }, "");
   $("lightbox").classList.remove("ready");
   $("lightbox").classList.add("active");
   $("tablet").classList.add("lbopen");
