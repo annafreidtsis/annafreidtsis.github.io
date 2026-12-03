@@ -1015,12 +1015,16 @@ body.debug .hotspot {
   line-height: 1.4;
 }
 /* A file the site needs did not load (js/core/fail.js). Above everything, at the bottom center. */
+/* At the top: the dock with the contact links stays free, they still work when loading failed. */
 .load-error {
   position: fixed;
   z-index: 100;
   left: 50%;
-  bottom: 24px;
+  top: max(16px, calc(env(safe-area-inset-top) + 8px));
   transform: translateX(-50%);
+  max-width: calc(100vw - 24px);
+  box-sizing: border-box;
+  white-space: nowrap;
   display: flex;
   align-items: center;
   gap: 12px;
