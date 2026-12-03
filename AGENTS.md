@@ -24,7 +24,7 @@ Portfolio site of the illustrator Anna Freidtsis, served by GitHub Pages from `m
 - All words of the site (ru / en / es) are in `data/texts.json`: `ui` (labels and messages), `phone_labels` (desk labels with their own line break on phones), `notes` (the notes window). A missing word falls back to en. The file has no `?v=N`: after a change visitors see the new words within about 10 minutes. The page does not wait for this file: it draws at once and puts the words in when they arrive. `applyLang` then sends the event "lang" with `{ changed }` (`js/core/events.js`); each part puts in its own words, and open folders or the book are drawn again only when the language really changed. Short words in generated markup carry `data-t="key"` and are set by `applyLang` itself. If the file does not load (one more try after 1.5 s), `js/core/fail.js` shows the card "Could not load the site. Reload"; other loaders use the same card.
 - Contacts: `WA_URL`, `MAIL_URL`, `INSTA_URL` in the script.
 - Folder icon to folder name: `FOLDER_DIRS`. Books and their covers by language: `BOOKS`, `getBook` (rule 14).
-- YouTube links for videos: `YOUTUBE` (rule 29).
+- YouTube links for videos: `youtube` in `data/site.json` (rule 29).
 - Sizes, gaps and strengths are named knobs listed in `RULES.md` (`PANEL_ALPHA`, `PHOTO_FILL`, `BOOK_FILL`, `XGAP`, `--xw`, `--lbpad` ...). Some numbers are written twice, in the styles and in the script; `RULES.md` says which, change both.
 - Do not change without a reason agreed with the owner: the page-turn animation (rule 15), the real-box zoom of the book without a css transform (rules 13, 31), the book geometry numbers `BOOKS.*.geo`, the phone desk size formula `fitMobile` (rule 3) and the css math of `.desk` (rule 27).
 

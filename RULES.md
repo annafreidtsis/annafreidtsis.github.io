@@ -192,9 +192,9 @@ Where in the code: script: `openBook`, `enterBook`, `setFirst`, `loadBook`, `fir
 
 ## (29)
 
-VIDEO (YouTube): on-site video playback is removed so the site never downloads video files. Every video in a folder (including the video/ folder) stays in its place as a "Coming soon on YouTube" tile (ru/en/es). To connect a YouTube video, add ONE line to the YOUTUBE object in the script with the file path and any YouTube link (youtu.be/..., youtube.com/watch?v=..., /shorts/..., /embed/...), e.g. 'video/Ideo01.mp4': 'https://youtu.be/VIDEO_ID'. When a link is set, the tile shows the YouTube thumbnail and opens the video in the viewer; closing the viewer stops playback.
+VIDEO (YouTube): on-site video playback is removed so the site never downloads video files. Every video in a folder (including the video/ folder) stays in its place as a "Coming soon on YouTube" tile (ru/en/es). To connect a YouTube video, add ONE line to the youtube section of data/site.json with the file path and any YouTube link (youtu.be/..., youtube.com/watch?v=..., /shorts/..., /embed/...), e.g. "video/Ideo01.mp4": "https://youtu.be/VIDEO_ID", then run node tools/page-markup.mjs. When a link is set, the tile shows the YouTube thumbnail and opens the video in the viewer; closing the viewer stops playback.
 
-Where in the code: script: `YOUTUBE`, `ytFor`, `renderFolder` (the tiles), `hideLight` (stops playback).
+Where in the code: data: `youtube` in `data/site.json` (then `node tools/page-markup.mjs`); script: `YOUTUBE`, `ytFor`, `renderFolder` (the tiles), `hideLight` (stops playback).
 
 ## (30)
 

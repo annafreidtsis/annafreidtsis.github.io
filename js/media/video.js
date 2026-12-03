@@ -1,9 +1,9 @@
 // YouTube links of the videos.
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
+import { SITE } from "../core/data.js?v=5";
 
-export const YOUTUBE = {
-  /* 'photos/IMG_4112.mov':'https://youtu.be/VIDEO_ID', 'video/Ideo01.mp4':'https://youtu.be/VIDEO_ID' */
-};
+// data/site.json youtube: "<folder>/<file>" -> YouTube link.
+export const YOUTUBE = SITE.youtube || {};
 function ytId(u) {
   if (!u) return null;
   const s = String(u).trim(),

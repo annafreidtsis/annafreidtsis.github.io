@@ -38,6 +38,9 @@
   "email": "mailto:freidtsisart@gmail.com",
   "instagram": "https://www.instagram.com/anna.freidtsis/"
  },
+ "youtube": {
+  "_about": "Videos shown from YouTube: \"<folder>/<file>\": \"https://youtu.be/VIDEO_ID\" (a file of the folder or a new tile), for example \"video/Ideo01.mp4\": \"https://youtu.be/VIDEO_ID\". Page only."
+ },
  "dock": {
   "_about": "The buttons on the dock of the desk, in order: the clickable box x, y, w, h. The phone dock puts the same buttons on its cut-out of the dock layer (only x and w are used there). Page only.",
   "buttons": [
