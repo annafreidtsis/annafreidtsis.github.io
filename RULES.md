@@ -122,7 +122,9 @@ Where in the code: script: `layoutMWindow`, `notesFitWidth`.
 
 VEIL: while ANY window is open (class "inwin" on #tablet) the desktop is covered by a veil = the half-transparent portfolio background (assets/portfolio-bg), stretched over the whole screen. It sits inside .stage (z-index 9): above the desktop but below the windows. A tap on the veil (anywhere outside the open window) closes the window. THE STRENGTH of the veil is ONE number in the css rule ".tablet.inwin .veil{opacity:.33}" (1 = strongest, 0 = invisible). It is now 3 times weaker than the first version (.33). Make it even weaker, e.g. .15, if needed. The SIZE of the veil is a separate number: ex = .03 in layoutVeil (the veil reaches 3% past the screen on each side).
 
-Where in the code: styles: `.veil`, `.tablet.inwin .veil{opacity:.33}`; markup: `#veilA`, `#veilB` (two copies of the picture, the second one with opacity `VEIL_B`); script: `layoutVeil` (size and place), `VEIL_B`, the `later(...)` block that loads `portfolio-bg`.
+Where in the code: styles: `.veil`, `.veilart`, `.tablet.inwin .veil{opacity:.33}`; markup: `#veilArt` (the picture drawn twice on top of itself, as two background layers); `tools/gallery.py` makes the small copy cut to the visible part of the picture (manifest `ui[n].veil`, 1600 px wide); script: `layoutVeil` (size and place), the `later(...)` block in `ui/portfolio.js` that sets the picture.
+
+Corrected: the veil was the full picture (5205×3995) in two `<img>` stretched out of its proportions; since stage 4 it is the small cut copy as a background.
 
 Corrected: the rule spoke of one number; the strength is one number, but the size has its own (ex in layoutVeil).
 

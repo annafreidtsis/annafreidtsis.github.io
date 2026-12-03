@@ -43,7 +43,6 @@ document.querySelectorAll(".fwin,#portfolio,#book,#lightbox").forEach((w) => {
 onClick(".winclose", (e, b) =>
   b.parentNode.id === "lightbox" ? hideLight() : closeAll(),
 );
-const VEIL_B = 1;
 export const FILES = {
   folderBlank: ["assets/" + SITE.drawings.folder_panel],
   portfolioBg: ["assets/" + SITE.drawings.portfolio_panel],
@@ -102,17 +101,12 @@ export function layoutVeil() {
   v.style.width = W + "px";
   v.style.height = H + "px";
   const ex = 0.03;
-  ["veilA", "veilB"].forEach((id) =>
-    fitCard(
-      $(id),
-      PANEL_BOX,
-      -ex * W,
-      -ex * H,
-      (1 + 2 * ex) * W,
-      (1 + 2 * ex) * H,
-    ),
-  );
-  $("veilB").style.opacity = String(VEIL_B);
+  // The veil copy is already cut to the panel's visible part: it fills this box.
+  const a = $("veilArt").style;
+  a.left = -ex * W + "px";
+  a.top = -ex * H + "px";
+  a.width = (1 + 2 * ex) * W + "px";
+  a.height = (1 + 2 * ex) * H + "px";
 }
 onClick("#nBtn0, #nBtn1, #nBtn2", (e, b) => {
   activeNote = +b.id.slice(4);

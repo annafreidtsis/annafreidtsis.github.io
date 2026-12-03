@@ -11,10 +11,9 @@ import {
   layoutVeil,
 } from "./window.js?v=8";
 import { layoutLight } from "./lightbox.js?v=8";
-import { firstOf, manDir, manItem } from "../media/manifest.js?v=8";
+import { MANV, firstOf, manDir, manItem } from "../media/manifest.js?v=8";
 import { IMG_H, IMG_W } from "./desktop.js?v=8";
 import { SITE } from "../core/data.js?v=8";
-import { uiSet } from "../media/asset.js?v=8";
 import { isMob, layoutMWindow } from "../layout/mode.js?v=8";
 import { opaqueBox, solidUrl } from "../media/canvas.js?v=8";
 import { layoutBookPanel } from "./book.js?v=8";
@@ -67,8 +66,14 @@ later(async () => {
     return;
   }
   PORTFOLIO_URL = u;
-  uiSet($("veilA"), u);
-  uiSet($("veilB"), u);
+  // The veil: the small copy of the panel cut to its visible part (manifest ui[name].veil, made by
+  // tools/gallery.py), drawn twice on top of itself, stretched over the screen by layoutVeil.
+  const vc = MANV?.ui?.[SITE.drawings.portfolio_panel]?.veil;
+  if (vc) {
+    const url = `url("${MANV.avif ? vc.avif : vc.webp}")`;
+    $("veilArt").style.backgroundImage = url + ", " + url;
+  } else
+    console.warn("web/manifest.json has no veil copy: run tools/gallery.py");
   const solid = await solidUrl(u);
   $("portfolioArt").src = solid;
   $("lbPanel").src = solid;

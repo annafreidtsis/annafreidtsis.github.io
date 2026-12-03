@@ -130,11 +130,11 @@ body {
     visibility 0.28s;
   pointer-events: auto;
 }
-.veil img {
+.veilart {
   position: absolute;
-  max-width: none;
   pointer-events: none;
-  border: 0;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
 }
 .tablet.inwin .veil {
   opacity: 0.33;
