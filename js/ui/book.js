@@ -2,7 +2,7 @@
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
 import { $, DEBUG } from "../core/dom.js?v=5";
 import { LANG, t } from "../core/i18n.js?v=5";
-import { MANV, REPICK, firstOf, manDir, manItem } from "../media/manifest.js?v=5";
+import { MANV, REPICK, firstOf, manBooks, manDir, manItem } from "../media/manifest.js?v=5";
 import { SITE } from "../core/data.js?v=5";
 import { XGAP, closeAll, current, fitCard, layoutClose } from "./window.js?v=5";
 import { uiCopy, uiSet } from "../media/asset.js?v=5";
@@ -59,6 +59,13 @@ export function bookSrc(u) {
 // name of assets/ or {ru, en, es} of them; here they become addresses.
 const inLang = (v, l) => (v && typeof v === "object" && !v.dir ? v[l] : v);
 const asset = (n) => (n ? ["assets/" + n] : []);
+// A cover as tools/gallery.py found it in assets/ (web/manifest.json books);
+// a language without its own file takes another language's cover.
+async function coverOf(key, part, l) {
+  const c = ((await manBooks())[key] || {})[part] || {},
+    n = c[l] || Object.values(c).find(Boolean);
+  return asset(n);
+}
 function bookConfig(key, l) {
   const b = SITE.books[key],
     p = inLang(b.pages, l),
@@ -73,8 +80,7 @@ function bookConfig(key, l) {
     bgPages: one(b.backing.pages),
     bgBack: one(b.backing.back),
     spine: one(b.spine),
-    coverFront: one(b.covers.front),
-    coverBack: one(b.covers.back),
+    cover: (part) => coverOf(key, part, l),
     geo: b.geo,
   };
 }
@@ -663,7 +669,7 @@ export async function openBook(key) {
         set("bgPages", CUR.bgPages, "backing: pages", cl),
         set("bgBack", CUR.bgBack, "backing: back", cl),
         set("spineShadow", CUR.spine, "spine shadow", false),
-        set("coverBack", CUR.coverBack, "back cover", false),
+        CUR.cover("back").then((l) => set("coverBack", l, "back cover", false)),
       ]),
     )
     .then(() => {
@@ -678,7 +684,9 @@ export async function openBook(key) {
     });
   await Promise.all([
     set("bgCover", CUR.bgCover, "backing: cover", cl),
-    set("coverFront", CUR.coverFront, "front cover", false),
+    CUR.cover("front").then((l) =>
+      set("coverFront", l, "front cover", false),
+    ),
     set("tapHint", asset(SITE.drawings.tap_hint), "tap hint", false),
   ]);
   if (token !== loadToken || current !== "book") return;

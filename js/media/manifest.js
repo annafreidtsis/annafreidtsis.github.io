@@ -3,9 +3,6 @@
 import { WEB_DIR } from "../core/paths.js?v=5";
 import { showLoadError } from "../core/fail.js?v=5";
 
-export const AEXT = ["png", "jpg", "jpeg", "webp", "PNG", "JPG", "JPEG"];
-export const variants = (...bases) =>
-  bases.flatMap((b) => AEXT.map((e) => "assets/" + b + "." + e));
 export const THUMBS_DIR = "thumbs/";
 export const THUMB_RE = /\.(png|jpe?g|webp)$/i;
 export const webOf = (u) => WEB_DIR + u.replace(/\.[^./]+$/, ".webp");
@@ -51,6 +48,8 @@ export async function uiEntry(u) {
       /^assets\/([^/?#]+)(?:[?#].*)?$/.exec(u);
   return (m && m.ui && x && m.ui[decodeURIComponent(x[1])]) || null;
 }
+// The book covers tools/gallery.py found in assets/: books[key][part][lang].
+export const manBooks = () => MAN.then((m) => (m && m.books) || {});
 export async function manDir(dir) {
   const m = await MAN;
   if (!m || !m.folders[dir]) return null;

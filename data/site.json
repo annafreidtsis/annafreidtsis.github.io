@@ -111,15 +111,13 @@
   "tile_k": 1.45
  },
  "books": {
-  "_about": "The books on the desk. clean: the backings are cleaned (book_clean). backing: cover / pages / back drawing of assets/ (a name, or {ru, en, es} per language, or null). spine: the spine shadow. covers: front / back cover, the same way. pages (or {ru, en, es}): the page folder dir, numbered files from first on (01.jpg, 02.jpg ...), and fallback: the folder used when dir has no pages. class: an extra class of the book window (styles). geo: where the pages lie on the spread, shares of the book picture. Page: bookConfig.",
+  "_about": "The books on the desk. clean: the backings are cleaned (book_clean). backing: cover / pages / back drawing of assets/ (a name, or {ru, en, es} per language, or null). spine: the spine shadow. covers: front / back cover as a name without language and extension: tools/gallery.py takes assets/<name>-<lang>.<ext>, else assets/<name>.<ext> (build.book_covers), and writes the found files into web/manifest.json books; cover_lang: which cover language a site language uses. pages (or {ru, en, es}): the page folder dir, numbered files from first on (01.jpg, 02.jpg ...), and fallback: the folder used when dir has no pages. class: an extra class of the book window (styles). geo: where the pages lie on the spread, shares of the book picture. Page: bookConfig.",
   "monkey": {
    "clean": false,
    "backing": {"cover": null, "pages": "book-bg-pages.png", "back": null},
    "spine": "book-spine-shadow.png",
-   "covers": {
-    "front": {"ru": "cover-front.png", "en": "cover-front-es.jpg", "es": "cover-front-es.jpg"},
-    "back": "cover-back.png"
-   },
+   "covers": {"front": "cover-front", "back": "cover-back"},
+   "cover_lang": {"en": "es"},
    "pages": {
     "ru": {"dir": "book", "first": 3},
     "en": {"dir": "book-es", "first": 1, "fallback": {"dir": "book", "first": 3}},
@@ -132,16 +130,18 @@
    "clean": true,
    "backing": {"cover": null, "pages": "fish-bg-pages.png", "back": null},
    "spine": "fish-spine-shadow.png",
-   "covers": {
-    "front": {"ru": "fish-cover-front-ru.jpg", "en": "fish-cover-front-en.jpg", "es": "fish-cover-front-es.png"},
-    "back": {"ru": "fish-cover-back-ru.jpg", "en": "fish-cover-back-en.jpg", "es": "fish-cover-back-es.png"}
-   },
+   "covers": {"front": "fish-cover-front", "back": "fish-cover-back"},
    "pages": {"dir": "book-fish", "first": 1},
    "geo": {"px": 0.5125, "py": 0.5231, "pageH": 0.5684, "pageMaxW": 0.869, "cx": 0.513, "cy": 0.5234, "backingH": 0.604, "bg": [0.06, 0.2214, 0.9675, 0.8271]}
   }
  },
  "build": {
   "_about": "How tools/gallery.py prepares the drawings of assets/ for the page (what the page used to do on a canvas). The results are in web/manifest.json (ui) and web/assets/made/.",
+  "book_covers": {
+   "_about": "How the build finds the book covers (books.*.covers): for every site language, <name>-<lang> then <name>, with these endings in this order. Nothing found: a warning in the log of the Action.",
+   "langs": ["ru", "en", "es"],
+   "exts": ["png", "jpg", "jpeg", "webp", "PNG", "JPG", "JPEG"]
+  },
   "opaque_box": {
    "_about": "The visible part of a drawing: pixels more opaque than alpha_over (0-255), first looked for on a copy scan_size px on its long side (so stray dust does not count), then edges taken exactly. Page: scanBoxOnce, cropArt.",
    "alpha_over": 24,
