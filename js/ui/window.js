@@ -25,7 +25,7 @@ import {
   state,
 } from "./book.js?v=7";
 import { t } from "../core/i18n.js?v=7";
-import { on } from "../core/events.js?v=7";
+import { on, onClick, onOutside } from "../core/events.js?v=7";
 
 export let current = null;
 export let activeNote = 0;
@@ -38,13 +38,11 @@ document.querySelectorAll(".fwin,#portfolio,#book,#lightbox").forEach((w) => {
   b.className = "winclose";
   b.type = "button";
   b.setAttribute("aria-label", "Close");
-  b.addEventListener("click", (e) => {
-    e.stopPropagation();
-    if (w.id === "lightbox") hideLight();
-    else closeAll();
-  });
   w.append(b);
 });
+onClick(".winclose", (e, b) =>
+  b.parentNode.id === "lightbox" ? hideLight() : closeAll(),
+);
 const VEIL_B = 1;
 export const FILES = {
   folderBlank: ["assets/folder-blank.png"],
@@ -116,12 +114,10 @@ export function layoutVeil() {
   );
   $("veilB").style.opacity = String(VEIL_B);
 }
-for (let i = 0; i < 3; i++)
-  $("nBtn" + i).addEventListener("click", (e) => {
-    e.stopPropagation();
-    activeNote = i;
-    renderNotes();
-  });
+onClick("#nBtn0, #nBtn1, #nBtn2", (e, b) => {
+  activeNote = +b.id.slice(4);
+  renderNotes();
+});
 function openWin(id, bk) {
   runLater();
   clearFlip();
@@ -169,17 +165,14 @@ function noteRow(e, el) {
   });
   return best;
 }
-document.querySelectorAll("[data-open]").forEach((b) =>
-  b.addEventListener("click", (e) => {
-    e.stopPropagation();
-    $("langMenu").classList.remove("active");
-    if (b.dataset.open === "notes" && b.dataset.rows) {
-      const idx = noteRow(e, b);
-      if (idx !== null) activeNote = idx;
-    }
-    openWin(b.dataset.open, b.dataset.book);
-  }),
-);
+onClick("[data-open]", (e, b) => {
+  $("langMenu").classList.remove("active");
+  if (b.dataset.open === "notes" && b.dataset.rows) {
+    const idx = noteRow(e, b);
+    if (idx !== null) activeNote = idx;
+  }
+  openWin(b.dataset.open, b.dataset.book);
+});
 function panelRect(id) {
   const w = $(id);
   if (!w || id === "book") return null;
@@ -253,7 +246,8 @@ function onPanel(e) {
     e.clientY <= r.bottom
   );
 }
-document.addEventListener("click", (e) => {
+// A click outside: on the dark field around the open window, or not in it at all, closes it.
+onOutside((e) => {
   if (!current) return;
   if (
     e.target.closest("#langMenu") ||

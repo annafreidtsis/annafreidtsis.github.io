@@ -3,7 +3,7 @@
 import { $ } from "../core/dom.js?v=7";
 import { SITE } from "../core/data.js?v=7";
 import { labelOf } from "../core/i18n.js?v=7";
-import { on } from "../core/events.js?v=7";
+import { on, onClick } from "../core/events.js?v=7";
 
 const INSTA_URL = SITE.contacts.instagram;
 export const IMG_W = SITE.stage.width;
@@ -40,27 +40,8 @@ on("lang", () =>
 );
 const WA_URL = SITE.contacts.whatsapp;
 const MAIL_URL = SITE.contacts.email;
-$("waBtn").onclick = (e) => {
-  e.stopPropagation();
-  window.open(WA_URL, "_blank", "noopener");
-};
-$("mWa").onclick = (e) => {
-  e.stopPropagation();
-  window.open(WA_URL, "_blank", "noopener");
-};
-$("instaBtn").onclick = (e) => {
-  e.stopPropagation();
-  window.open(INSTA_URL, "_blank", "noopener");
-};
-$("mInsta").onclick = (e) => {
-  e.stopPropagation();
-  window.open(INSTA_URL, "_blank", "noopener");
-};
-$("emailBtn").onclick = (e) => {
-  e.stopPropagation();
-  location.href = MAIL_URL;
-};
-$("mMail").onclick = (e) => {
-  e.stopPropagation();
-  location.href = MAIL_URL;
-};
+onClick("#waBtn, #mWa", () => window.open(WA_URL, "_blank", "noopener"));
+onClick("#instaBtn, #mInsta", () =>
+  window.open(INSTA_URL, "_blank", "noopener"),
+);
+onClick("#emailBtn, #mMail", () => (location.href = MAIL_URL));

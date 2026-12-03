@@ -5,9 +5,11 @@ import { $ } from "../core/dom.js?v=7";
 import { N } from "../core/i18n.js?v=7";
 import { activeNote } from "./window.js?v=7";
 import { uiEntry } from "../media/manifest.js?v=7";
-import { on } from "../core/events.js?v=7";
+import { on, onClick } from "../core/events.js?v=7";
 
 export const NOTES_ART_URL = "assets/4517.png";
+// A link in a note opens by itself; the click does not close the window.
+onClick("#noteText a", () => {});
 function renderNoteLabels() {
   const n = N();
   $("wTitle").textContent = n.title;
@@ -34,7 +36,6 @@ export function renderNotes() {
         a.target = "_blank";
         a.rel = "noopener";
         a.textContent = p;
-        a.addEventListener("click", (e) => e.stopPropagation());
         box.append(a);
       } else box.append(document.createTextNode(p));
     });

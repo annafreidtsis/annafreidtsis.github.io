@@ -1,6 +1,7 @@
 // Folder windows with their pictures.
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
 import { $ } from "../core/dom.js?v=7";
+import { onClick } from "../core/events.js?v=7";
 import { SITE } from "../core/data.js?v=7";
 import { t } from "../core/i18n.js?v=7";
 import { showLight } from "./lightbox.js?v=7";
@@ -17,6 +18,13 @@ const FOLDER_DIRS = Object.fromEntries(
 export const isFolder = (id) =>
   Object.prototype.hasOwnProperty.call(FOLDER_DIRS, id);
 const GAL_STRETCH = 1.6;
+// A folder tile and what its click shows in the lightbox: [the playable items, the index].
+// A tile with nothing to show (a video that is not out yet) still takes the click.
+const SHOWS = new WeakMap();
+onClick(".gvid, .gimg", (e, el) => {
+  const s = SHOWS.get(el);
+  if (s) showLight(...s);
+});
 function manTile(item, io) {
   const el = document.createElement("div");
   el.className = "gimg gph";
@@ -115,10 +123,7 @@ export async function renderFolder(id) {
         p.className = "play";
         p.innerHTML = YT_SVG;
         el.append(im, p);
-        el.addEventListener("click", (e) => {
-          e.stopPropagation();
-          showLight(playable, playable.indexOf(item));
-        });
+        SHOWS.set(el, [playable, playable.indexOf(item)]);
       } else {
         const ic = document.createElement("span");
         ic.className = "yt-ico";
@@ -128,14 +133,10 @@ export async function renderFolder(id) {
         tx.dataset.t = "video_soon";
         tx.textContent = t("video_soon");
         el.append(ic, tx);
-        el.addEventListener("click", (e) => e.stopPropagation());
       }
     } else if (item.w) {
       el = manTile(item, io);
-      el.addEventListener("click", (e) => {
-        e.stopPropagation();
-        showLight(playable, playable.indexOf(item));
-      });
+      SHOWS.set(el, [playable, playable.indexOf(item)]);
     } else {
       el = document.createElement("img");
       el.className = "gimg";
@@ -153,10 +154,7 @@ export async function renderFolder(id) {
         } else el.remove();
       });
       el.src = item.thumb || item.url;
-      el.addEventListener("click", (e) => {
-        e.stopPropagation();
-        showLight(playable, playable.indexOf(item));
-      });
+      SHOWS.set(el, [playable, playable.indexOf(item)]);
     }
     c.append(el);
   });

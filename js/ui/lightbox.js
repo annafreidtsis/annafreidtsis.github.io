@@ -1,6 +1,7 @@
 // A picture or a video shown big.
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
 import { $ } from "../core/dom.js?v=7";
+import { onClick } from "../core/events.js?v=7";
 import { XGAP, closeAll, fitCard, placeClose } from "./window.js?v=7";
 import { REPICK } from "../media/manifest.js?v=7";
 import { isMob, viewSize } from "../layout/mode.js?v=7";
@@ -151,8 +152,7 @@ export function hideLight() {
   $("lightbox").classList.remove("active", "ready");
   $("tablet").classList.remove("lbopen");
 }
-$("lightbox").addEventListener("click", (e) => {
-  e.stopPropagation();
+onClick("#lightbox", (e) => {
   if (e.target.closest(".arrow") || e.target.closest(".lbframe")) return;
   closeAll();
 });
@@ -207,11 +207,5 @@ export function stepLight(d) {
   photoIndex = (photoIndex + d + lightItems.length) % lightItems.length;
   showItem();
 }
-$("lightPrev").onclick = (e) => {
-  e.stopPropagation();
-  stepLight(-1);
-};
-$("lightNext").onclick = (e) => {
-  e.stopPropagation();
-  stepLight(1);
-};
+onClick("#lightPrev", () => stepLight(-1));
+onClick("#lightNext", () => stepLight(1));

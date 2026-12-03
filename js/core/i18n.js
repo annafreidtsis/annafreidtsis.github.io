@@ -1,7 +1,7 @@
 // Words of the site in ru / en / es and switching the language.
 // The words live in data/texts.json; this file loads them and switches the language.
 import { $ } from "./dom.js?v=7";
-import { emit } from "./events.js?v=7";
+import { emit, onClick, onOutside } from "./events.js?v=7";
 import { showLoadError } from "./fail.js?v=7";
 
 // data/texts.json: { en: { ui, phone_labels, notes }, ru: {...}, es: {...} }. null until it loads.
@@ -54,22 +54,12 @@ export function applyLang() {
   shownLang = LANG;
   emit("lang", { changed });
 }
-document.querySelectorAll("[data-lang]").forEach((b) =>
-  b.addEventListener("click", (e) => {
-    e.stopPropagation();
-    LANG = b.dataset.lang;
-    applyLang();
-    $("langMenu").classList.remove("active");
-  }),
-);
-$("langBtn").addEventListener("click", (e) => {
-  e.stopPropagation();
-  $("langMenu").classList.toggle("active");
+onClick("[data-lang]", (e, b) => {
+  LANG = b.dataset.lang;
+  applyLang();
+  $("langMenu").classList.remove("active");
 });
-$("mLang").addEventListener("click", (e) => {
-  e.stopPropagation();
-  $("langMenu").classList.toggle("active");
-});
-document.addEventListener("click", (e) => {
+onClick("#langBtn, #mLang", () => $("langMenu").classList.toggle("active"));
+onOutside((e) => {
   if (!e.target.closest("#langMenu")) $("langMenu").classList.remove("active");
 });

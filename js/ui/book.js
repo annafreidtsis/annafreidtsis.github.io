@@ -1,6 +1,7 @@
 // The two books: covers, spreads and turning the pages.
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
 import { $, DEBUG } from "../core/dom.js?v=7";
+import { onClick } from "../core/events.js?v=7";
 import { LANG, t } from "../core/i18n.js?v=7";
 import { MANV, REPICK, firstOf, manBooks, manDir, manItem } from "../media/manifest.js?v=7";
 import { SITE } from "../core/data.js?v=7";
@@ -724,10 +725,7 @@ async function enterBook() {
   renderBook();
   fade();
 }
-$("coverFront").addEventListener("click", (e) => {
-  e.stopPropagation();
-  enterBook();
-});
+onClick("#coverFront", enterBook);
 function pageHit(e) {
   const r = $("bookImg").getBoundingClientRect();
   return (
@@ -737,31 +735,13 @@ function pageHit(e) {
     e.clientY <= r.bottom
   );
 }
-$("bookPrev").addEventListener("click", (e) => {
-  e.stopPropagation();
-  e.currentTarget.blur();
-  if (!pageHit(e)) {
-    closeAll();
-    return;
-  }
-  bookStep(-1);
+// A click on the half of the book outside the page closes the book.
+onClick("#bookPrev, #bookNext", (e, b) => {
+  b.blur();
+  if (!pageHit(e)) closeAll();
+  else bookStep(b.id === "bookNext" ? 1 : -1);
 });
-$("bookNext").addEventListener("click", (e) => {
-  e.stopPropagation();
-  e.currentTarget.blur();
-  if (!pageHit(e)) {
-    closeAll();
-    return;
-  }
-  bookStep(1);
-});
-$("bookArrL").addEventListener("click", (e) => {
-  e.stopPropagation();
-  e.currentTarget.blur();
-  bookStep(-1);
-});
-$("bookArrR").addEventListener("click", (e) => {
-  e.stopPropagation();
-  e.currentTarget.blur();
-  bookStep(1);
+onClick("#bookArrL, #bookArrR", (e, b) => {
+  b.blur();
+  bookStep(b.id === "bookArrR" ? 1 : -1);
 });
