@@ -49,7 +49,7 @@
   "noscript": "This portfolio needs JavaScript to show the pictures."
  },
  "contacts": {
-  "_about": "Where the contact buttons of the dock lead. Page only.",
+  "_about": "Where the contact buttons of the dock lead. tools/page-markup.mjs also writes them into the hidden about text and instagram into the ld+json sameAs of <head> (with about.agency).",
   "whatsapp": "https://wa.me/34603674427",
   "email": "mailto:freidtsisart@gmail.com",
   "instagram": "https://www.instagram.com/anna.freidtsis/"

@@ -393,6 +393,15 @@ block("about", [
   "</div>",
   `<noscript><div class="noscript-card"><p><strong>${esc(ab.name)}</strong> — ${esc(ab.role)}</p><p>${esc(ab.text)}</p><p>${links("")}</p><p>${esc(ab.noscript)}</p></div></noscript>`,
 ]);
+// The profile links of the search-engine data in <head> (ld+json sameAs): Instagram and the agency.
+{
+  const re = /("sameAs":)\[[^\]]*\]/;
+  if (!re.test(html)) throw new Error("index.html: ld+json sameAs not found");
+  html = html.replace(
+    re,
+    (_, k) => k + JSON.stringify([ct.instagram, ab.agency.url]),
+  );
+}
 // The site drawings of the markup: data-art names the drawing in site.drawings, data-ui is its file.
 html = html.replace(
   /data-art="(\w+)"(?: data-ui="[^"]*")?/g,
