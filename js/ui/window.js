@@ -1,17 +1,17 @@
 // Opening and closing windows, the veil and the close button.
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
-import { $ } from "../core/dom.js?v=3";
-import { later, runLater } from "../core/later.js?v=3";
-import { hideLight, layoutLight, stepLight } from "./lightbox.js?v=3";
-import { folders, renderFolder } from "./folder.js?v=3";
-import { firstOf, variants } from "../media/manifest.js?v=3";
-import { isMob, layoutMWindow, viewSize } from "../layout/mode.js?v=3";
-import { PANEL_BOX, PF_EXTRA, layoutPortfolio, renderPortfolio } from "./portfolio.js?v=3";
-import { NOTES_ART_URL, renderNotes } from "./notes.js?v=3";
-import { boxDone, cropArt, opaqueBox, solidUrl } from "../media/canvas.js?v=3";
-import { bookRect, bookStep, clearFlip, curBookKey, lastState, openBook, state } from "./book.js?v=3";
-import { t } from "../core/i18n.js?v=3";
-import { on } from "../core/events.js?v=3";
+import { $ } from "../core/dom.js?v=4";
+import { later, runLater } from "../core/later.js?v=4";
+import { hideLight, layoutLight, stepLight } from "./lightbox.js?v=4";
+import { folders, renderFolder } from "./folder.js?v=4";
+import { firstOf, variants } from "../media/manifest.js?v=4";
+import { isMob, layoutMWindow, viewSize } from "../layout/mode.js?v=4";
+import { PANEL_BOX, PF_EXTRA, layoutPortfolio, renderPortfolio } from "./portfolio.js?v=4";
+import { NOTES_ART_URL, renderNotes } from "./notes.js?v=4";
+import { boxDone, cropArt, opaqueBox, solidUrl } from "../media/canvas.js?v=4";
+import { bookRect, bookStep, clearFlip, curBookKey, lastState, openBook, state } from "./book.js?v=4";
+import { t } from "../core/i18n.js?v=4";
+import { on } from "../core/events.js?v=4";
 
 export let current = null;
 export let activeNote = 0;
@@ -264,12 +264,13 @@ document.addEventListener("keydown", (e) => {
     if (e.key === "ArrowLeft") bookStep(-1);
   }
 });
-// New language: window titles, and the open folder or book is drawn again in it.
-on("lang", () => {
+// New words: window titles; the open folder or book is drawn again only for a new language.
+on("lang", ({ changed }) => {
   document.querySelectorAll(".window").forEach((w) => {
     const x = w.querySelector(".wintitle");
     if (x) x.textContent = t("t_" + w.id).replace("\n", " ");
   });
+  if (!changed) return;
   if (current && folders.hasOwnProperty(current)) renderFolder(current);
   if (current === "book") openBook(curBookKey);
 });

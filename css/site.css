@@ -1023,3 +1023,32 @@ body.debug .hotspot {
   font-size: 16px;
   line-height: 1.4;
 }
+/* A file the site needs did not load (js/core/fail.js). Above everything, at the bottom center. */
+.load-error {
+  position: fixed;
+  z-index: 100;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px 10px 18px;
+  background: #fff;
+  color: #192c33;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  font: 16px/1.4 system-ui, sans-serif;
+}
+.load-error p {
+  margin: 0;
+}
+.load-error button {
+  font: inherit;
+  padding: 4px 12px;
+  border: 1px solid #192c33;
+  border-radius: 8px;
+  background: #192c33;
+  color: #fff;
+  cursor: pointer;
+}

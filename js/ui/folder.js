@@ -1,11 +1,11 @@
 // Folder windows with their pictures.
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
-import { $ } from "../core/dom.js?v=3";
-import { t } from "../core/i18n.js?v=3";
-import { showLight } from "./lightbox.js?v=3";
-import { MEDIA_RE, THUMBS_DIR, THUMB_RE, VID_RE, listViaGithub, manDir, manItem, seqFiles, webOf } from "../media/manifest.js?v=3";
-import { phStyle, setPic } from "../media/pic.js?v=3";
-import { YOUTUBE, YT_SVG, ytFor } from "../media/video.js?v=3";
+import { $ } from "../core/dom.js?v=4";
+import { t } from "../core/i18n.js?v=4";
+import { showLight } from "./lightbox.js?v=4";
+import { MEDIA_RE, THUMBS_DIR, THUMB_RE, VID_RE, listViaGithub, manDir, manItem, seqFiles, webOf } from "../media/manifest.js?v=4";
+import { phStyle, setPic } from "../media/pic.js?v=4";
+import { YOUTUBE, YT_SVG, ytFor } from "../media/video.js?v=4";
 
 export const folders = {
   ideas: [],
@@ -131,10 +131,8 @@ export async function renderFolder(id) {
     : null);
   c.replaceChildren();
   if (!items.length) {
-    c.innerHTML =
-      '<div class="empty">' +
-      t(id === "video" ? "video_soon" : "empty") +
-      "</div>";
+    const key = id === "video" ? "video_soon" : "empty";
+    c.innerHTML = '<div class="empty" data-t="' + key + '">' + t(key) + "</div>";
     return;
   }
   const playable = items.filter((x) => !x.video || ytFor(x.url));
@@ -166,6 +164,7 @@ export async function renderFolder(id) {
         ic.innerHTML = YT_SVG;
         const tx = document.createElement("span");
         tx.className = "gvid-txt";
+        tx.dataset.t = "video_soon";
         tx.textContent = t("video_soon");
         el.append(ic, tx);
         el.addEventListener("click", (e) => e.stopPropagation());

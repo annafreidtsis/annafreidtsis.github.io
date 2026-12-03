@@ -1,12 +1,12 @@
 // The phone desk: icon grid, notes card, dock.
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
-import { $ } from "../core/dom.js?v=3";
-import { ICONS, IMG_H, IMG_W, centerIcons } from "./desktop.js?v=3";
-import { loadIm } from "../media/asset.js?v=3";
-import { isMob, scheduleRefresh } from "../layout/mode.js?v=3";
-import { opaqueBox } from "../media/canvas.js?v=3";
-import { labelOf, phoneLabel } from "../core/i18n.js?v=3";
-import { on } from "../core/events.js?v=3";
+import { $ } from "../core/dom.js?v=4";
+import { ICONS, IMG_H, IMG_W, centerIcons } from "./desktop.js?v=4";
+import { loadIm } from "../media/asset.js?v=4";
+import { isMob, scheduleRefresh } from "../layout/mode.js?v=4";
+import { opaqueBox } from "../media/canvas.js?v=4";
+import { labelOf, phoneLabel } from "../core/i18n.js?v=4";
+import { on } from "../core/events.js?v=4";
 
 const F = 0.1937;
 const TILE_K = 1.45;
