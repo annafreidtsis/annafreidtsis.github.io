@@ -1,6 +1,7 @@
 # Makes the light web copies of the pictures after every upload.
 # Anna drops originals into a picture folder on github.com; a minute or two later this
-# job has written thumbs/, web/ and web/manifest.json (see tools/gallery.py) and the
+# job has written thumbs/, web/ and web/manifest.json (see tools/gallery.py), has
+# refreshed index.html from data/ (tools/page-markup.mjs), and the
 # site shows the new pictures. Nothing to do by hand.
 name: Optimize images
 
@@ -56,6 +57,11 @@ jobs:
             python tools/gallery.py
             git add -A -- web
             if [ -d thumbs ]; then git add -A -- thumbs; fi
+            # The first frame markup and the page part of data/site.json live in index.html.
+            if [ -f tools/page-markup.mjs ]; then
+              node tools/page-markup.mjs
+              git add -- index.html
+            fi
             git diff --cached --quiet || git commit --quiet -m "Update web copies of the pictures"
             if [ "$(git rev-list --count origin/main..HEAD)" = "0" ]; then
               echo "Web copies are up to date"
