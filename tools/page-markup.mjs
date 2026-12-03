@@ -52,8 +52,8 @@ const esc = (s) =>
 const book = (ic) => (ic.book ? ` data-book="${ic.book}"` : "");
 
 // Same numbers as buildIcons in js/ui/desktop.js.
-// The centre of each drawn icon from web/manifest.json (made by tools/gallery.py), the same rule as
-// centerIcons in js/ui/desktop.js, so the labels do not move when the scripts start.
+// The centre of each drawn icon from web/manifest.json: tools/gallery.py finds it and already
+// keeps the box centre when the found one is too far (build.icon_centers.max_shift).
 const UI = JSON.parse(read("web/manifest.json")).ui || {};
 const DR = site.drawings;
 const need = (v, what) => {
@@ -65,15 +65,11 @@ const iconCx = need(
   UI[DR.icons_layer]?.icons,
   "icon cut-outs of " + DR.icons_layer,
 );
-const cxOf = (ic) => {
-  const c = iconCx[ic.key]?.cx;
-  return c != null && Math.abs(c - (ic.x + ic.w / 2)) < 35
-    ? c
-    : ic.x + ic.w / 2;
-};
+const cxOf = (ic) => iconCx[ic.key]?.cx ?? ic.x + ic.w / 2;
+const LABEL_GAP = site.icon_labels.gap;
 const icons = ICONS.map((ic) => {
   const box = `left:${(ic.x / IMG_W) * 100}%;top:${(ic.y / IMG_H) * 100}%;width:${(ic.w / IMG_W) * 100}%;height:${(ic.h / IMG_H) * 100}%`;
-  const at = `left:${(cxOf(ic) / IMG_W) * 100}%;top:${((ic.y + ic.h + 4 + (ic.ly || 0)) / IMG_H) * 100}%`;
+  const at = `left:${(cxOf(ic) / IMG_W) * 100}%;top:${((ic.y + ic.h + LABEL_GAP + (ic.ly || 0)) / IMG_H) * 100}%`;
   const s = label(ic.key);
   return `<button class="hotspot" data-open="${ic.open}"${book(ic)} style="${box}" title="${esc(s.replace("\n", " "))}"></button><div class="iconlabel" style="${at}">${esc(s)}</div>`;
 });
@@ -140,7 +136,9 @@ const strip = (v) =>
         )
       : v;
 const pageSite = strip(
-  Object.fromEntries(Object.entries(site).filter(([k]) => k !== "build")),
+  Object.fromEntries(
+    Object.entries(site).filter(([k]) => k !== "build" && k !== "icon_labels"),
+  ),
 );
 block("site", [
   `<script type="application/json" id="site">${JSON.stringify(pageSite).replace(/</g, "\\u003c")}</script>`,

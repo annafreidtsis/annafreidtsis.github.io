@@ -34,6 +34,10 @@
    {"id": "video", "kind": "folder", "dir": "video", "label": "t_video"}
   ]
  },
+ "icon_labels": {
+  "_about": "The captions of the desk icons: gap = the space in field pixels between the icon box and its caption (label_dy of an item adds to it). Only tools/page-markup.mjs reads it.",
+  "gap": 4
+ },
  "contacts": {
   "_about": "Where the contact buttons of the dock lead. Page only.",
   "whatsapp": "https://wa.me/34603674427",
