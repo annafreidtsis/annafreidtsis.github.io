@@ -92,10 +92,9 @@ const code = what => (parts, ...vals) => {
   check(what, false, n ? "code found " + n + " times: " + exact : "other value in: " + exact);
 };
 // A constant that is no longer declared in the page code is gone too.
+// A constant made from SITE (data/site.json in index.html) is gone as well.
 function has(...names) {
-  for (const n of names) {
-    try { statement(n); } catch { return false; }
-  }
+  try { konst(names); } catch { return false; }
   return true;
 }
 
@@ -151,6 +150,18 @@ code("note_buttons.ramp")`a=Math.max(0,Math.min(1,(f-${f(nb.ramp[0])})/${f(nb.ra
 code("book_clean.max_width")`const sc=Math.min(1,${bc.max_width}/im.naturalWidth)`;
 code("book_clean.alpha_under / light_over")`const light=i=>p[i+3]<${bc.alpha_under}||(p[i]>${bc.light_over}&&p[i+1]>${bc.light_over}&&p[i+2]>${bc.light_over})`;
 code("book_clean.grow_over")`&&p[i]>${bc.grow_over}&&p[i+1]>${bc.grow_over}&&p[i+2]>${bc.grow_over})grow[k]=1`;
+
+// The page part of data/site.json that tools/page-markup.mjs writes into index.html.
+const embed = /<script type="application\/json" id="site">([\s\S]*?)<\/script>/.exec(read("index.html"));
+if (embed) {
+  const drop = v => Array.isArray(v) ? v.map(drop) : v && typeof v === "object"
+    ? Object.fromEntries(Object.entries(v).filter(([k]) => k !== "_about").map(([k, x]) => [k, drop(x)])) : v;
+  const { build, ...page } = site;
+  const want = drop(page);
+  let got = null;
+  try { got = JSON.parse(embed[1]); } catch {}
+  check("index.html script#site = data/site.json without build and _about notes", same(got, want), "run node tools/page-markup.mjs");
+}
 
 const d = S.drawings;
 code("drawings.notes_layer / icons_layer / dock_layer")`['assets/${d.icons_layer}','assets/${d.notes_layer}','assets/${d.dock_layer}'].map(loadIm)`;
