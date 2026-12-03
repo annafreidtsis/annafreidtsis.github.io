@@ -146,7 +146,8 @@ body {
   z-index: 5;
   overflow: hidden;
   --fit: 1;
-  --u: calc(min(1vw, calc(1dvh/1.82)) * var(--fit));
+  /* --home-* come from phone.home of data/site.json (tools/page-markup.mjs writes them on #mhome). */
+  --u: calc(min(100vw / var(--home-w), 100dvh / var(--home-h)) * var(--fit));
 }
 .mfit {
   width: 100vw;
@@ -159,14 +160,15 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: max(calc(var(--u) * 6), 28px) 0 calc(var(--u) * 3);
+  padding: max(calc(var(--u) * var(--home-pad-top)), var(--home-pad-top-min)) 0
+    calc(var(--u) * var(--home-pad-bottom));
 }
 .mnotes {
   position: relative;
   flex: none;
-  width: calc(var(--u) * 96);
+  width: calc(var(--u) * var(--home-notes-w));
   aspect-ratio: 2.2;
-  margin-bottom: calc(var(--u) * 3);
+  margin-bottom: calc(var(--u) * var(--home-notes-gap));
   cursor: pointer;
   container-type: inline-size;
   background-position: center;
@@ -194,11 +196,11 @@ body {
   width: 100vw;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: repeat(4, calc(var(--u) * 34));
+  grid-template-rows: repeat(4, calc(var(--u) * var(--home-row)));
   align-content: center;
   justify-items: center;
   align-items: center;
-  margin-bottom: calc(var(--u) * 2);
+  margin-bottom: calc(var(--u) * var(--home-grid-gap));
 }
 .mcell {
   grid-column: var(--c);

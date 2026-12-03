@@ -8,15 +8,9 @@ import { uiEntry } from "../media/manifest.js?v=5";
 import { labelOf, phoneLabel } from "../core/i18n.js?v=5";
 import { on } from "../core/events.js?v=5";
 
-const F = 0.1937;
-// TILE_K: tile size; used by tools/page-markup.mjs for the tiles in index.html.
-const TILE_K = 1.45;
-const NOTES_U = 96;
-const ROW_U = 34;
-const PADTOP_U = 6;
-const PADBOT_U = 3;
-const MOBU = { notesH: NOTES_U / 2.2, dockH: 18 };
-const MPAD = 8;
+// Sizes of the phone desk in units u (data/site.json phone; css/site.css uses the same numbers as --home-*).
+const HOME = SITE.phone.home;
+const MOBU = { notesH: HOME.notes_width / 2.2, dockH: 18 };
 const MCELLS = [
   { key: "t_photos", c: 1, r: 1 },
   { key: "t_portfolio", c: 2, r: 1 },
@@ -64,11 +58,18 @@ export function fitMobile() {
     hm.style.setProperty("--fit", "1");
     return;
   }
-  const u0 = Math.min(W / 100, H / 182);
-  const other = MOBU.notesH + 3 + 4 * ROW_U + 2 + MOBU.dockH + PADBOT_U;
-  const total = other + PADTOP_U;
+  const u0 = Math.min(W / HOME.width_u, H / HOME.height_u);
+  const other =
+    MOBU.notesH +
+    HOME.notes_gap +
+    4 * HOME.row +
+    HOME.grid_gap +
+    MOBU.dockH +
+    HOME.pad_bottom;
+  const total = other + HOME.pad_top;
   let fit = H / (total * u0);
-  if (PADTOP_U * u0 * fit < 28) fit = (H - 28) / (other * u0);
+  if (HOME.pad_top * u0 * fit < HOME.pad_top_min_px)
+    fit = (H - HOME.pad_top_min_px) / (other * u0);
   fit = Math.max(0.3, Math.min(1, fit * 0.985));
   hm.style.setProperty("--fit", String(fit));
 }
@@ -103,9 +104,9 @@ export async function buildMobileDesk() {
     });
     const n = rectOf(notes);
     $("mNotes").style.backgroundImage = "url(" + n.url + ")";
-    $("mNotes").style.width = "calc(var(--u)*" + NOTES_U + ")";
+    $("mNotes").style.width = "calc(var(--u)*" + HOME.notes_width + ")";
     $("mNotes").style.aspectRatio = n.W + "/" + n.H;
-    MOBU.notesH = (NOTES_U * n.H) / n.W;
+    MOBU.notesH = (HOME.notes_width * n.H) / n.W;
     const place = (el, xU, yU, fU) => {
       el.style.left = ((xU - n.L) / n.W) * 100 + "%";
       el.style.top = ((yU - n.T) / n.H) * 100 + "%";
@@ -121,7 +122,7 @@ export async function buildMobileDesk() {
       .map((y) => ((y - n.T) / n.H).toFixed(3))
       .join(",");
     const d = rectOf(dock);
-    const dw = Math.min(d.W * F, 92);
+    const dw = Math.min(d.W * SITE.phone.u_per_px, HOME.dock_max_width);
     $("mDock").style.backgroundImage = "url(" + d.url + ")";
     $("mDock").style.width = "calc(var(--u)*" + dw + ")";
     $("mDock").style.aspectRatio = d.W + "/" + d.H;

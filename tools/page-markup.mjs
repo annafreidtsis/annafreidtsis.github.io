@@ -24,10 +24,11 @@ const IMG_W = site.stage.width,
   ICONS = site.desk_icons.icons;
 // Not moved to data/site.json yet: still read from the script.
 const phone = read("js/ui/phone-desk.js");
-const MCELLS = constOf(phone, "MCELLS"),
-  F = constOf(phone, "F"),
-  TILE_K = constOf(phone, "TILE_K"),
-  MPAD = constOf(phone, "MPAD");
+const MCELLS = constOf(phone, "MCELLS");
+const F = site.phone.u_per_px,
+  TILE_K = site.phone.tile_k,
+  // The border of the icon cut-outs made by tools/gallery.py.
+  MPAD = site.build.phone_desk.icon_pad;
 const en = JSON.parse(read("data/texts.json")).en;
 // The same rules as labelOf and phoneLabel in js/core/i18n.js.
 const label = (k) => (k === "t_portfolio" ? en.ui[k].toUpperCase() : en.ui[k]);
@@ -139,6 +140,27 @@ html = html.replace(
     `--lcx:${+((lw.card[0] + lw.card[2] / 2) / IMG_W).toFixed(4)};--lcy:${+((lw.card[1] + lw.card[3] / 2) / IMG_W).toFixed(4)}"`,
 );
 block("phone", cells);
+// The phone desk sizes for css/site.css (--home-*), on #mhome.
+const home = site.phone.home;
+const homeVars = [
+  ["w", home.width_u],
+  ["h", home.height_u],
+  ["pad-top", home.pad_top],
+  ["pad-top-min", home.pad_top_min_px + "px"],
+  ["pad-bottom", home.pad_bottom],
+  ["notes-w", home.notes_width],
+  ["notes-gap", home.notes_gap],
+  ["row", home.row],
+  ["grid-gap", home.grid_gap],
+]
+  .map(([k, v]) => `--home-${k}:${v}`)
+  .join(";");
+if (!/<div class="mhome" id="mhome"[^>]*>/.test(html))
+  throw new Error("#mhome not found in index.html");
+html = html.replace(
+  /<div class="mhome" id="mhome"[^>]*>/,
+  `<div class="mhome" id="mhome" style="${homeVars}">`,
+);
 // The notes card words (desk card, phone card, notes window buttons).
 const text = (id, s) => {
   const re = new RegExp(`(<(\\w+)\\b[^>]*\\bid="${id}"[^>]*>)[^<]*(</\\2>)`);

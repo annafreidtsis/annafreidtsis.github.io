@@ -66,6 +66,12 @@
    ]}
   }
  },
+ "phone": {
+  "_about": "The phone desk, in units u (1u = 1/100 of the screen width, at most 1/182 of its height, times the fit of fitMobile). home: the screen in u; the space above (at least pad_top_min_px pixels) and below; the notes card width and the gap under it; the height of a grid row and the gap under the grid; the largest dock width. u_per_px: how many u one pixel of the field is (icons, dock). tile_k: the phone icons are this much larger. Page only; the icon cut-out border is build.phone_desk.icon_pad.",
+  "home": {"width_u": 100, "height_u": 182, "pad_top": 6, "pad_top_min_px": 28, "pad_bottom": 3, "notes_width": 96, "notes_gap": 3, "row": 34, "grid_gap": 2, "dock_max_width": 92},
+  "u_per_px": 0.1937,
+  "tile_k": 1.45
+ },
  "books": {
   "_about": "The books on the desk. clean: the backings are cleaned (book_clean). backing: cover / pages / back drawing of assets/ (a name, or {ru, en, es} per language, or null). spine: the spine shadow.",
   "monkey": {
