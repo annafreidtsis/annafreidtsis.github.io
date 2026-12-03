@@ -20,9 +20,28 @@ export function emit(name, data) {
 // onClick(selector, fn). A click runs fn(e, el) of the nearest such element around the target, and
 // only that one, as if the element had its own handler that stops the click there. A click no element
 // answers is a click outside: then every onOutside(fn) runs (they close the window and the language menu).
+// Every element that answers also gets an empty click listener of its own, as each had its own handler
+// before: Chrome moves a near-miss tap only onto elements with a listener, and Safari on iPhone may not
+// send a tap on a plain DIV up to the document at all. Elements added later get it when they are added.
 const own = [],
   outside = [];
-export const onClick = (sel, fn) => own.push([sel, fn]);
+const NOOP = () => {};
+const mark = (root, sel) => {
+  if (root.matches(sel)) root.addEventListener("click", NOOP);
+  root
+    .querySelectorAll(sel)
+    .forEach((el) => el.addEventListener("click", NOOP));
+};
+export const onClick = (sel, fn) => {
+  own.push([sel, fn]);
+  mark(document.documentElement, sel);
+};
+new MutationObserver((list) => {
+  const sel = own.map(([s]) => s).join(",");
+  if (!sel) return;
+  for (const m of list)
+    for (const n of m.addedNodes) if (n.nodeType === 1) mark(n, sel);
+}).observe(document.documentElement, { childList: true, subtree: true });
 export const onOutside = (fn) => outside.push(fn);
 document.addEventListener("click", (e) => {
   for (let n = e.target; n && n.nodeType === 1; n = n.parentElement)
