@@ -195,11 +195,9 @@
    "band_bottom_skip": 1
   },
   "close_button": {
-   "_about": "The close cross: cut to pixels more opaque than alpha_over, at most max_size pixels. bar = [x, y, height] of the cross on folder windows as shares of the field (XBAR); gap = space under it (XGAP).",
+   "_about": "The close cross: cut to pixels more opaque than alpha_over, at most max_size pixels. Where it stands: windows.folder.close and windows.close_button.",
    "alpha_over": 128,
-   "max_size": 320,
-   "bar": [0.9172, 0.088, 0.0945],
-   "gap": 0.25
+   "max_size": 320
   },
   "note_buttons": {
    "_about": "Shape of the selected note button, taken from the notes panel. rects = [left, top, width, height] in % of the field (NBTN); each is widened by pad_x/pad_y of its size on the left/top and grow_x/grow_y in total; at most max_width pixels; strength = darkness of the highlight (NOTE_SEL). corner = corner sample size (share of the width, at least corner_min px); a button whose colour differs from the paper less than min_contrast gets no shape.",
