@@ -326,13 +326,23 @@ def shown_psnr(a, b, alpha):
 # What the page used to measure and repaint on a canvas, made here once (see "made" above).
 # Every rule below repeats a function of the page step by step; the numbers come from
 # data/site.json. Bump MADE_SETTINGS when a rule changes: everything made is then rebuilt.
-MADE_SETTINGS = 3
+MADE_SETTINGS = 4
+# The phone desk cut-outs (notes card, dock, icons) also come in smaller widths for srcset:
+# the page shows them at 360-430 css px (a tablet held upright: up to 820) at DPR 2-3.
+# A step is made when the cut-out is wider; the full width is added when it is well over
+# the last step made (as in ladder()). Colours and transparency are both lossy here: the
+# cut-outs are small on screen and the exact copies were up to ten times heavier.
+PHONE_LADDER = {"card": [780, 1040, 1240, 1560], "icon": [180, 270, 400]}
+PHONE_AVIF = dict(quality=75, speed=4, subsampling="4:4:4", max_threads=1)  # one thread: same bytes everywhere
+PHONE_WEBP = dict(quality=90, method=6, alpha_quality=100, use_sharp_yuv=True)  # for browsers without AVIF
 # Written into the manifest next to "ui", so the format is explained where it is read.
 UI_ABOUT = (
     "ui.<name>: one entry per drawing in assets/. box = [x0, y0, x1, y1] of the visible part "
     "in source px, end not included, null if fully clear; made = hash of the made files. "
-    "Role data: icons {key: {cx, rect [x, y, w, h] in stage units, src, w, h}}; "
-    "phone {src, w, h, rect [left, top, width, height] in stage units, fallback}; "
+    "Role data: icons {key: {cx, rect [x, y, w, h] in stage units, src, w, h, set}}; "
+    "phone {src, w, h, rect [left, top, width, height] in stage units, fallback, set}; "
+    "set = [{w, h, avif, webp}, ...] narrowest first: the same cut-out in smaller widths for srcset "
+    "(lossy; src is the exact one); "
     "panel {src, w, h, ya, yb, rect [left, top, right, bottom]}: rows above ya and below yb "
     "keep their size, rows between stretch; solid [{w, h, src}]; close {src, w, h, ratio}; "
     "note_buttons [{src, w, h, rect} or null]; clean {src, w, h, box}; "
@@ -483,7 +493,7 @@ def made_files(entry):
     def walk(v):
         if isinstance(v, dict):
             for k, x in v.items():
-                if k == "src" and isinstance(x, str) and x.startswith(MADE.replace(os.sep, "/") + "/"):
+                if k in ("src", "avif", "webp") and isinstance(x, str) and x.startswith(MADE.replace(os.sep, "/") + "/"):
                     found.append(os.path.join(*x.split("/")))
                 else:
                     walk(x)
@@ -609,6 +619,29 @@ def alpha_curve(curve):
     return t
 
 
+def phone_set(name, file, pm_cut, icc, steps):
+    """Smaller copies of a phone cut-out (premultiplied, at full size) for srcset:
+    [{w, h, avif, webp}, ...], narrowest first. file is "phone" or "icon-<key>"."""
+    W, H = pm_cut.size
+    widths = [w for w in steps if w < W]
+    if not widths or widths[-1] * 1.15 < W < steps[-1]:
+        widths.append(W)
+    out = []
+    for w in widths:
+        size = (w, max(2, jsround(H * w / float(W))))
+        rgb, a = unpremul(pm_cut if size == (W, H) else pm_cut.resize(size, Image.LANCZOS, reducing_gap=3.0))
+        whole = rgb.copy()
+        whole.putalpha(a)
+        opts = {"icc_profile": icc} if icc else {}
+        item = {"w": size[0], "h": size[1]}
+        for fmt, ext, enc in (("AVIF", "avif", PHONE_AVIF), ("WEBP", "webp", PHONE_WEBP)):
+            data = io.BytesIO()
+            whole.save(data, fmt, **dict(enc, **opts))
+            item[ext] = write_made(name, "%s-%d.%s" % (file, size[0], ext), None, None, None, data=data.getvalue())
+        out.append(item)
+    return out
+
+
 def make_icons(name, s, im, alpha, icc, pm, out):
     """centerIcons + the icon cut-outs of buildMobileDesk (cutU)."""
     st, c = s["stage"], s["centers"]
@@ -630,9 +663,11 @@ def make_icons(name, s, im, alpha, icc, pm, out):
         x, y, w, h = cx - (ic["w"] + 2 * p) / 2.0, ic["y"] - p, ic["w"] + 2 * p, ic["h"] + 2 * p
         px, py, pw, ph = (x - ox) / s0, (y - oy) / s0, w / s0, h / s0
         size = (max(2, jsround(pw)), max(2, jsround(ph)))
-        rgb, a = unpremul(cut(pm, (px, py, px + pw, py + ph), size, False))
+        piece = cut(pm, (px, py, px + pw, py + ph), size, False)
+        rgb, a = unpremul(piece)
         src = write_made(name, "icon-%s.webp" % ic["key"], rgb, a, icc)
-        icons[ic["key"]] = {"cx": r3(cx), "rect": [r3(x), r3(y), r3(w), r3(h)], "src": src, "w": size[0], "h": size[1]}
+        icons[ic["key"]] = {"cx": r3(cx), "rect": [r3(x), r3(y), r3(w), r3(h)], "src": src, "w": size[0], "h": size[1],
+                            "set": phone_set(name, "icon-" + ic["key"], piece, icc, PHONE_LADDER["icon"])}
     out["icons"] = icons
 
 
@@ -650,11 +685,12 @@ def make_phone(name, s, im, alpha, icc, pm, out):
     m = s["margin"]
     x0, y0, x1, y1 = max(0, b[0] - m), max(0, b[1] - m), min(W, b[2] + m), min(H, b[3] + m)
     size = (jsround(x1 - x0), jsround(y1 - y0))
-    rgb, a = unpremul(cut(pm, (x0, y0, x1, y1), size, False))
+    piece = cut(pm, (x0, y0, x1, y1), size, False)
+    rgb, a = unpremul(piece)
     src = write_made(name, "phone.webp", rgb, a, icc)
     out["phone"] = {"src": src, "w": size[0], "h": size[1],
                     "rect": [r3(ox + x0 * s0), r3(oy + y0 * s0), r3((x1 - x0) * s0), r3((y1 - y0) * s0)],
-                    "fallback": bool(bad)}
+                    "fallback": bool(bad), "set": phone_set(name, "phone", piece, icc, PHONE_LADDER["card"])}
 
 
 def row_diffs(rgba):
