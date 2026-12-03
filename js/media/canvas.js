@@ -2,12 +2,12 @@
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
 import { uiEntry } from "./manifest.js?v=7";
 
-// A window panel with its inside made opaque, 2400 px wide: made by
-// tools/gallery.py (manifest ui[name].solid, the copy used to be drawn here).
+// A window panel with its inside made opaque: made by tools/gallery.py (manifest ui[name].solid,
+// at most build.panel_alpha.wide_max_width px wide; the widest copy is the last one).
 export async function solidUrl(u) {
   const e = await uiEntry(u),
     l = (e && e.solid) || [];
-  const c = l.find((x) => x.w === 2400) || l[l.length - 1];
+  const c = l[l.length - 1];
   return c ? c.src : u;
 }
 // The close button drawing cropped to its opaque box: made by
