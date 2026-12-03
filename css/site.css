@@ -31,7 +31,8 @@ select {
 .tablet button:active {
   box-shadow: none;
 }
-.tablet :focus-visible {
+.tablet :focus-visible,
+.tablet button:focus-visible {
   outline: 2px solid #fff !important;
   outline-offset: 2px;
   box-shadow: 0 0 0 4px #3f5a62;
