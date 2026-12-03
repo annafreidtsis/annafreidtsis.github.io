@@ -93,4 +93,3 @@ export async function firstOf(list) {
     ) || null
   );
 }
-export const MEDIA_RE = /\.(png|jpe?g|webp|gif|avif|mp4|m4v|mov|webm|ogv)$/i;

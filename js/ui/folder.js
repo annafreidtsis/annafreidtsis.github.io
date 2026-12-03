@@ -5,7 +5,7 @@ import { onClick } from "../core/events.js?v=7";
 import { SITE } from "../core/data.js?v=7";
 import { t } from "../core/i18n.js?v=7";
 import { showLight } from "./lightbox.js?v=7";
-import { MEDIA_RE, manDir, manItem } from "../media/manifest.js?v=7";
+import { manDir, manItem } from "../media/manifest.js?v=7";
 import { phStyle, setPic } from "../media/pic.js?v=7";
 import { YOUTUBE, YT_SVG, ytFor } from "../media/video.js?v=7";
 
@@ -55,9 +55,8 @@ function repoImages(id) {
       if (!dir) return [];
       const md = await manDir(dir);
       if (md) {
-        const out = md.list
-            .filter((e) => MEDIA_RE.test(e.name))
-            .map((e) => manItem(md.dir, e, md.avif, true)),
+        // tools/gallery.py lists only the files the page can show (PIC_EXT, PLAIN_EXT, VIDEO_EXT).
+        const out = md.list.map((e) => manItem(md.dir, e, md.avif, true)),
           seen = new Set(md.list.map((e) => md.dir + "/" + e.name));
         Object.keys(YOUTUBE).forEach((k) => {
           if (k.startsWith(md.dir + "/") && !seen.has(k))
