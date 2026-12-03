@@ -1,20 +1,20 @@
 // Opening and closing windows, the veil and the close button.
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
-import { $ } from "../core/dom.js?v=5";
-import { later, runLater } from "../core/later.js?v=5";
-import { hideLight, layoutLight, stepLight } from "./lightbox.js?v=5";
-import { isFolder, renderFolder } from "./folder.js?v=5";
-import { firstOf } from "../media/manifest.js?v=5";
-import { isMob, layoutMWindow, viewSize } from "../layout/mode.js?v=5";
+import { $ } from "../core/dom.js?v=6";
+import { later, runLater } from "../core/later.js?v=6";
+import { hideLight, layoutLight, stepLight } from "./lightbox.js?v=6";
+import { isFolder, renderFolder } from "./folder.js?v=6";
+import { firstOf } from "../media/manifest.js?v=6";
+import { isMob, layoutMWindow, viewSize } from "../layout/mode.js?v=6";
 import {
   PANEL_BOX,
   layoutPortfolio,
   renderPortfolio,
-} from "./portfolio.js?v=5";
-import { SITE } from "../core/data.js?v=5";
-import { IMG_H, IMG_W } from "./desktop.js?v=5";
-import { NOTES_ART_URL, renderNotes } from "./notes.js?v=5";
-import { boxDone, cropArt, opaqueBox, solidUrl } from "../media/canvas.js?v=5";
+} from "./portfolio.js?v=6";
+import { SITE } from "../core/data.js?v=6";
+import { IMG_H, IMG_W } from "./desktop.js?v=6";
+import { NOTES_ART_URL, renderNotes } from "./notes.js?v=6";
+import { boxDone, cropArt, opaqueBox, solidUrl } from "../media/canvas.js?v=6";
 import {
   bookRect,
   bookStep,
@@ -23,9 +23,9 @@ import {
   lastState,
   openBook,
   state,
-} from "./book.js?v=5";
-import { t } from "../core/i18n.js?v=5";
-import { on } from "../core/events.js?v=5";
+} from "./book.js?v=6";
+import { t } from "../core/i18n.js?v=6";
+import { on } from "../core/events.js?v=6";
 
 export let current = null;
 export let activeNote = 0;

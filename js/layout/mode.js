@@ -1,27 +1,27 @@
 // Desk or phone layout, and the common re-layout after a resize.
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
-import { $ } from "../core/dom.js?v=5";
+import { $ } from "../core/dom.js?v=6";
 import {
   FOLDER_ART_URL,
   current,
   layoutClose,
   layoutVeil,
-} from "../ui/window.js?v=5";
-import { SITE } from "../core/data.js?v=5";
+} from "../ui/window.js?v=6";
+import { SITE } from "../core/data.js?v=6";
 import {
   clearPlaced,
   panelFrame,
   place,
   placeText,
   setPx,
-} from "./frame.js?v=5";
-import { layoutLight } from "../ui/lightbox.js?v=5";
-import { fitMobile } from "../ui/phone-desk.js?v=5";
-import { PORTFOLIO_URL, layoutPortfolio } from "../ui/portfolio.js?v=5";
-import { NOTES_ART_URL } from "../ui/notes.js?v=5";
-import { uiEntry } from "../media/manifest.js?v=5";
-import { layoutBookPanel, setBookH } from "../ui/book.js?v=5";
-import { upgradePics } from "../media/pic.js?v=5";
+} from "./frame.js?v=6";
+import { layoutLight } from "../ui/lightbox.js?v=6";
+import { fitMobile } from "../ui/phone-desk.js?v=6";
+import { PORTFOLIO_URL, layoutPortfolio } from "../ui/portfolio.js?v=6";
+import { NOTES_ART_URL } from "../ui/notes.js?v=6";
+import { uiEntry } from "../media/manifest.js?v=6";
+import { layoutBookPanel, setBookH } from "../ui/book.js?v=6";
+import { upgradePics } from "../media/pic.js?v=6";
 
 export const viewSize = () => {
   const r = $("tablet").getBoundingClientRect();
