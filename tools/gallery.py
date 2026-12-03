@@ -326,7 +326,7 @@ def shown_psnr(a, b, alpha):
 # What the page used to measure and repaint on a canvas, made here once (see "made" above).
 # Every rule below repeats a function of the page step by step; the numbers come from
 # data/site.json. Bump MADE_SETTINGS when a rule changes: everything made is then rebuilt.
-MADE_SETTINGS = 4
+MADE_SETTINGS = 5
 # The phone desk cut-outs (notes card, dock, icons) also come in smaller widths for srcset:
 # the page shows them at 360-430 css px (a tablet held upright: up to 820) at DPR 2-3.
 # A step is made when the cut-out is wider; the full width is added when it is well over
@@ -339,8 +339,9 @@ PHONE_WEBP = dict(quality=90, method=6, alpha_quality=100, use_sharp_yuv=True)  
 UI_ABOUT = (
     "ui.<name>: one entry per drawing in assets/. box = [x0, y0, x1, y1] of the visible part "
     "in source px, end not included, null if fully clear; made = hash of the made files. "
-    "Role data: icons {key: {cx, rect [x, y, w, h] in stage units, set}}; "
-    "phone {rect [left, top, width, height] in stage units, fallback, set}; "
+    "Role data: icons {key: {cx, rect [x, y, w, h] in stage units, set, lqip, color}}; "
+    "phone {rect [left, top, width, height] in stage units, fallback, set, lqip, color}; "
+    "lqip = tiny data:image/webp with alpha, color = #rrggbb average of the visible pixels (both sRGB, for the first frame); "
     "set = [{w, h, avif, webp}, ...] narrowest first, the last one at about full size: the cut-out for srcset; "
     "panel {src, w, h, ya, yb, rect [left, top, right, bottom]}: rows above ya and below yb "
     "keep their size, rows between stretch; solid [{w, h, src}]; close {src, w, h, ratio}; "
@@ -641,6 +642,24 @@ def phone_set(name, file, pm_cut, icc, steps):
     return out
 
 
+def phone_hint(pm_cut, icc):
+    """{lqip, color} of a phone cut-out (premultiplied), the stand-ins of its first frame:
+    a tiny WebP with alpha and the average colour of what is visible, both plain sRGB."""
+    rgb, a = unpremul(pm_cut)
+    rgb = (to_srgb(rgb, icc) if icc else None) or rgb
+    seen = rgb.copy()
+    seen.putalpha(a)
+    r, g, b, k = seen.convert("RGBa").resize((1, 1), Image.BOX).getpixel((0, 0))
+    r, g, b = [min(255, round(v * 255.0 / k)) if k else 255 for v in (r, g, b)]
+    W, H = pm_cut.size
+    tiny = io.BytesIO()
+    small = seen.convert("RGBa").resize((LQIP_WIDTH, max(1, round(LQIP_WIDTH * H / float(W)))),
+                                       Image.LANCZOS, reducing_gap=3.0).convert("RGBA")
+    small.save(tiny, "WEBP", **LQIP)
+    return {"lqip": "data:image/webp;base64," + base64.b64encode(tiny.getvalue()).decode(),
+            "color": "#%02x%02x%02x" % (r, g, b)}
+
+
 def make_icons(name, s, im, alpha, icc, pm, out):
     """centerIcons + the icon cut-outs of buildMobileDesk (cutU)."""
     st, c = s["stage"], s["centers"]
@@ -665,6 +684,7 @@ def make_icons(name, s, im, alpha, icc, pm, out):
         piece = cut(pm, (px, py, px + pw, py + ph), size, False)
         icons[ic["key"]] = {"cx": r3(cx), "rect": [r3(x), r3(y), r3(w), r3(h)],
                             "set": phone_set(name, "icon-" + ic["key"], piece, icc, PHONE_LADDER["icon"])}
+        icons[ic["key"]].update(phone_hint(piece, icc))
     out["icons"] = icons
 
 
@@ -685,6 +705,7 @@ def make_phone(name, s, im, alpha, icc, pm, out):
     piece = cut(pm, (x0, y0, x1, y1), size, False)
     out["phone"] = {"rect": [r3(ox + x0 * s0), r3(oy + y0 * s0), r3((x1 - x0) * s0), r3((y1 - y0) * s0)],
                     "fallback": bool(bad), "set": phone_set(name, "phone", piece, icc, PHONE_LADDER["card"])}
+    out["phone"].update(phone_hint(piece, icc))
 
 
 def row_diffs(rgba):
