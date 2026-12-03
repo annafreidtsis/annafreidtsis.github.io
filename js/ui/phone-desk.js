@@ -2,9 +2,8 @@
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
 import { $ } from "../core/dom.js?v=5";
 import { ICONS, IMG_H, IMG_W, centerIcons } from "./desktop.js?v=5";
-import { loadIm } from "../media/asset.js?v=5";
 import { isMob, scheduleRefresh } from "../layout/mode.js?v=5";
-import { opaqueBox } from "../media/canvas.js?v=5";
+import { uiEntry } from "../media/manifest.js?v=5";
 import { labelOf, phoneLabel } from "../core/i18n.js?v=5";
 import { on } from "../core/events.js?v=5";
 
@@ -66,97 +65,36 @@ export function fitMobile() {
   fit = Math.max(0.3, Math.min(1, fit * 0.985));
   hm.style.setProperty("--fit", String(fit));
 }
-const FB_NOTES = [0.64, 0.085, 0.945, 0.265];
-const FB_DOCK = [0.275, 0.835, 0.8, 0.985];
+// The cut-outs of the phone desk are made by tools/gallery.py (manifest ui):
+// the icons from 4494.png, the notes card from 4493.png and the dock from 4495.png,
+// each with its place on the stage (rect [left, top, width, height]).
 export async function buildMobileDesk() {
-  const [i4, i3, i5] = await Promise.all(
-    ["assets/4494.png", "assets/4493.png", "assets/4495.png"].map(loadIm),
+  const [e4, e3, e5] = await Promise.all(
+    ["assets/4494.png", "assets/4493.png", "assets/4495.png"].map(uiEntry),
   );
-  if (!i4 || !i3 || !i5) {
+  const icons = e4 && e4.icons,
+    notes = e3 && e3.phone,
+    dock = e5 && e5.phone;
+  if (!icons || !notes || !dock) {
     console.warn(
-      "4493/4494/4495.png not found: the wide desktop is shown on phones as well",
+      "no phone cut-outs of 4493/4494/4495.png in web/manifest.json: the wide desktop is shown on phones as well",
     );
     return;
   }
   await centerIcons();
-  const geo = (im) => {
-    const s0 = Math.min(IMG_W / im.naturalWidth, IMG_H / im.naturalHeight);
-    return {
-      s0,
-      ox: (IMG_W - im.naturalWidth * s0) / 2,
-      oy: (IMG_H - im.naturalHeight * s0) / 2,
-    };
-  };
-  const cutU = (im, g, x, y, w, h) => {
-    const px = (x - g.ox) / g.s0,
-      py = (y - g.oy) / g.s0,
-      pw = w / g.s0,
-      ph = h / g.s0;
-    const c = document.createElement("canvas");
-    c.width = Math.max(2, Math.round(pw));
-    c.height = Math.max(2, Math.round(ph));
-    c.getContext("2d").drawImage(im, px, py, pw, ph, 0, 0, c.width, c.height);
-    const u = c.toDataURL("image/png");
-    c.width = c.height = 0;
-    return u;
-  };
+  const rectOf = (c) => ({
+    url: c.src,
+    L: c.rect[0],
+    T: c.rect[1],
+    W: c.rect[2],
+    H: c.rect[3],
+  });
   try {
-    const g4 = geo(i4);
     mIconEls.forEach((o) => {
-      const ic = o.ic,
-        cx = ic.cx || ic.x + ic.w / 2;
-      o.im.src = cutU(
-        i4,
-        g4,
-        cx - (ic.w + 2 * MPAD) / 2,
-        ic.y - MPAD,
-        ic.w + 2 * MPAD,
-        ic.h + 2 * MPAD,
-      );
+      const c = icons[o.key];
+      if (c) o.im.src = c.src;
     });
-    const boxCut = async (im, url, fb) => {
-      const g = geo(im);
-      let b = await opaqueBox(url);
-      const bad =
-        !b || b.guess || ((b.x1 - b.x0) * (b.y1 - b.y0)) / (b.w * b.h) > 0.6;
-      if (bad) {
-        b = {
-          w: im.naturalWidth,
-          h: im.naturalHeight,
-          x0: (fb[0] * IMG_W - g.ox) / g.s0,
-          y0: (fb[1] * IMG_H - g.oy) / g.s0,
-          x1: (fb[2] * IMG_W - g.ox) / g.s0,
-          y1: (fb[3] * IMG_H - g.oy) / g.s0,
-        };
-      }
-      const m = 4;
-      const x0 = Math.max(0, b.x0 - m),
-        y0 = Math.max(0, b.y0 - m),
-        x1 = Math.min(b.w, b.x1 + m),
-        y1 = Math.min(b.h, b.y1 + m);
-      const L = g.ox + x0 * g.s0,
-        T = g.oy + y0 * g.s0,
-        W = (x1 - x0) * g.s0,
-        H = (y1 - y0) * g.s0;
-      const c = document.createElement("canvas");
-      c.width = Math.round(x1 - x0);
-      c.height = Math.round(y1 - y0);
-      c.getContext("2d").drawImage(
-        im,
-        x0,
-        y0,
-        x1 - x0,
-        y1 - y0,
-        0,
-        0,
-        c.width,
-        c.height,
-      );
-      const url2 = c.toDataURL("image/png");
-      c.width = c.height = 0;
-      return { url: url2, L, T, W, H };
-    };
-    const n = await boxCut(i3, "assets/4493.png", FB_NOTES);
+    const n = rectOf(notes);
     $("mNotes").style.backgroundImage = "url(" + n.url + ")";
     $("mNotes").style.width = "calc(var(--u)*" + NOTES_U + ")";
     $("mNotes").style.aspectRatio = n.W + "/" + n.H;
@@ -173,7 +111,7 @@ export async function buildMobileDesk() {
     $("mNotes").dataset.rows = [0.147, 0.191, 0.234]
       .map((y) => ((y * IMG_H - n.T) / n.H).toFixed(3))
       .join(",");
-    const d = await boxCut(i5, "assets/4495.png", FB_DOCK);
+    const d = rectOf(dock);
     const dw = Math.min(d.W * F, 92);
     $("mDock").style.backgroundImage = "url(" + d.url + ")";
     $("mDock").style.width = "calc(var(--u)*" + dw + ")";
