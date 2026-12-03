@@ -21,7 +21,7 @@ export const ICONS = SITE.items.list
     h: it.desk[3],
     ly: it.label_dy,
   }));
-export const iconEls = [];
+const iconEls = [];
 // The icon buttons and labels are plain markup in index.html (tools/page-markup.mjs writes them
 // from ICONS, the labels at the icon centres of web/manifest.json), so they show before the scripts run
 // and do not move. Here we only find them, in ICONS order.

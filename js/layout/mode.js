@@ -190,7 +190,7 @@ function refreshMode() {
   layoutBookPanel();
   upgradePics();
 }
-export function scheduleRefresh() {
+function scheduleRefresh() {
   refreshMode();
   _timers.forEach(clearTimeout);
   _timers.length = 0;

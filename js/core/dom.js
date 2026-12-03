@@ -15,4 +15,3 @@ $("tablet").addEventListener("scroll", () => {
     f.scrollLeft = 0;
   }
 });
-export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

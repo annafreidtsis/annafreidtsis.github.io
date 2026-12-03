@@ -17,7 +17,7 @@ const MCELLS = SITE.items.list
   .filter((it) => it.phone)
   .map((it) => ({ key: it.label, c: it.phone[0], r: it.phone[1] }))
   .sort((a, b) => a.r - b.r || a.c - b.c);
-export const mIconEls = [];
+const mIconEls = [];
 // The tiles are plain markup in index.html (tools/page-markup.mjs writes them from MCELLS),
 // so they show before the scripts run. Here we only find them, in MCELLS order.
 (function findMobileGrid() {

@@ -3,9 +3,7 @@
 import { WEB_DIR } from "../core/paths.js?v=7";
 import { showLoadError } from "../core/fail.js?v=7";
 
-export const THUMBS_DIR = "thumbs/";
-export const THUMB_RE = /\.(png|jpe?g|webp)$/i;
-export const webOf = (u) => WEB_DIR + u.replace(/\.[^./]+$/, ".webp");
+const THUMBS_DIR = "thumbs/";
 const MANIFEST_URL = WEB_DIR + "manifest.json";
 export const DPR_MAX = 3;
 export const REPICK = 1.15;
@@ -95,5 +93,4 @@ export async function firstOf(list) {
     ) || null
   );
 }
-export const VID_RE = /\.(mp4|m4v|mov|webm|ogv)$/i;
 export const MEDIA_RE = /\.(png|jpe?g|webp|gif|avif|mp4|m4v|mov|webm|ogv)$/i;
