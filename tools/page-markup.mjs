@@ -1,17 +1,20 @@
 // Writes the generated parts of index.html from data/site.json and data/texts.json:
 // - "site": the page part of data/site.json (no build.*, no _about) as <script type="application/json" id="site">,
 //   read by js/core/data.js while the modules load, so the page never waits for it;
-// - the desk icons, their labels, the phone desk tiles and the notes card words as plain markup
+// - the desk icons, their labels, the phone desk tiles, the notes card, the dock and the language card as plain markup
 //   with the English words, so they show before any script runs (the scripts only find them and translate).
 // The same input always gives the same output. The GitHub Action runs it after every change of data/.
 // Run after changing data/site.json or data/texts.json:  node tools/page-markup.mjs
 // Check that index.html is up to date:                   node tools/page-markup.mjs --check
 import fs from "fs";
 
-const read = (f) => fs.readFileSync(new URL("../" + f, import.meta.url), "utf8");
+const read = (f) =>
+  fs.readFileSync(new URL("../" + f, import.meta.url), "utf8");
 // The value of a top-level `const NAME = ...;` in a script file (plain data only).
 function constOf(src, name) {
-  const m = src.match(new RegExp(`(?:export )?const ${name} = ([\\s\\S]*?);\\n`));
+  const m = src.match(
+    new RegExp(`(?:export )?const ${name} = ([\\s\\S]*?);\\n`),
+  );
   if (!m) throw new Error(`const ${name} not found`);
   return Function(`return (${m[1]});`)();
 }
@@ -29,7 +32,11 @@ const en = JSON.parse(read("data/texts.json")).en;
 // The same rules as labelOf and phoneLabel in js/core/i18n.js.
 const label = (k) => (k === "t_portfolio" ? en.ui[k].toUpperCase() : en.ui[k]);
 const phoneLabel = (k) => en.phone_labels[k] ?? label(k);
-const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+const esc = (s) =>
+  String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/"/g, "&quot;");
 const book = (ic) => (ic.book ? ` data-book="${ic.book}"` : "");
 
 // Same numbers as buildIcons in js/ui/desktop.js.
@@ -49,18 +56,88 @@ const cells = MCELLS.map((mc) => {
 
 let html = read("index.html");
 // A generated part sits between <!-- page-markup:NAME ... --> and <!-- /page-markup:NAME -->.
-const NOTE = "generated from data/site.json and data/texts.json by tools/page-markup.mjs, do not edit by hand";
+const NOTE =
+  "generated from data/site.json and data/texts.json by tools/page-markup.mjs, do not edit by hand";
 const block = (name, lines) => {
-  const re = new RegExp(`<!-- page-markup:${name}\\b[^>]*-->[\\s\\S]*?<!-- /page-markup:${name} -->`);
-  if (!re.test(html)) throw new Error(`markers page-markup:${name} not found in index.html`);
-  html = html.replace(re, () => `<!-- page-markup:${name}: ${NOTE} -->\n` + lines.join("\n") + `\n<!-- /page-markup:${name} -->`);
+  const re = new RegExp(
+    `<!-- page-markup:${name}\\b[^>]*-->[\\s\\S]*?<!-- /page-markup:${name} -->`,
+  );
+  if (!re.test(html))
+    throw new Error(`markers page-markup:${name} not found in index.html`);
+  html = html.replace(
+    re,
+    () =>
+      `<!-- page-markup:${name}: ${NOTE} -->\n` +
+      lines.join("\n") +
+      `\n<!-- /page-markup:${name} -->`,
+  );
 };
 // The page part of site.json: every section but build, without the _about notes.
 const strip = (v) =>
-  Array.isArray(v) ? v.map(strip) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).filter(([k]) => k !== "_about").map(([k, x]) => [k, strip(x)])) : v;
-const pageSite = strip(Object.fromEntries(Object.entries(site).filter(([k]) => k !== "build")));
-block("site", [`<script type="application/json" id="site">${JSON.stringify(pageSite).replace(/</g, "\\u003c")}</script>`]);
+  Array.isArray(v)
+    ? v.map(strip)
+    : v && typeof v === "object"
+      ? Object.fromEntries(
+          Object.entries(v)
+            .filter(([k]) => k !== "_about")
+            .map(([k, x]) => [k, strip(x)]),
+        )
+      : v;
+const pageSite = strip(
+  Object.fromEntries(Object.entries(site).filter(([k]) => k !== "build")),
+);
+block("site", [
+  `<script type="application/json" id="site">${JSON.stringify(pageSite).replace(/</g, "\\u003c")}</script>`,
+]);
 block("icons", icons);
+// A share of the field as a CSS percent, short and the same on every run.
+const pct = (v, of) => +((v / of) * 100).toFixed(4) + "%";
+const cqw = (px) => +((px / IMG_W) * 100).toFixed(4) + "cqw";
+const boxStyle = ([x, y, w, h]) =>
+  `left:${pct(x, IMG_W)};top:${pct(y, IMG_H)};width:${pct(w, IMG_W)};height:${pct(h, IMG_H)}`;
+const at = ([x, y], font) =>
+  `left:${pct(x, IMG_W)};top:${pct(y, IMG_H)};font-size:${cqw(font)}`;
+// The notes card of the desk: words, and the clickable box with the middle of each row as a share of the box.
+const nc = site.notes_card;
+block("notes_card", [
+  `<div class="wtext wtitle" id="wTitle" style="${at(nc.title.at, nc.title.font)}">${esc(en.notes.title)}</div>`,
+  ...nc.rows.y.map(
+    (y, i) =>
+      `<div class="wtext witem" id="wItem${i}" style="${at([nc.rows.x, y], nc.rows.font)}">${esc(en.notes.labels[i])}</div>`,
+  ),
+  `<button class="hotspot" style="${boxStyle(nc.box)}" data-open="notes" aria-label="${esc(en.notes.title)}" data-rows="${nc.rows.y.map((y) => +((y - nc.box[1]) / nc.box[3]).toFixed(3)).join(",")}"></button>`,
+]);
+// The dock of the desk. The ids and names are what the scripts and the stand look for.
+const DOCK = {
+  whatsapp: 'id="waBtn" title="WhatsApp"',
+  email: 'id="emailBtn" title="Email"',
+  instagram: 'id="instaBtn" title="Instagram"',
+  lang: 'id="langBtn" aria-label="Language"',
+  video: 'data-open="video" aria-label="Video"',
+};
+block(
+  "dock",
+  site.dock.buttons.map(
+    (b) =>
+      `<button class="hotspot" style="${boxStyle(b.box)}" ${DOCK[b.id]}></button>`,
+  ),
+);
+// The language card. The phone keeps the card in the middle of the screen: --lcx, --lcy are its centre as shares of the field width.
+const lw = site.windows.lang;
+block("lang", [
+  `<div class="l-card" style="${boxStyle(lw.card)}"></div>`,
+  `<div class="l-title" id="lTitle" style="${at(lw.title.at, lw.title.font)}"></div>`,
+  ...lw.buttons.langs.map(
+    (l) =>
+      `<button class="l-btn" data-lang="${l.lang}" style="${boxStyle([lw.buttons.x, l.y, lw.buttons.w, lw.buttons.h])};font-size:${cqw(lw.buttons.font)}">${esc(l.name)}</button>`,
+  ),
+]);
+html = html.replace(
+  /(<div class="langmenu" id="langMenu" style=")[^"]*"/,
+  (_, a) =>
+    a +
+    `--lcx:${+((lw.card[0] + lw.card[2] / 2) / IMG_W).toFixed(4)};--lcy:${+((lw.card[1] + lw.card[3] / 2) / IMG_W).toFixed(4)}"`,
+);
 block("phone", cells);
 // The notes card words (desk card, phone card, notes window buttons).
 const text = (id, s) => {
@@ -68,16 +145,21 @@ const text = (id, s) => {
   if (!re.test(html)) throw new Error(`#${id} not found in index.html`);
   html = html.replace(re, (_, a, _t, b) => a + esc(s) + b);
 };
-for (const id of ["wTitle", "mTitle", "nTitle"]) text(id, en.notes.title);
-for (let i = 0; i < 3; i++) for (const p of ["wItem", "mItem", "nBtn"]) text(p + i, en.notes.labels[i]);
+for (const id of ["mTitle", "nTitle"]) text(id, en.notes.title);
+for (let i = 0; i < 3; i++)
+  for (const p of ["mItem", "nBtn"]) text(p + i, en.notes.labels[i]);
 
 if (process.argv.includes("--check")) {
   if (html !== read("index.html")) {
-    console.error("index.html is not up to date: run node tools/page-markup.mjs");
+    console.error(
+      "index.html is not up to date: run node tools/page-markup.mjs",
+    );
     process.exit(1);
   }
   console.log("page markup: up to date");
 } else {
   fs.writeFileSync(new URL("../index.html", import.meta.url), html);
-  console.log(`page markup: ${icons.length} icons, ${cells.length} phone tiles written`);
+  console.log(
+    `page markup: ${icons.length} icons, ${cells.length} phone tiles written`,
+  );
 }

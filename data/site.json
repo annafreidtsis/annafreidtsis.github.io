@@ -31,6 +31,41 @@
    {"key": "ic_monkey", "open": "book", "book": "monkey", "x": 804, "y": 380, "w": 95, "h": 72}
   ]
  },
+ "contacts": {
+  "_about": "Where the contact buttons of the dock lead. Page only.",
+  "whatsapp": "https://wa.me/34603674427",
+  "email": "mailto:freidtsisart@gmail.com",
+  "instagram": "https://www.instagram.com/anna.freidtsis/"
+ },
+ "dock": {
+  "_about": "The buttons on the dock of the desk, in order: the clickable box x, y, w, h. The phone dock puts the same buttons on its cut-out of the dock layer (only x and w are used there). Page only.",
+  "buttons": [
+   {"id": "whatsapp", "box": [440.2, 928.8, 127.8, 108]},
+   {"id": "email", "box": [582.2, 928.8, 127.8, 108]},
+   {"id": "instagram", "box": [724.2, 928.8, 92.3, 108]},
+   {"id": "lang", "box": [823.6, 928.8, 113.6, 108]},
+   {"id": "video", "box": [965.6, 928.8, 127.8, 108]}
+  ]
+ },
+ "notes_card": {
+  "_about": "The notes card on the desk: the clickable box x, y, w, h; the title (left x, middle y) and the three rows (left x, middle y of each row) with their font sizes. A click on the card opens the note of the nearest row. The phone card puts the same words on its cut-out of the notes layer. Page only.",
+  "box": [924.42, 97.2, 401.86, 180.36],
+  "title": {"at": [1019.56, 117.72], "font": 19.88},
+  "rows": {"x": 976.96, "y": [158.76, 206.28, 252.72], "font": 15.62}
+ },
+ "windows": {
+  "_about": "The windows that open over the desk. Page only.",
+  "lang": {
+   "_about": "The language card: the card box x, y, w, h; the title (left x, middle y); one button per language (x, w, h for all, the top y of each), font sizes.",
+   "card": [650.36, 731.16, 299.62, 197.64],
+   "title": {"at": [727.04, 753.84], "font": 21.3},
+   "buttons": {"x": 650.36, "w": 299.62, "h": 47.52, "font": 21.3, "langs": [
+    {"lang": "en", "name": "English", "y": 778.68},
+    {"lang": "es", "name": "Español", "y": 826.74},
+    {"lang": "ru", "name": "Русский", "y": 879.12}
+   ]}
+  }
+ },
  "books": {
   "_about": "The books on the desk. clean: the backings are cleaned (book_clean). backing: cover / pages / back drawing of assets/ (a name, or {ru, en, es} per language, or null). spine: the spine shadow.",
   "monkey": {

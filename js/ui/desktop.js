@@ -6,7 +6,7 @@ import { uiEntry } from "../media/manifest.js?v=5";
 import { labelOf } from "../core/i18n.js?v=5";
 import { on } from "../core/events.js?v=5";
 
-const INSTA_URL = "https://www.instagram.com/anna.freidtsis/";
+const INSTA_URL = SITE.contacts.instagram;
 export const IMG_W = SITE.stage.width;
 export const IMG_H = SITE.stage.height;
 export const ICONS = SITE.desk_icons.icons;
@@ -44,8 +44,8 @@ export function centerIcons() {
     })();
   return ICON_CENTERS;
 }
-const WA_URL = "https://wa.me/34603674427";
-const MAIL_URL = "mailto:freidtsisart@gmail.com";
+const WA_URL = SITE.contacts.whatsapp;
+const MAIL_URL = SITE.contacts.email;
 $("waBtn").onclick = (e) => {
   e.stopPropagation();
   window.open(WA_URL, "_blank", "noopener");

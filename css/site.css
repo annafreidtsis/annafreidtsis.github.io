@@ -274,8 +274,8 @@ body {
 .mob-on .langmenu {
   --lw: min(340vw, 1900px);
   inset: auto;
-  left: calc(50% - var(--lw) * 0.5635);
-  top: calc(50% - var(--lw) * 0.5845);
+  left: calc(50% - var(--lw) * var(--lcx));
+  top: calc(50% - var(--lw) * var(--lcy));
   width: var(--lw);
   height: calc(var(--lw) * 1080 / 1420);
   container-type: inline-size;
@@ -381,15 +381,15 @@ body.debug .hotspot {
   color: #3a3a2a;
   white-space: nowrap;
 }
+/* Places and font sizes of the notes card, the dock and the language card are written into
+   index.html by tools/page-markup.mjs from data/site.json. */
 .wtitle {
   transform: translateY(-50%);
-  font-size: 1.4cqw;
   font-weight: 500;
   color: #5b4a00;
 }
 .witem {
   transform: translateY(-50%);
-  font-size: 1.1cqw;
   font-weight: 400;
 }
 .window {
@@ -650,19 +650,12 @@ body.debug .hotspot {
 }
 .l-card {
   position: absolute;
-  left: 45.8%;
-  top: 67.7%;
-  width: 21.1%;
-  height: 18.3%;
   pointer-events: auto;
   z-index: 1;
 }
 .l-title {
   position: absolute;
-  left: 51.2%;
-  top: 69.8%;
   transform: translateY(-50%);
-  font-size: 1.5cqw;
   font-weight: 500;
   line-height: 1;
   color: #1f3a4d;
@@ -672,13 +665,9 @@ body.debug .hotspot {
 }
 .l-btn {
   position: absolute;
-  left: 45.8%;
-  width: 21.1%;
-  height: 4.4%;
   border: 0;
   background: transparent;
   color: #3d4a3f;
-  font-size: 1.5cqw;
   font-weight: 400;
   line-height: 1;
   padding: 0;
@@ -1038,7 +1027,9 @@ body.debug .hotspot {
   color: #192c33;
   border-radius: 12px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
-  font: 16px/1.4 system-ui, sans-serif;
+  font:
+    16px/1.4 system-ui,
+    sans-serif;
 }
 .load-error p {
   margin: 0;

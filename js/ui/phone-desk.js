@@ -1,7 +1,8 @@
 // The phone desk: icon grid, notes card, dock.
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
 import { $ } from "../core/dom.js?v=5";
-import { ICONS, IMG_H, IMG_W, centerIcons } from "./desktop.js?v=5";
+import { SITE } from "../core/data.js?v=5";
+import { ICONS, centerIcons } from "./desktop.js?v=5";
 import { isMob, scheduleRefresh } from "../layout/mode.js?v=5";
 import { uiEntry } from "../media/manifest.js?v=5";
 import { labelOf, phoneLabel } from "../core/i18n.js?v=5";
@@ -37,7 +38,13 @@ export const mIconEls = [];
   MCELLS.forEach((mc, i) => {
     const ic = ICONS.find((x) => x.key === mc.key);
     const b = cells[i];
-    mIconEls.push({ b, d: b.querySelector(".mlab"), im: b.querySelector("img"), ic, key: ic.key });
+    mIconEls.push({
+      b,
+      d: b.querySelector(".mlab"),
+      im: b.querySelector("img"),
+      ic,
+      key: ic.key,
+    });
   });
 })();
 on("lang", () => {
@@ -104,12 +111,14 @@ export async function buildMobileDesk() {
       el.style.top = ((yU - n.T) / n.H) * 100 + "%";
       el.style.fontSize = (fU / n.W) * 100 + "cqw";
     };
-    place($("mTitle"), 0.718 * IMG_W, 0.109 * IMG_H, 0.014 * IMG_W);
-    [0.147, 0.191, 0.234].forEach((y, i) =>
-      place($("mItem" + i), 0.688 * IMG_W, y * IMG_H, 0.011 * IMG_W),
+    // The same places as on the desk card (data/site.json notes_card), on the cut-out.
+    const nc = SITE.notes_card;
+    place($("mTitle"), nc.title.at[0], nc.title.at[1], nc.title.font);
+    nc.rows.y.forEach((y, i) =>
+      place($("mItem" + i), nc.rows.x, y, nc.rows.font),
     );
-    $("mNotes").dataset.rows = [0.147, 0.191, 0.234]
-      .map((y) => ((y * IMG_H - n.T) / n.H).toFixed(3))
+    $("mNotes").dataset.rows = nc.rows.y
+      .map((y) => ((y - n.T) / n.H).toFixed(3))
       .join(",");
     const d = rectOf(dock);
     const dw = Math.min(d.W * F, 92);
@@ -117,16 +126,18 @@ export async function buildMobileDesk() {
     $("mDock").style.width = "calc(var(--u)*" + dw + ")";
     $("mDock").style.aspectRatio = d.W + "/" + d.H;
     MOBU.dockH = (dw * d.H) / d.W;
-    [
-      ["mWa", 0.31, 0.09],
-      ["mMail", 0.41, 0.09],
-      ["mInsta", 0.51, 0.065],
-      ["mLang", 0.58, 0.08],
-      ["mVideo", 0.68, 0.09],
-    ].forEach(([id, x, w]) => {
-      const b = $(id);
-      b.style.left = ((x * IMG_W - d.L) / d.W) * 100 + "%";
-      b.style.width = ((w * IMG_W) / d.W) * 100 + "%";
+    // The desk dock buttons (data/site.json dock), on the cut-out: only x and width.
+    const PHONE_DOCK = {
+      whatsapp: "mWa",
+      email: "mMail",
+      instagram: "mInsta",
+      lang: "mLang",
+      video: "mVideo",
+    };
+    SITE.dock.buttons.forEach(({ id, box: [x, , w] }) => {
+      const b = $(PHONE_DOCK[id]);
+      b.style.left = ((x - d.L) / d.W) * 100 + "%";
+      b.style.width = (w / d.W) * 100 + "%";
     });
     MOB_READY = true;
     scheduleRefresh();

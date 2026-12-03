@@ -52,7 +52,7 @@ Where in the code: texts: `notes` in `data/texts.json`; script: `renderNotes` (l
 
 Notes, both versions: a tap on a line of the notes card on the desktop (data-rows) opens exactly that note; inside the window the three bookmarks on the left switch the notes.
 
-Where in the code: markup: the notes card hotspot with `data-rows` and `#nBtn0..2`; script: `renderNotes`, `activeNote`.
+Where in the code: data: `notes_card` in `data/site.json` (`tools/page-markup.mjs` writes the hotspot and its `data-rows`); markup: `#nBtn0..2`; script: `renderNotes`, `activeNote`.
 
 ## (9)
 
