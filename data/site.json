@@ -208,22 +208,8 @@
    "grow_over": 205
   },
   "size_ladder": {
-   "_about": "Smaller copies of the big desk and window drawings, so a screen downloads and unpacks only what it shows. Widths in pixels, never wider than the drawing itself; 2082/3123/4164 are 2/5, 3/5, 4/5 of 5205, so a 5205 x 3995 drawing keeps its proportion exactly (other sizes are rounded to the nearest pixel). The page must size a picture by width and height from the manifest, never by naturalWidth of the copy.",
-   "widths": [2082, 3123, 4164],
-   "drawings": [
-    "4493.png",
-    "4494.png",
-    "4495.png",
-    "4517.png",
-    "folder-blank.png",
-    "portfolio-bg.png",
-    "Dlia-perevoda.png",
-    "book-bg-pages.png",
-    "book-spine-shadow.png",
-    "fish-bg-pages.png",
-    "fish-spine-shadow.png",
-    "tap-hint.png"
-   ]
+   "_about": "Widths of the smaller copies of the less see-through window panels (drawings.folder_panel, drawings.portfolio_panel: manifest ui.<name>.solid), so a screen downloads and unpacks only what it shows. Pixels, never wider than the drawing itself; 2082/3123/4164 are 2/5, 3/5, 4/5 of 5205, so a 5205 x 3995 drawing keeps its proportion exactly. The page must size a picture by width and height from the manifest, never by naturalWidth of the copy.",
+   "widths": [2082, 3123, 4164]
   }
  }
 }

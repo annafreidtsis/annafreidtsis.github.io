@@ -354,7 +354,6 @@ UI_ABOUT = (
     "panel {src, w, h, ya, yb, rect [left, top, right, bottom]}: rows above ya and below yb "
     "keep their size, rows between stretch; solid [{w, h, src}]; close {src, w, h, ratio}; "
     "note_buttons [{src, w, h, rect} or null]; clean {src, w, h, box}; "
-    "wide [{w, h, src}, ... ending with the full-size light copy]. "
     "src paths are from the site root. Size every file by w/h here, never by naturalWidth. "
     "Inputs are in data/site.json; site_hash is its hash, made_settings the algorithm version. "
     "books.<book>.<front|back>.<lang>: the cover file of assets/ the build found "
@@ -444,8 +443,6 @@ def site_tasks(site, assets):
                         if n is not None:
                             add(n, "clean", dict(box=box, **{k: bc[k] for k in ("max_width", "alpha_under", "light_over", "grow_over")}),
                                 "books.%s.backing.%s" % (key, part))
-        for n in build["size_ladder"]["drawings"]:
-            add(n, "wide", {"widths": ladder_widths}, "size_ladder.drawings")
         return tasks
     except (KeyError, TypeError, AttributeError) as e:
         raise SiteError("data/site.json: a section or value is missing or has the wrong type (%r)" % (e,))
@@ -785,22 +782,6 @@ def make_solid(name, s, im, alpha, icc, pm, out):
     out["solid"] = copies
 
 
-def make_wide(name, s, im, alpha, icc, pm, out):
-    """Smaller copies of a big drawing, for screens that do not need every pixel."""
-    copies = []
-    full = ui_path(name) if out.get("webp") else os.path.join(UI_FOLDER, name)
-    full_bytes = out.get("webp") or os.path.getsize(os.path.join(ROOT, UI_FOLDER, name))
-    for w, h in ladder_sizes(im.width, im.height, s["widths"], im.width)[:-1]:
-        rgb, a = (unpremul(pm.resize((w, h), Image.LANCZOS, reducing_gap=3.0)) if alpha is not None
-                  else (im.resize((w, h), Image.LANCZOS, reducing_gap=3.0), None))
-        data = encode_webp(rgb, a, icc)
-        if len(data) >= full_bytes:
-            break  # a bigger copy would only be heavier than the whole drawing
-        copies.append({"w": w, "h": h, "src": write_made(name, "wide-%d.webp" % w, rgb, a, icc, data=data)})
-    copies.append({"w": im.width, "h": im.height, "src": full.replace(os.sep, "/")})
-    out["wide"] = copies
-
-
 def make_desk(name, s, im, alpha, icc, pm, out):
     """The wide desk layer in widths for srcset: [{w, h, avif, webp}, ...], narrowest first,
     the last one at full size. Made from the premultiplied drawing, so edges get no dark rim."""
@@ -916,8 +897,7 @@ def make_clean(name, s, im, alpha, icc, pm, out, srgb_pm):
 
 
 MAKERS = [("box", None), ("icons", make_icons), ("phone", make_phone), ("panel", make_panel), ("solid", make_solid),
-          ("close", make_close), ("note_buttons", make_note_buttons), ("clean", make_clean), ("wide", make_wide),
-          ("desk", make_desk)]
+          ("close", make_close), ("note_buttons", make_note_buttons), ("clean", make_clean), ("desk", make_desk)]
 NEEDS_SRGB = {"panel", "note_buttons", "clean"}
 
 
@@ -1227,7 +1207,7 @@ def main():
         workers = max(1, min(args.jobs, len(ui_jobs)))
         print("Building light copies and made files of %d drawing(s) with %d worker(s)" % (len(ui_jobs), workers))
         # The busiest drawings first, so that they do not end up alone at the end.
-        ui_jobs.sort(key=lambda j: (-len(j[3]) - ("wide" in j[3]) * 3 - ("desk" in j[3]) * 6, j[0]))
+        ui_jobs.sort(key=lambda j: (-len(j[3]) - ("desk" in j[3]) * 6, j[0]))
         errors = []
         with concurrent.futures.ProcessPoolExecutor(max_workers=workers) as pool:
             for name, entry, warning, error in pool.map(build_ui, ui_jobs):
