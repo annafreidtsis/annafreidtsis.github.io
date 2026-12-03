@@ -146,9 +146,22 @@ body {
   inset: 0;
   z-index: 5;
   overflow: hidden;
-  --fit: 1;
-  /* --home-* come from phone.home of data/site.json (tools/page-markup.mjs writes them on #mhome). */
-  --u: calc(min(100vw / var(--home-w), 100dvh / var(--home-h)) * var(--fit));
+  /* --home-* come from phone.home of data/site.json (tools/page-markup.mjs writes them on #mhome).
+     u is the size unit of the phone desk: as big as the screen width allows (--u0), but small enough
+     that the whole desk fits the screen height, with the top padding at least --home-pad-top-min;
+     never below 0.3 of --u0. 0.985 leaves a little air. Pure CSS, so it is right from the first frame. */
+  --u0: min(100vw / var(--home-w), 100dvh / var(--home-h));
+  --u: clamp(
+    calc(var(--u0) * 0.3),
+    calc(
+      min(
+          100dvh / (var(--home-body-h) + var(--home-pad-top)),
+          (100dvh - var(--home-pad-top-min)) / var(--home-body-h)
+        ) *
+        0.985
+    ),
+    var(--u0)
+  );
 }
 .mfit {
   width: 100vw;

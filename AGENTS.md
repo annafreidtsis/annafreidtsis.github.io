@@ -29,7 +29,7 @@ Portfolio site of the illustrator Anna Freidtsis, served by GitHub Pages from `m
 - Clicks: one handler on the page (`js/core/events.js`). A part of the site says which elements it answers with `onClick(selector, fn)`; the nearest such element around the tap takes it. A tap no element takes is a tap outside (`onOutside`): it closes the open window and the language menu. A new button inside a window needs its `onClick`; there is no `stopPropagation` anywhere (rule 20).
 - YouTube links for videos: `youtube` in `data/site.json` (rule 29).
 - Sizes, gaps and strengths are named knobs listed in `RULES.md` (`PANEL_ALPHA`, `PHOTO_FILL`, `BOOK_FILL`, `XGAP`, `--xw`, `--lbpad` ...). Some numbers are written twice, in the styles and in the script; `RULES.md` says which, change both.
-- Do not change without a reason agreed with the owner: the page-turn animation (rule 15), the real-box zoom of the book without a css transform (rules 13, 31), the book geometry numbers `books.*.geo` in `data/site.json`, the phone desk size formula `fitMobile` (rule 3) and the css math of `.desk` (rule 27).
+- Do not change without a reason agreed with the owner: the page-turn animation (rule 15), the real-box zoom of the book without a css transform (rules 13, 31), the book geometry numbers `books.*.geo` in `data/site.json`, the phone desk size formula `--u` (rule 3) and the css math of `.desk` (rule 27).
 
 ## Order of publishing
 

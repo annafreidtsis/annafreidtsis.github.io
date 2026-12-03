@@ -16,7 +16,7 @@ import {
   setPx,
 } from "./frame.js?v=8";
 import { layoutLight } from "../ui/lightbox.js?v=8";
-import { fitMobile } from "../ui/phone-desk.js?v=8";
+import "../ui/phone-desk.js?v=8";
 import { PORTFOLIO_URL, layoutPortfolio } from "../ui/portfolio.js?v=8";
 import { NOTES_ART_URL } from "../ui/notes.js?v=8";
 import { uiEntry } from "../media/manifest.js?v=8";
@@ -177,7 +177,6 @@ export async function layoutMWindow(id) {
 const _timers = [];
 function refreshMode() {
   if (updateMode()) {
-    fitMobile();
     if (current) layoutMWindow(current);
   } else clearPlaced();
   layoutPortfolio();

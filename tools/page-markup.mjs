@@ -64,7 +64,7 @@ const icons = ICONS.map((ic) => {
 });
 // A phone picture from the width ladder of web/manifest.json (set: narrow to wide, avif and webp):
 // the browser takes the width it needs for the screen. sizes is the drawn width: n u, where
-// 1u = min(1/100 of the width, 1/182 of the height) (fitMobile only makes it smaller).
+// 1u = min(1/100 of the width, 1/182 of the height) (--u in css/site.css only makes it smaller).
 const homeU = site.phone.home;
 const sizesU = (n) =>
   `min(${+n.toFixed(3)}vw, ${+((n * 100) / homeU.height_u).toFixed(3)}vh)`;
@@ -185,7 +185,6 @@ html = html.replace(
 );
 // The phone desk: the notes card and the dock are the cut-outs of the desk drawings, each with its place
 // on the field (rect [left, top, width, height]); the words and buttons keep their desk places on them.
-// data-h is the height in u, for fitMobile in js/ui/phone-desk.js.
 const home = site.phone.home;
 const nCut = need(
   UI[DR.notes_layer]?.phone,
@@ -200,6 +199,14 @@ const onNotes = (xU, yU, fU) =>
   `left:${((xU - nL) / nW) * 100}%;top:${((yU - nT) / nH) * 100}%;font-size:${(fU / nW) * 100}cqw`;
 const [dL, , dW, dH] = dCut.rect;
 const dw = Math.min(dW * F, home.dock_max_width);
+// The height in u of everything on the phone desk below its top padding (--home-body-h for css/site.css).
+const bodyH =
+  (home.notes_width * nH) / nW +
+  home.notes_gap +
+  Math.max(...MCELLS.map((mc) => mc.r)) * home.row +
+  home.grid_gap +
+  (dw * dH) / dW +
+  home.pad_bottom;
 // The notes card and the dock pictures: an <img> under the words and buttons (css .mbg), lazy so the desk
 // does not download them; on the phone the preload below has already brought them.
 const nSet = ladder(nCut, "phone cut-out of " + DR.notes_layer),
@@ -218,7 +225,7 @@ const PHONE_DOCK = {
   video: 'id="mVideo" aria-label="Video" data-open="video"',
 };
 block("phone", [
-  `<div class="mnotes" id="mNotes" data-open="notes" data-rows="${nc.rows.y.map((y) => ((y - nT) / nH).toFixed(3)).join(",")}" data-h="${(home.notes_width * nH) / nW}" style="width:calc(var(--u)*${home.notes_width});aspect-ratio:${nW}/${nH}">` +
+  `<div class="mnotes" id="mNotes" data-open="notes" data-rows="${nc.rows.y.map((y) => ((y - nT) / nH).toFixed(3)).join(",")}" style="width:calc(var(--u)*${home.notes_width});aspect-ratio:${nW}/${nH}">` +
     pictureOf(nSet, nSizes, bgImg(nCut)) +
     `<span class="mtext mtitle" id="mTitle" style="${onNotes(nc.title.at[0], nc.title.at[1], nc.title.font)}">${esc(en.notes.title)}</span>` +
     nc.rows.y
@@ -231,7 +238,7 @@ block("phone", [
   '<div class="mgrid" id="mGrid">',
   ...cells,
   "</div>",
-  `<div class="mdock" id="mDock" data-h="${(dw * dH) / dW}" style="width:calc(var(--u)*${dw});aspect-ratio:${dW}/${dH}">` +
+  `<div class="mdock" id="mDock" style="width:calc(var(--u)*${dw});aspect-ratio:${dW}/${dH}">` +
     pictureOf(dSet, dSizes, bgImg(dCut)),
   ...site.dock.buttons.map(
     ({ id, box: [x, , w] }) =>
@@ -325,6 +332,7 @@ const homeVars = [
   ["cols", Math.max(...MCELLS.map((mc) => mc.c))],
   ["rows", Math.max(...MCELLS.map((mc) => mc.r))],
   ["grid-gap", home.grid_gap],
+  ["body-h", bodyH],
 ]
   .map(([k, v]) => `--home-${k}:${v}`)
   .join(";");

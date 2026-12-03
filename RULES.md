@@ -10,7 +10,7 @@ When you change what a rule describes, change the rule here in the same commit.
 
 the phone / tablet-portrait desktop NEVER scrolls.
 
-Where in the code: styles: the `.mob-on` rules, `overflow:clip` on `.tablet`; script: `fitMobile` (the phone desk is always scaled to fit, never scrolled).
+Where in the code: styles: the `.mob-on` rules, `overflow:clip` on `.tablet`; `--u` in `.mhome` (the phone desk is always scaled to fit, never scrolled).
 
 ## (2)
 
@@ -20,9 +20,11 @@ Where in the code: data: `phone` [column, row] of each entry in `items.list` of 
 
 ## (3)
 
-The size of the phone desktop = CSS unit --u = min(width/100, height/182) times --fit. --fit is CALCULATED directly (fitMobile) from the real heights, never below 0.3: no loops, no stuck small size.
+The size of the phone desktop = CSS unit --u = min(width/100, height/182), made smaller when the desk does not fit the height. It is CALCULATED directly from the heights of its parts, never below 0.3 of that: no loops, no stuck small size, and right from the first frame.
 
-Where in the code: styles: `--u` and `--fit` in `.mhome`; script: `fitMobile`.
+Where in the code: styles: `--u0` and `--u` in `.mhome`; `tools/page-markup.mjs` writes the heights as `--home-*` (`--home-body-h`: everything below the top padding).
+
+Corrected: the formula was run by the script (`fitMobile`, `--fit`) after the modules loaded, so on some phones the desk shrank once after the first frame (layout shift); since stage 4 it is the same formula in CSS.
 
 ## (4)
 

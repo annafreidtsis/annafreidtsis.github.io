@@ -20,13 +20,12 @@ import "./core/later.js?v=8";
 import "./media/pic.js?v=8";
 import "./media/video.js?v=8";
 import { applyLang, loadTexts } from "./core/i18n.js?v=8";
-import { fitMobile } from "./ui/phone-desk.js?v=8";
-import { isMob } from "./layout/mode.js?v=8";
+import "./ui/phone-desk.js?v=8";
+import "./layout/mode.js?v=8";
 import { openFromAddress } from "./ui/window.js?v=8";
 
 // The first drawing does not wait for the words: they come with data/texts.json (preloaded by index.html).
 applyLang();
-if (isMob()) fitMobile();
 loadTexts();
 // A link to a window (#photos, #book-fish, ...) opens it at once.
 openFromAddress();
