@@ -85,7 +85,9 @@ SETTINGS = 1
 # Folders of the site itself (code, data, link-preview picture), never picture folders.
 SKIP_FOLDERS = {"assets", "img", WEB, THUMBS, "tools", "node_modules", "js", "css", "data", "og"}
 PIC_EXT = {".jpg", ".jpeg", ".png", ".webp"}
-PLAIN_EXT = {".gif", ".avif", ".svg"}
+PLAIN_EXT = {".gif", ".avif"}
+# SVG has no size the build can read, so a tile and the big view cannot place it: left out with a warning.
+SVG_EXT = {".svg"}
 VIDEO_EXT = {".mp4", ".m4v", ".mov", ".webm", ".ogv"}
 UNSUPPORTED_EXT = {".heic", ".heif", ".tif", ".tiff", ".bmp", ".psd", ".raw", ".dng"}
 
@@ -1013,7 +1015,9 @@ def scan(warnings):
                  and os.path.splitext(n)[1].lower() in PIC_EXT | PLAIN_EXT | VIDEO_EXT]
         found[folder] = sorted(names, key=natural_key)
         for n in sorted(os.listdir(os.path.join(ROOT, folder)), key=natural_key):
-            if os.path.splitext(n)[1].lower() in UNSUPPORTED_EXT:
+            if os.path.splitext(n)[1].lower() in SVG_EXT:
+                warnings.append("%s/%s: SVG is not shown in the gallery, it is left out: export it as PNG" % (folder, n))
+            elif os.path.splitext(n)[1].lower() in UNSUPPORTED_EXT:
                 warnings.append("%s/%s: browsers cannot show this format, it is left out: upload a JPEG or PNG" % (folder, n))
             elif n in names and unicodedata.normalize("NFC", n) != n:
                 warnings.append("%s/%s: unusual letters in the name may break the link: rename it" % (folder, n))
