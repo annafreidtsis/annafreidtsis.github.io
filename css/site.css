@@ -150,18 +150,25 @@ body {
      u is the size unit of the phone desk: as big as the screen width allows (--u0), but small enough
      that the whole desk fits the screen height, with the top padding at least --home-pad-top-min;
      never below 0.3 of --u0. 0.985 leaves a little air. Pure CSS, so it is right from the first frame. */
-  --u0: min(100vw / var(--home-w), 100dvh / var(--home-h));
+  /* The screen height: the visible one (dvh) where the browser knows it. */
+  --vh: 100vh;
+  --u0: min(100vw / var(--home-w), var(--vh) / var(--home-h));
   --u: clamp(
     calc(var(--u0) * 0.3),
     calc(
       min(
-          100dvh / (var(--home-body-h) + var(--home-pad-top)),
-          (100dvh - var(--home-pad-top-min)) / var(--home-body-h)
+          var(--vh) / (var(--home-body-h) + var(--home-pad-top)),
+          (var(--vh) - var(--home-pad-top-min)) / var(--home-body-h)
         ) *
         0.985
     ),
     var(--u0)
   );
+}
+@supports (height: 100dvh) {
+  .mhome {
+    --vh: 100dvh;
+  }
 }
 .mfit {
   width: 100vw;

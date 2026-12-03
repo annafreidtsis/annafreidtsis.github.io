@@ -141,10 +141,12 @@ export function closeAll() {
     .querySelectorAll(".window")
     .forEach((w) => w.classList.remove("active"));
   $("tablet").classList.remove("inwin");
-  const light = hideLight(false);
+  hideLight(false);
   $("langMenu").classList.remove("active");
   current = null;
-  clearAddress(light ? 1 : 0);
+  // The entry of a picture (lightbox.js) may be on top even when the picture is closed
+  // (back then forward, a reload): step back over it too.
+  clearAddress(history.state?.light ? 1 : 0);
 }
 // The address of the open window: #photos (a folder), #portfolio, #book-fish, #notes-2 (the tab).
 // A link with it opens the window, "back" closes it. A window opened by a click adds one history

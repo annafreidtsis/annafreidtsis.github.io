@@ -149,8 +149,7 @@ function clearYt() {
 }
 // "Back" closes the open picture first: opening it adds one history entry with the same address
 // (state.light). Closing it with the cross or Esc steps back over that entry (step); closeAll
-// does the step itself together with the window's own entry, so it passes false and gets
-// whether there was such an entry.
+// does the step itself together with the window's own entry, so it passes false.
 export function hideLight(step = true) {
   const lb = $("lightbox"),
     own = lb.classList.contains("active") && !!history.state?.light;
@@ -158,7 +157,6 @@ export function hideLight(step = true) {
   lb.classList.remove("active", "ready");
   $("tablet").classList.remove("lbopen");
   if (own && step) history.back();
-  return own;
 }
 addEventListener("popstate", () => {
   if (!history.state?.light && $("lightbox").classList.contains("active"))
