@@ -150,15 +150,21 @@ function clearYt() {
 // "Back" closes the open picture first: opening it adds one history entry with the same address
 // (state.light). Closing it with the cross or Esc steps back over that entry (step); closeAll
 // does the step itself together with the window's own entry, so it passes false.
+// backPending: that step back is asked for and its popstate has not come yet.
+export let backPending = false;
 export function hideLight(step = true) {
   const lb = $("lightbox"),
     own = lb.classList.contains("active") && !!history.state?.light;
   clearYt();
   lb.classList.remove("active", "ready");
   $("tablet").classList.remove("lbopen");
-  if (own && step) history.back();
+  if (own && step) {
+    backPending = true;
+    history.back();
+  }
 }
 addEventListener("popstate", () => {
+  backPending = false;
   if (!history.state?.light && $("lightbox").classList.contains("active"))
     hideLight(false);
 });

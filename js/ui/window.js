@@ -2,7 +2,12 @@
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
 import { $ } from "../core/dom.js?v=8";
 import { later, runLater } from "../core/later.js?v=8";
-import { hideLight, layoutLight, stepLight } from "./lightbox.js?v=8";
+import {
+  backPending,
+  hideLight,
+  layoutLight,
+  stepLight,
+} from "./lightbox.js?v=8";
 import { isFolder, renderFolder } from "./folder.js?v=8";
 import { firstOf } from "../media/manifest.js?v=8";
 import { isMob, layoutMWindow, viewSize } from "../layout/mode.js?v=8";
@@ -145,8 +150,8 @@ export function closeAll() {
   $("langMenu").classList.remove("active");
   current = null;
   // The entry of a picture (lightbox.js) may be on top even when the picture is closed
-  // (back then forward, a reload): step back over it too.
-  clearAddress(history.state?.light ? 1 : 0);
+  // (back then forward, a reload): step back over it too, unless that step is already on its way.
+  clearAddress(history.state?.light && !backPending ? 1 : 0, backPending);
 }
 // The address of the open window: #photos (a folder), #portfolio, #book-fish, #notes-2 (the tab).
 // A link with it opens the window, "back" closes it. A window opened by a click adds one history
@@ -183,7 +188,8 @@ function setAddress() {
 let dropAfterBack = false;
 const dropAddress = () =>
   history.replaceState(null, "", location.pathname + location.search);
-function clearAddress(extra = 0) {
+// pending: a step back over the picture entry is on its way (the page is still on that entry).
+function clearAddress(extra = 0, pending = false) {
   if (byAddress) return;
   if (!winOfAddress()) {
     if (extra) history.go(-extra);
@@ -192,9 +198,10 @@ function clearAddress(extra = 0) {
   // Our own entry: step back to the page without it. A window that came with the link: drop
   // only the address, "back" would leave the site.
   if (history.state && history.state.win) history.go(-1 - extra);
-  else if (extra) {
+  else if (extra || pending) {
+    // Drop the address once the page is back on the link entry.
     dropAfterBack = true;
-    history.go(-extra);
+    if (extra) history.go(-extra);
   } else dropAddress();
 }
 addEventListener("popstate", () => {

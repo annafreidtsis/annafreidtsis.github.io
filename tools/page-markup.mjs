@@ -332,7 +332,7 @@ const homeVars = [
   ["cols", Math.max(...MCELLS.map((mc) => mc.c))],
   ["rows", Math.max(...MCELLS.map((mc) => mc.r))],
   ["grid-gap", home.grid_gap],
-  ["body-h", bodyH],
+  ["body-h", +bodyH.toFixed(4)],
 ]
   .map(([k, v]) => `--home-${k}:${v}`)
   .join(";");
