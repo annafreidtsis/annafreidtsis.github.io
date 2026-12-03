@@ -20,13 +20,10 @@ import "./core/later.js?v=5";
 import "./media/pic.js?v=5";
 import "./media/video.js?v=5";
 import { applyLang, loadTexts } from "./core/i18n.js?v=5";
-import { centerIcons } from "./ui/desktop.js?v=5";
-import { buildMobileDesk, fitMobile } from "./ui/phone-desk.js?v=5";
+import { fitMobile } from "./ui/phone-desk.js?v=5";
 import { isMob } from "./layout/mode.js?v=5";
 
 // The first drawing does not wait for the words: they come with data/texts.json (preloaded by index.html).
 applyLang();
 if (isMob()) fitMobile();
-centerIcons();
-buildMobileDesk();
 loadTexts();

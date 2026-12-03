@@ -2,21 +2,21 @@
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
 import { $ } from "../core/dom.js?v=5";
 import { SITE } from "../core/data.js?v=5";
-import { ICONS, centerIcons } from "./desktop.js?v=5";
-import { isMob, scheduleRefresh } from "../layout/mode.js?v=5";
-import { uiEntry } from "../media/manifest.js?v=5";
+import { ICONS } from "./desktop.js?v=5";
+import { isMob } from "../layout/mode.js?v=5";
 import { labelOf, phoneLabel } from "../core/i18n.js?v=5";
 import { on } from "../core/events.js?v=5";
 
 // Sizes of the phone desk in units u (data/site.json phone; css/site.css uses the same numbers as --home-*).
 const HOME = SITE.phone.home;
-const MOBU = { notesH: HOME.notes_width / 2.2, dockH: 18 };
+// The notes card and the dock are the cut-outs of web/manifest.json, written into index.html by
+// tools/page-markup.mjs with their places; data-h is their height in u.
+const MOBU = { notesH: +$("mNotes").dataset.h, dockH: +$("mDock").dataset.h };
 // The phone tiles: the items of data/site.json with a phone cell, row by row.
 const MCELLS = SITE.items.list
   .filter((it) => it.phone)
   .map((it) => ({ key: it.label, c: it.phone[0], r: it.phone[1] }))
   .sort((a, b) => a.r - b.r || a.c - b.c);
-export let MOB_READY = false;
 export const mIconEls = [];
 // The tiles are plain markup in index.html (tools/page-markup.mjs writes them from MCELLS),
 // so they show before the scripts run. Here we only find them, in MCELLS order.
@@ -65,77 +65,4 @@ export function fitMobile() {
     fit = (H - HOME.pad_top_min_px) / (other * u0);
   fit = Math.max(0.3, Math.min(1, fit * 0.985));
   hm.style.setProperty("--fit", String(fit));
-}
-// The cut-outs of the phone desk are made by tools/gallery.py (manifest ui):
-// the icons from 4494.png, the notes card from 4493.png and the dock from 4495.png,
-// each with its place on the stage (rect [left, top, width, height]).
-export async function buildMobileDesk() {
-  const [e4, e3, e5] = await Promise.all(
-    ["assets/4494.png", "assets/4493.png", "assets/4495.png"].map(uiEntry),
-  );
-  const icons = e4 && e4.icons,
-    notes = e3 && e3.phone,
-    dock = e5 && e5.phone;
-  if (!icons || !notes || !dock) {
-    console.warn(
-      "no phone cut-outs of 4493/4494/4495.png in web/manifest.json: the wide desktop is shown on phones as well",
-    );
-    return;
-  }
-  await centerIcons();
-  const rectOf = (c) => ({
-    url: c.src,
-    L: c.rect[0],
-    T: c.rect[1],
-    W: c.rect[2],
-    H: c.rect[3],
-  });
-  try {
-    mIconEls.forEach((o) => {
-      const c = icons[o.key];
-      if (c) o.im.src = c.src;
-    });
-    const n = rectOf(notes);
-    $("mNotes").style.backgroundImage = "url(" + n.url + ")";
-    $("mNotes").style.width = "calc(var(--u)*" + HOME.notes_width + ")";
-    $("mNotes").style.aspectRatio = n.W + "/" + n.H;
-    MOBU.notesH = (HOME.notes_width * n.H) / n.W;
-    const place = (el, xU, yU, fU) => {
-      el.style.left = ((xU - n.L) / n.W) * 100 + "%";
-      el.style.top = ((yU - n.T) / n.H) * 100 + "%";
-      el.style.fontSize = (fU / n.W) * 100 + "cqw";
-    };
-    // The same places as on the desk card (data/site.json notes_card), on the cut-out.
-    const nc = SITE.notes_card;
-    place($("mTitle"), nc.title.at[0], nc.title.at[1], nc.title.font);
-    nc.rows.y.forEach((y, i) =>
-      place($("mItem" + i), nc.rows.x, y, nc.rows.font),
-    );
-    $("mNotes").dataset.rows = nc.rows.y
-      .map((y) => ((y - n.T) / n.H).toFixed(3))
-      .join(",");
-    const d = rectOf(dock);
-    const dw = Math.min(d.W * SITE.phone.u_per_px, HOME.dock_max_width);
-    $("mDock").style.backgroundImage = "url(" + d.url + ")";
-    $("mDock").style.width = "calc(var(--u)*" + dw + ")";
-    $("mDock").style.aspectRatio = d.W + "/" + d.H;
-    MOBU.dockH = (dw * d.H) / d.W;
-    // The desk dock buttons (data/site.json dock), on the cut-out: only x and width.
-    const PHONE_DOCK = {
-      whatsapp: "mWa",
-      email: "mMail",
-      instagram: "mInsta",
-      lang: "mLang",
-      video: "mVideo",
-    };
-    SITE.dock.buttons.forEach(({ id, box: [x, , w] }) => {
-      const b = $(PHONE_DOCK[id]);
-      b.style.left = ((x - d.L) / d.W) * 100 + "%";
-      b.style.width = (w / d.W) * 100 + "%";
-    });
-    MOB_READY = true;
-    scheduleRefresh();
-  } catch (e) {
-    console.warn("phone desktop failed", e);
-  }
 }

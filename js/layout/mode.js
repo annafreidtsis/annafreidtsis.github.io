@@ -16,8 +16,7 @@ import {
   setPx,
 } from "./frame.js?v=5";
 import { layoutLight } from "../ui/lightbox.js?v=5";
-import { IMG_H, IMG_W } from "../ui/desktop.js?v=5";
-import { MOB_READY, fitMobile } from "../ui/phone-desk.js?v=5";
+import { fitMobile } from "../ui/phone-desk.js?v=5";
 import { PORTFOLIO_URL, layoutPortfolio } from "../ui/portfolio.js?v=5";
 import { NOTES_ART_URL } from "../ui/notes.js?v=5";
 import { uiEntry } from "../media/manifest.js?v=5";
@@ -28,16 +27,16 @@ export const viewSize = () => {
   const r = $("tablet").getBoundingClientRect();
   return { W: r.width, H: r.height };
 };
-const wantMobile = () => {
-  const { W, H } = viewSize();
-  return W <= H || Math.min(W, (H * IMG_W) / IMG_H) < 820;
-};
+// The phone layout rule (data/site.json phone.media). The start script in index.html uses the same
+// rule for the first drawing; here it is checked again on every resize and turn of the screen.
+const PHONE = matchMedia(SITE.phone.media);
+const wantMobile = () => PHONE.matches;
 export const isMob = () =>
-  MOB_READY && document.documentElement.classList.contains("mob-on");
+  document.documentElement.classList.contains("mob-on");
 function updateMode() {
   const { W, H } = viewSize();
   if (W < 100 || H < 100) return isMob();
-  const on = MOB_READY && wantMobile();
+  const on = wantMobile();
   document.documentElement.classList.toggle("mob-on", on);
   return on;
 }

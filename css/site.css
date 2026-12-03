@@ -270,6 +270,12 @@ body {
 .mob-on .homeD {
   display: none;
 }
+/* Until a desk drawing has come (at most 4 s), its words wait, so they never show without
+   their icons or card. The start script in index.html sets html.wait-art; each drawing adds art-* on .homeD. */
+.wait-art .homeD:not(.art-icons) .iconlabel,
+.wait-art .homeD:not(.art-notes) .wtext {
+  visibility: hidden;
+}
 .mob-on .mhome {
   display: block;
 }

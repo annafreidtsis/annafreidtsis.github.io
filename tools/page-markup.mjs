@@ -1,11 +1,15 @@
 // Writes the generated parts of index.html from data/site.json, data/texts.json and web/manifest.json:
+// - "start": a tiny script in <head> that turns the phone layout on (html.mob-on, rule site.phone.media)
+//   before the first drawing, and makes the desk labels wait for their drawing (html.wait-art, at most 4 s);
+// - "preload": the pictures of the first frame of the phone, before the data and the modules;
+// - "layers": the desk drawings; on the phone they are an empty picture, so the phone does not download them;
 // - "site": the page part of data/site.json (no build.*, no _about) as <script type="application/json" id="site">,
 //   read by js/core/data.js while the modules load, so the page never waits for it;
-// - the desk icons, their labels, the phone desk tiles, the notes card, the dock and the language card as plain markup
-//   with the English words, so they show before any script runs (the scripts only find them and translate);
+// - the desk icons, their labels, the phone desk (notes card, tiles, dock with the cut-outs of web/manifest.json),
+//   the notes card, the dock and the language card as plain markup with the English words, so they show before any script runs (the scripts only find them and translate);
 // - the empty folder windows.
 // The same input always gives the same output. The GitHub Action runs it after every change of data/.
-// Run after changing data/site.json or data/texts.json:  node tools/page-markup.mjs
+// Run after changing data/site.json, data/texts.json or web/manifest.json:  node tools/page-markup.mjs
 // Check that index.html is up to date:                   node tools/page-markup.mjs --check
 import fs from "fs";
 
@@ -49,10 +53,22 @@ const book = (ic) => (ic.book ? ` data-book="${ic.book}"` : "");
 // Same numbers as buildIcons in js/ui/desktop.js.
 // The centre of each drawn icon from web/manifest.json (made by tools/gallery.py), the same rule as
 // centerIcons in js/ui/desktop.js, so the labels do not move when the scripts start.
-const iconCx = JSON.parse(read("web/manifest.json")).ui["4494.png"]?.icons || {};
+const UI = JSON.parse(read("web/manifest.json")).ui || {};
+const DR = site.drawings;
+const need = (v, what) => {
+  if (!v)
+    throw new Error(`web/manifest.json has no ${what}: run tools/gallery.py`);
+  return v;
+};
+const iconCx = need(
+  UI[DR.icons_layer]?.icons,
+  "icon cut-outs of " + DR.icons_layer,
+);
 const cxOf = (ic) => {
   const c = iconCx[ic.key]?.cx;
-  return c != null && Math.abs(c - (ic.x + ic.w / 2)) < 35 ? c : ic.x + ic.w / 2;
+  return c != null && Math.abs(c - (ic.x + ic.w / 2)) < 35
+    ? c
+    : ic.x + ic.w / 2;
 };
 const icons = ICONS.map((ic) => {
   const box = `left:${(ic.x / IMG_W) * 100}%;top:${(ic.y / IMG_H) * 100}%;width:${(ic.w / IMG_W) * 100}%;height:${(ic.h / IMG_H) * 100}%`;
@@ -60,18 +76,19 @@ const icons = ICONS.map((ic) => {
   const s = label(ic.key);
   return `<button class="hotspot" data-open="${ic.open}"${book(ic)} style="${box}" title="${esc(s.replace("\n", " "))}"></button><div class="iconlabel" style="${at}">${esc(s)}</div>`;
 });
-// Same numbers as buildMobileGrid in js/ui/phone-desk.js.
+// The phone tiles: the icon cut-outs, lazy, so the desk (where #mhome is hidden) does not download them.
 const cells = MCELLS.map((mc) => {
   const ic = ICONS.find((i) => i.key === mc.key);
+  const cut = need(iconCx[ic.key], "icon cut-out " + ic.key);
   const wc = (ic.w + 2 * MPAD) * F * TILE_K;
-  const im = `<img alt="" draggable="false" style="width:calc(var(--u)*${wc});aspect-ratio:${ic.w + 2 * MPAD + "/" + (ic.h + 2 * MPAD)}">`;
+  const im = `<img src="${cut.src}" width="${cut.w}" height="${cut.h}" alt="" draggable="false" loading="lazy" style="width:calc(var(--u)*${wc});aspect-ratio:${ic.w + 2 * MPAD + "/" + (ic.h + 2 * MPAD)}">`;
   return `<div class="mcell" role="button" data-open="${ic.open}"${book(ic)} style="--c:${mc.c};--r:${mc.r}" title="${esc(label(ic.key).replace("\n", " "))}">${im}<div class="mlab">${esc(phoneLabel(ic.key))}</div></div>`;
 });
 
 let html = read("index.html");
 // A generated part sits between <!-- page-markup:NAME ... --> and <!-- /page-markup:NAME -->.
 const NOTE =
-  "generated from data/site.json and data/texts.json by tools/page-markup.mjs, do not edit by hand";
+  "generated from data/site.json, data/texts.json and web/manifest.json by tools/page-markup.mjs, do not edit by hand";
 const block = (name, lines) => {
   const re = new RegExp(
     `<!-- page-markup:${name}\\b[^>]*-->[\\s\\S]*?<!-- /page-markup:${name} -->`,
@@ -152,7 +169,79 @@ html = html.replace(
     a +
     `--lcx:${+((lw.card[0] + lw.card[2] / 2) / IMG_W).toFixed(4)};--lcy:${+((lw.card[1] + lw.card[3] / 2) / IMG_W).toFixed(4)}"`,
 );
-block("phone", cells);
+// The phone desk: the notes card and the dock are the cut-outs of the desk drawings, each with its place
+// on the field (rect [left, top, width, height]); the words and buttons keep their desk places on them.
+// data-h is the height in u, for fitMobile in js/ui/phone-desk.js.
+const home = site.phone.home;
+const nCut = need(
+  UI[DR.notes_layer]?.phone,
+  "phone cut-out of " + DR.notes_layer,
+);
+const dCut = need(
+  UI[DR.dock_layer]?.phone,
+  "phone cut-out of " + DR.dock_layer,
+);
+const [nL, nT, nW, nH] = nCut.rect;
+const onNotes = (xU, yU, fU) =>
+  `left:${((xU - nL) / nW) * 100}%;top:${((yU - nT) / nH) * 100}%;font-size:${(fU / nW) * 100}cqw`;
+const [dL, , dW, dH] = dCut.rect;
+const dw = Math.min(dW * F, home.dock_max_width);
+const PHONE_DOCK = {
+  whatsapp: 'id="mWa" title="WhatsApp"',
+  email: 'id="mMail" title="Email"',
+  instagram: 'id="mInsta" title="Instagram"',
+  lang: 'id="mLang" aria-label="Language"',
+  video: 'id="mVideo" aria-label="Video" data-open="video"',
+};
+block("phone", [
+  `<div class="mnotes" id="mNotes" data-open="notes" data-rows="${nc.rows.y.map((y) => ((y - nT) / nH).toFixed(3)).join(",")}" data-h="${(home.notes_width * nH) / nW}" style="background-image:url(${nCut.src});width:calc(var(--u)*${home.notes_width});aspect-ratio:${nW}/${nH}">` +
+    `<span class="mtext mtitle" id="mTitle" style="${onNotes(nc.title.at[0], nc.title.at[1], nc.title.font)}">${esc(en.notes.title)}</span>` +
+    nc.rows.y
+      .map(
+        (y, i) =>
+          `<span class="mtext mitem" id="mItem${i}" style="${onNotes(nc.rows.x, y, nc.rows.font)}">${esc(en.notes.labels[i])}</span>`,
+      )
+      .join("") +
+    "</div>",
+  '<div class="mgrid" id="mGrid">',
+  ...cells,
+  "</div>",
+  `<div class="mdock" id="mDock" data-h="${(dw * dH) / dW}" style="background-image:url(${dCut.src});width:calc(var(--u)*${dw});aspect-ratio:${dW}/${dH}">`,
+  ...site.dock.buttons.map(
+    ({ id, box: [x, , w] }) =>
+      `<button ${PHONE_DOCK[id]} style="left:${((x - dL) / dW) * 100}%;width:${(w / dW) * 100}%"></button>`,
+  ),
+  "</div>",
+]);
+// The start script: the same rule as js/layout/mode.js, before the first drawing.
+const media = site.phone.media;
+block("start", [
+  `<script>(function(d){d.classList.toggle("mob-on",matchMedia(${JSON.stringify(media)}).matches);d.classList.add("wait-art");setTimeout(function(){d.classList.remove("wait-art")},4000)})(document.documentElement)</script>`,
+]);
+// The phone first frame: the notes card and the dock are CSS backgrounds, found late without a preload.
+block(
+  "preload",
+  [nCut, dCut].map(
+    (c) =>
+      `<link rel="preload" as="image" href="${c.src}" media="${media}" fetchpriority="high">`,
+  ),
+);
+// The desk drawings. On the phone the <source> gives an empty picture instead, so nothing is downloaded.
+// When a drawing has come, its words may show (css/site.css: html.wait-art).
+const GIF =
+  "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+const ART = {
+  [DR.notes_layer]: "art-notes",
+  [DR.icons_layer]: "art-icons",
+  [DR.dock_layer]: "art-dock",
+};
+block(
+  "layers",
+  [DR.notes_layer, DR.icons_layer, DR.dock_layer].map(
+    (n) =>
+      `<picture><source media="${media}" srcset="${GIF}"><img class="layer" src="web/assets/${n}.webp" alt="" fetchpriority="high" onload="this.closest('.homeD').classList.add('${ART[n]}')" onerror="this.onerror=null;this.src='assets/${n}'"></picture>`,
+  ),
+);
 // The folder windows, one for each item of kind "folder"; the scripts fill them.
 block(
   "folders",
@@ -164,7 +253,6 @@ block(
     ),
 );
 // The phone desk sizes for css/site.css (--home-*), on #mhome.
-const home = site.phone.home;
 const homeVars = [
   ["w", home.width_u],
   ["h", home.height_u],
@@ -217,9 +305,8 @@ const text = (id, s) => {
   if (!re.test(html)) throw new Error(`#${id} not found in index.html`);
   html = html.replace(re, (_, a, _t, b) => a + esc(s) + b);
 };
-for (const id of ["mTitle", "nTitle"]) text(id, en.notes.title);
-for (let i = 0; i < 3; i++)
-  for (const p of ["mItem", "nBtn"]) text(p + i, en.notes.labels[i]);
+text("nTitle", en.notes.title);
+for (let i = 0; i < 3; i++) text("nBtn" + i, en.notes.labels[i]);
 
 if (process.argv.includes("--check")) {
   if (html !== read("index.html")) {

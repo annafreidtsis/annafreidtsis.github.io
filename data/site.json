@@ -97,7 +97,8 @@
   }
  },
  "phone": {
-  "_about": "The phone desk, in units u (1u = 1/100 of the screen width, at most 1/182 of its height, times the fit of fitMobile). home: the screen in u; the space above (at least pad_top_min_px pixels) and below; the notes card width and the gap under it; the height of a grid row and the gap under the grid; the largest dock width. u_per_px: how many u one pixel of the field is (icons, dock). tile_k: the phone icons are this much larger. Page only; the icon cut-out border is build.phone_desk.icon_pad.",
+  "media": "(orientation: portrait), (max-width: 819.98px), (max-height: 623.6px)",
+  "_about": "media: when the phone layout is on (the screen is not wider than high, or the field drawn at full height would be narrower than 820 px); the page start script and js/layout/mode.js both use it. The phone desk, in units u (1u = 1/100 of the screen width, at most 1/182 of its height, times the fit of fitMobile). home: the screen in u; the space above (at least pad_top_min_px pixels) and below; the notes card width and the gap under it; the height of a grid row and the gap under the grid; the largest dock width. u_per_px: how many u one pixel of the field is (icons, dock). tile_k: the phone icons are this much larger. Page only; the icon cut-out border is build.phone_desk.icon_pad.",
   "home": {"width_u": 100, "height_u": 182, "pad_top": 6, "pad_top_min_px": 28, "pad_bottom": 3, "notes_width": 96, "notes_gap": 3, "row": 34, "grid_gap": 2, "dock_max_width": 92},
   "window": {
    "_about": "A window panel on the phone, in screen pixels: as wide as width_share of the screen, at most max_width_px; as high as height_share (the portfolio: portfolio_height_share) of the screen without margin_px and margin_share of its height, at least min_height_px. Boxes inside keep at least min_box_px of height.",
