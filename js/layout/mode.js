@@ -69,6 +69,13 @@ function showPanel(pn, art, pw, ph) {
   s.borderWidth = `${topH}px 0 ${botH}px 0`;
   s.borderImage = `url("${art.src}") ${art.ya} 0 ${art.h - art.yb} 0 fill / ${topH}px 0 ${botH}px 0 stretch`;
 }
+// The notes tabs are drawn in the panel, so on a low screen they cannot move closer together:
+// the whole panel is drawn smaller instead, until the last tab (and a margin) is above its visible bottom.
+function notesFitWidth(art, ph) {
+  const nw = SITE.windows.notes,
+    last = Math.max(...nw.tabs.map(([, y, , h]) => y + h));
+  return (ph * (art.R - art.L)) / (last + nw.phone_fit.margin - art.T);
+}
 export async function layoutMWindow(id) {
   const win = $(id);
   if (!win || !isMob()) return;
@@ -93,7 +100,11 @@ export async function layoutMWindow(id) {
       PW.min_height_px,
       (isPf ? PW.portfolio_height_share : PW.height_share) * base,
     ),
-    pw = Math.min(PW.width_share * W, PW.max_width_px),
+    pw = Math.min(
+      PW.width_share * W,
+      PW.max_width_px,
+      id === "notes" ? notesFitWidth(art, ph) : Infinity,
+    ),
     left = (W - pw) / 2,
     top = (H - ph) / 2;
   let pn = win.querySelector(".mpanel");

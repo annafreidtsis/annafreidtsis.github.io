@@ -73,7 +73,8 @@
    "tab_font": 21.3,
    "pane": [504.1, 162, 859.1, 756],
    "text_font": 19.17,
-   "phone_pane_bottom": 918
+   "phone_pane_bottom": 918,
+   "phone_fit": {"_about": "A low phone screen (landscape): when the bottom of the last tab plus margin (field units) is lower than the visible panel, the panel is drawn smaller so all tabs fit.", "margin": 24}
   },
   "portfolio": {
    "_about": "The portfolio window: the box of the pages x, y, w, h; the panel is larger by inset on every side.",
