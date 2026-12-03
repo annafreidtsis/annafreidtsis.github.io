@@ -372,6 +372,14 @@ block("layout", [
   rule(".pdf-view", boxStyle(win.portfolio.view)),
   "</style>",
 ]);
+// The site drawings of the markup: data-art names the drawing in site.drawings, data-ui is its file.
+html = html.replace(
+  /data-art="(\w+)"(?: data-ui="[^"]*")?/g,
+  (_, k) =>
+    `data-art="${k}" data-ui="assets/${need(DR[k], "drawings." + k + " in data/site.json")}"`,
+);
+if (/<img(?![^>]*data-art)[^>]*data-ui=/.test(html))
+  throw new Error("index.html: a data-ui picture without data-art");
 // The notes card words (desk card, phone card, notes window buttons).
 const text = (id, s) => {
   const re = new RegExp(`(<(\\w+)\\b[^>]*\\bid="${id}"[^>]*>)[^<]*(</\\2>)`);
