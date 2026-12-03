@@ -64,7 +64,7 @@ Where in the code: styles: `--note-fs` in `:root` and `.mob-on .note-text`.
 
 The two buttons at the top ("Desktop" and "Admin panel") are removed: files are added only through GitHub. Windows close by tapping the free space (or Esc). The browser storage of the old admin page (IndexedDB) is not read either, so every visitor sees the same site.
 
-Where in the code: script: closing is the `click` handler on `document` that calls `closeAll`, and the `keydown` handler (Esc).
+Where in the code: script: closing is the `onOutside` handler in `ui/window.js` (run by the page click handler in `core/events.js`) that calls `closeAll`, and the `keydown` handler (Esc).
 
 Corrected: the admin page was gone, but every visit still opened its IndexedDB and mixed its files into the folders; that code is removed in stage 2.
 
@@ -72,13 +72,15 @@ Corrected: the admin page was gone, but every visit still opened its IndexedDB a
 
 Phone desktop, same look on EVERY load: the cut-out of the notes card and of the dock is repeated and, if the browser gives a blank picture, fixed fallback boxes are used.
 
-Where in the code: script: `buildMobileDesk` (`boxCut`, fallback boxes `FB_NOTES`, `FB_DOCK`).
+Where in the code: data: `build.phone_desk` in `data/site.json` (the fallback boxes `FB_NOTES`, `FB_DOCK`); `tools/gallery.py` cuts the notes card and the dock once (manifest `ui[n].phone`); `tools/page-markup.mjs` writes the phone desk as markup.
+
+Corrected: the cut-out was made by the script (`buildMobileDesk`) on every load; since stage 4 it is made once by the build and the phone desk is plain markup.
 
 ## (12)
 
 Instagram: a button in the dock, in the free space between the mail icon and the translation icon (wide: #instaBtn, phone: #mInsta). It opens https://www.instagram.com/anna.freidtsis/ in a new tab.
 
-Where in the code: markup: `#instaBtn`, `#mInsta`; script: `INSTA_URL` and their click handlers.
+Where in the code: data: `contacts.instagram` in `data/site.json`; markup: `#instaBtn`, `#mInsta`; script: `INSTA_URL` and its `onClick` in `ui/desktop.js`.
 
 ## (13)
 
@@ -110,7 +112,9 @@ Where in the code: styles: `overflow:clip` on `.tablet`; script: the scroll rese
 
 Phone version: every opened window (folders, portfolio, notes) with the half-transparent panel is centered VERTICALLY on the screen (layoutMWindow: top = (H - panel height) / 2).
 
-Where in the code: script: `layoutMWindow`.
+On a low screen (a phone held sideways) the notes panel is drawn smaller, so that its three drawn tabs stay above its visible bottom (`windows.notes.phone_fit.margin` in `data/site.json`).
+
+Where in the code: script: `layoutMWindow`, `notesFitWidth`.
 
 ## (18)
 
@@ -124,13 +128,17 @@ Corrected: the rule spoke of one number; the strength is one number, but the siz
 
 WINDOW PANELS ARE LESS SEE-THROUGH than the pictures they are drawn from, so the desktop behind an open window no longer competes with its content. The half-transparent panel pictures (assets/folder-blank for the folder windows, assets/portfolio-bg for the portfolio window and the frame of an opened photo) are NOT changed: the script re-maps their transparency once after loading (solidUrl for the wide version, solidify inside getArt for the phone panels). THE STRENGTH is the list PANEL_ALPHA in the script = pairs [alpha in the picture, alpha shown], 0 = invisible, 255 = solid: the window body 79 -> 204 (31% -> 80% solid), the title bar 134 -> 230 (52% -> 90%); values in between are interpolated, so soft edges stay soft. To make the windows even more solid raise 204 and 230. The veil and the notes window (already solid) are not affected.
 
-Where in the code: script: `PANEL_ALPHA`, `ALPHA_LUT`, `solidify`, `solidUrl`, `getArt`.
+Where in the code: data: `build.panel_alpha` in `data/site.json` (the curve, `PANEL_ALPHA`); `tools/gallery.py` makes the solid copies (manifest `ui[n].solid`, `ui[n].panel`); script: `solidUrl` takes them.
+
+Corrected: the re-mapping was done by the script after loading; since stage 4 the build does it once.
 
 ## (20)
 
-A WINDOW CLOSES ONLY BY A TAP OUTSIDE IT: a tap on an empty part of the window itself (the yellow title bar of the notes, the title bar or a free spot of a folder, the frame around the portfolio) does nothing. "The window" = the drawn panel: panelRect() takes it from the picture (its non-transparent box) in the wide version and from the panel canvas in the phone version. The book is not affected. An opened photo is the exception, kept on purpose: a tap on the free space around it closes the photo AND the folder under it (its cross returns to the folder, see (22)). How it works: every part of a window stops the tap (stopPropagation), so a NEW element inside a window must stop it too, or a tap on it closes the window.
+A WINDOW CLOSES ONLY BY A TAP OUTSIDE IT: a tap on an empty part of the window itself (the yellow title bar of the notes, the title bar or a free spot of a folder, the frame around the portfolio) does nothing. "The window" = the drawn panel: panelRect() takes it from the picture (its non-transparent box) in the wide version and from the panel canvas in the phone version. The book is not affected. An opened photo is the exception, kept on purpose: a tap on the free space around it closes the photo AND the folder under it (its cross returns to the folder, see (22)). How it works: one click handler on the page (`core/events.js`). Every button of a window is registered with `onClick(selector, fn)` and takes its own tap; a tap no button takes goes to `onOutside`, which closes the window only when the tap is on the dark field around the drawn panel (or not in the window at all). A NEW button inside a window needs its own `onClick`.
 
-Where in the code: script: `panelRect`, `onPanel`, the `click` handler on `document` and the `stopPropagation` calls on window parts.
+Where in the code: script: `onClick`, `onOutside` (`core/events.js`), `panelRect`, `onPanel`, the `onOutside` handler in `ui/window.js`.
+
+Corrected: the taps were stopped by `stopPropagation` on every window part; since stage 4 there is one handler and no `stopPropagation`.
 
 Corrected: the rule did not mention the photo case and did not say how "a tap inside does nothing" is made.
 
@@ -138,7 +146,9 @@ Corrected: the rule did not mention the photo case and did not say how "a tap in
 
 NOTES, THE CHOSEN SECTION: the three section buttons are drawn in the notes picture (assets/4517) as free-hand spots. The chosen one is shown by making THAT DRAWN SPOT darker, exactly in its own shape - not by a geometric rectangle laid over it. The script finds the spot inside each button area of the picture (the pixels coloured like the middle of the button, unlike its corners) and lays a soft dark copy of that shape over it. THE STRENGTH is ONE number NOTE_SEL in the script (.14 = 14% darker; 0 = no highlight). If the picture cannot be read, the old rounded rectangle is used instead.
 
-Where in the code: data: `windows.notes.tabs` in `data/site.json` (the button areas); script: `NOTE_SEL` and the highlight code next to `renderNotes`; picture: `assets/4517.png`.
+Where in the code: data: `windows.notes.tabs` in `data/site.json` (the button areas), `build.note_buttons` (the shape search and the strength `NOTE_SEL`); `tools/gallery.py` makes the shapes (manifest `ui[n].note_buttons`); script: the highlight code next to `renderNotes`; picture: `assets/4517.png`.
+
+Corrected: the shape was found by the script in the browser; since stage 4 the build finds it once.
 
 ## (22)
 
@@ -218,14 +228,20 @@ Where in the code: script: `layoutBookBox`, `BOOK_FILL`.
 
 ## (33)
 
-FOLDER PICTURES COME FROM ONE LIST, web/manifest.json. The page no longer asks GitHub what is inside a folder and no longer guesses file names (01.jpg, 01.png ...). After every upload the GitHub Action (tools/gallery.py, it needs a minute or two) writes this list - the size, the average colour and a tiny blurred copy of every picture - and makes the smaller copies: thumbs/ (folder previews) and web/ (one WebP plus a few AVIF sizes, 480 ... 2560 px wide). The page reads the list once and, for every picture on the screen (folder preview, opened photo, book page, portfolio page), takes the SMALLEST copy that is still sharp on this screen. Browsers that cannot show AVIF get the WebP; if a copy is missing the original file is used. A bigger copy is taken when the window grows, never a smaller one. NO JUMPING: the place of a picture already has its real shape before it arrives and shows its average colour and the blurred copy (pictures with transparency show nothing behind them); then the picture fades in. An opened photo first shows the preview that is already loaded and turns sharp when the big copy is ready. Nothing is loaded for a window that was never opened; folder previews and portfolio pages further down load when they are scrolled near. KNOBS: DPR_MAX in the script (3 = at most 3 screen pixels per css pixel; 2 = lighter files on phones, a little less sharp); the fade time = ".gph>img{...transition:opacity .3s}" in the css. If the list cannot be read, or a folder is not in it yet, the page falls back to the old way (GitHub listing / guessing names; "no longer" above is true only while the list is there), so it never becomes empty. A picture uploaded a minute ago appears after the Action has finished.
+FOLDER PICTURES COME FROM ONE LIST, web/manifest.json. The page no longer asks GitHub what is inside a folder and no longer guesses file names (01.jpg, 01.png ...). After every upload the GitHub Action (tools/gallery.py, it needs a minute or two) writes this list - the size, the average colour and a tiny blurred copy of every picture - and makes the smaller copies: thumbs/ (folder previews) and web/ (one WebP plus a few AVIF sizes, 480 ... 2560 px wide). The page reads the list once and, for every picture on the screen (folder preview, opened photo, book page, portfolio page), takes the SMALLEST copy that is still sharp on this screen. Browsers that cannot show AVIF get the WebP; if a copy is missing the original file is used. A bigger copy is taken when the window grows, never a smaller one. NO JUMPING: the place of a picture already has its real shape before it arrives and shows its average colour and the blurred copy (pictures with transparency show nothing behind them); then the picture fades in. An opened photo first shows the preview that is already loaded and turns sharp when the big copy is ready. Nothing is loaded for a window that was never opened; folder previews and portfolio pages further down load when they are scrolled near. KNOBS: DPR_MAX in the script (3 = at most 3 screen pixels per css pixel; 2 = lighter files on phones, a little less sharp); the fade time = ".gph>img{...transition:opacity .3s}" in the css. The list is required: if it cannot be read (one more try), the page shows the card "Could not load the site." with a Reload button; a folder that is not in the list yet is shown empty. A picture uploaded a minute ago appears after the Action has finished.
 
-Where in the code: `tools/gallery.py` and `.github/workflows/`; script: `MAN`, `manDir`, `manItem`, `repoImages`, `setPic`, `upgradePics`, `DPR_MAX`, `REPICK`; styles: `.gph>img`.
+Where in the code: `tools/gallery.py` and `.github/workflows/`; script: `MAN`, `manDir`, `manItem`, `repoImages`, `setPic`, `upgradePics`, `DPR_MAX`, `REPICK`, `showLoadError`; styles: `.gph>img`.
 
-Corrected: the rule said both "no longer guesses file names" and "uses the old way"; the old way is the fallback. Known gaps in the code (to be fixed in stage 2, step 6): portfolio pages do not yet take a bigger copy when the window grows, and book pages found through the list are not remembered between openings.
+Corrected: the rule said both "no longer guesses file names" and "uses the old way"; the old way was the fallback, and since stage 4 there is no fallback (the list is required). Known gaps in the code (to be fixed in stage 2, step 6): portfolio pages do not yet take a bigger copy when the window grows, and book pages found through the list are not remembered between openings.
 
 ## (34)
 
-DRAWINGS OF THE SITE (assets/) LOAD AS LIGHT COPIES: for every drawing in assets/ the same GitHub Action (33) makes a light copy web/assets/<full file name>.webp - the same size in pixels, the same transparency, colours the same to the eye - about 4 times smaller. The page shows the copy and uses the original only if the copy is missing (functions uiCopy, uiSet). Replace or add drawings in assets/ exactly as before; the copies are made again by themselves. FIRST SCREEN FIRST: the three desktop layers (4493, 4494, 4495) and the background load first; the drawings of the windows (notes, folders, portfolio, the cross, the arrows, the language card) and their preparation start right after the desktop is shown, or at the first tap (later).
+DRAWINGS OF THE SITE (assets/) LOAD AS LIGHT COPIES: for every drawing in assets/ the same GitHub Action (33) makes a light copy web/assets/<full file name>.webp - the same size in pixels, the same transparency, colours the same to the eye - about 4 times smaller. The page shows the copy and uses the original only if the copy is missing (functions uiCopy, uiSet). Replace or add drawings in assets/ exactly as before; the copies are made again by themselves. FIRST SCREEN FIRST: the three desktop layers (4493, 4494, 4495) and the background load first; the layers come from a width ladder (`web/assets/made/<name>/desk-<width>.avif|webp`, the widest WebP is the light copy itself), so a usual screen decodes about 1440 px instead of 5205 px; the drawings of the windows (notes, folders, portfolio, the cross, the arrows, the language card) and their preparation start right after the desktop is shown, or at the first tap (later).
 
-Where in the code: `tools/gallery.py` (light copies); script: `uiCopy`, `uiErr`, `uiSet`, `later`, `runLater`; markup: the three desktop layers (`web/assets/*.webp`).
+Where in the code: `tools/gallery.py` (light copies, the layer ladders: manifest `ui[n].desk`); `tools/page-markup.mjs` (the `<picture class="layer">` lines and their `preload`); script: `uiCopy`, `uiErr`, `uiSet`, `later`, `runLater`.
+
+## (35)
+
+WINDOW ADDRESSES: every window has an address after # : a folder by its id (`#photos`, `#sketches` ...), `#portfolio`, a book by its key (`#book-fish`, `#book-monkey`), the notes by the tab (`#notes-1` ... `#notes-3`). A link with such an address opens the window at once. Opening a window by a tap adds ONE entry to the browser history (another window or another note tab only replaces it), so "back" closes the window; the cross, Esc and a tap outside close it the same way. A window that came with the link loses only its address when closed, so the visitor never leaves the site by closing it. Any other # address is left alone; without one the page is as before. The address carries no language.
+
+Where in the code: script: `winOfAddress`, `setAddress`, `clearAddress`, `openFromAddress` in `ui/window.js` (called at the start in `main.js` and on `hashchange`).
