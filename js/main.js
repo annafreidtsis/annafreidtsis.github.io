@@ -22,8 +22,11 @@ import "./media/video.js?v=7";
 import { applyLang, loadTexts } from "./core/i18n.js?v=7";
 import { fitMobile } from "./ui/phone-desk.js?v=7";
 import { isMob } from "./layout/mode.js?v=7";
+import { openFromAddress } from "./ui/window.js?v=7";
 
 // The first drawing does not wait for the words: they come with data/texts.json (preloaded by index.html).
 applyLang();
 if (isMob()) fitMobile();
 loadTexts();
+// A link to a window (#photos, #book-fish, ...) opens it at once.
+openFromAddress();

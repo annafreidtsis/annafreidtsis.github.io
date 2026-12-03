@@ -117,6 +117,7 @@ export function layoutVeil() {
 onClick("#nBtn0, #nBtn1, #nBtn2", (e, b) => {
   activeNote = +b.id.slice(4);
   renderNotes();
+  setAddress();
 });
 function openWin(id, bk) {
   runLater();
@@ -138,6 +139,7 @@ function openWin(id, bk) {
   if (isFolder(id)) renderFolder(id);
   if (isMob()) layoutMWindow(id);
   layoutClose();
+  setAddress();
 }
 export function closeAll() {
   clearFlip();
@@ -148,7 +150,76 @@ export function closeAll() {
   hideLight();
   $("langMenu").classList.remove("active");
   current = null;
+  clearAddress();
 }
+// The address of the open window: #photos (a folder), #portfolio, #book-fish, #notes-2 (the tab).
+// A link with it opens the window, "back" closes it. A window opened by a click adds one history
+// entry; another window or another note tab only replaces it. An address that is no window is left
+// alone, and without one the page is as before.
+const WIN_RE = /^#([a-z]+)(?:-([a-z0-9]+))?$/;
+function winOfAddress() {
+  const m = WIN_RE.exec(location.hash);
+  if (!m) return null;
+  const [, id, x] = m;
+  if (id === "book") return SITE.books[x] ? { id, bk: x } : null;
+  if (id === "notes") {
+    const n = x ? +x - 1 : 0;
+    return Number.isInteger(n) && n >= 0 && n < 3 ? { id, note: n } : null;
+  }
+  return !x && (id === "portfolio" || isFolder(id)) ? { id } : null;
+}
+const addressOf = (id) =>
+  id === "book"
+    ? "#book-" + curBookKey
+    : id === "notes"
+      ? "#notes-" + (activeNote + 1)
+      : "#" + id;
+// True while the window follows the address, so it does not write the address back.
+let byAddress = false;
+function setAddress() {
+  if (byAddress || !current) return;
+  const h = addressOf(current);
+  if (location.hash === h) return;
+  if (winOfAddress()) history.replaceState(history.state, "", h);
+  else history.pushState({ win: 1 }, "", h);
+}
+function clearAddress() {
+  if (byAddress || !winOfAddress()) return;
+  // Our own entry: step back to the page without it. A window that came with the link: drop
+  // only the address, "back" would leave the site.
+  if (history.state && history.state.win) history.back();
+  else history.replaceState(null, "", location.pathname + location.search);
+}
+// The windows have the ids of their addresses, and the browser may scroll their (clipped) boxes
+// to show them; the page itself never scrolls, so this puts it back.
+function unscroll() {
+  const w = winOfAddress();
+  if (!w) return;
+  for (let n = $(w.id).parentElement; n; n = n.parentElement)
+    n.scrollTop = n.scrollLeft = 0;
+}
+export function openFromAddress() {
+  const w = winOfAddress();
+  byAddress = true;
+  try {
+    if (!w) {
+      if (current) closeAll();
+    } else if (w.id === "notes" && current === "notes") {
+      if (w.note !== activeNote) {
+        activeNote = w.note;
+        renderNotes();
+      }
+    } else if (w.id !== current || (w.bk && w.bk !== curBookKey)) {
+      if (w.id === "notes") activeNote = w.note;
+      openWin(w.id, w.bk);
+    }
+  } finally {
+    byAddress = false;
+  }
+  requestAnimationFrame(unscroll);
+}
+addEventListener("hashchange", openFromAddress);
+addEventListener("load", () => requestAnimationFrame(unscroll));
 function noteRow(e, el) {
   const rows = String(el.dataset.rows || "")
     .split(",")
