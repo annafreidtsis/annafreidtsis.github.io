@@ -338,7 +338,9 @@ UI_ABOUT = (
     "note_buttons [{src, w, h, rect} or null]; clean {src, w, h, box}; "
     "wide [{w, h, src}, ... ending with the full-size light copy]. "
     "src paths are from the site root. Size every file by w/h here, never by naturalWidth. "
-    "Inputs are in data/site.json; site_hash is its hash, made_settings the algorithm version."
+    "Inputs are in data/site.json; site_hash is its hash, made_settings the algorithm version. "
+    "books.<book>.<front|back>.<lang>: the cover file of assets/ the build found "
+    "(data/site.json books.*.covers), null if there is none."
 )
 SITE_JSON = os.path.join(ROOT, "data", "site.json")
 MADE = os.path.join(WEB, UI_FOLDER, "made")
@@ -427,6 +429,39 @@ def site_tasks(site, assets):
         return tasks
     except (KeyError, TypeError, AttributeError) as e:
         raise SiteError("data/site.json: a section or value is missing or has the wrong type (%r)" % (e,))
+
+
+def book_covers(site, assets):
+    """({book: {front|back: {lang: file name of assets/ or None}}}, warnings).
+
+    covers holds the base of a name; the build tries base-<lang>.<ext>, then base.<ext>,
+    in the order of build.book_covers. cover_lang says which language of the cover a
+    site language takes (the English monkey book has the Spanish cover). So a cover
+    Anna drops into assets/ with the right name is used by the next build."""
+    try:
+        rule = site["build"]["book_covers"]
+        langs, exts = list(rule["langs"]), list(rule["exts"])
+        have, out, warnings = set(assets), {}, []
+        for key, book in site["books"].items():
+            if key.startswith("_") or "covers" not in book:
+                continue
+            lang_of = book.get("cover_lang") or {}
+            out[key] = {}
+            for part, base in book["covers"].items():
+                if part.startswith("_"):
+                    continue
+                found = {}
+                for lang in langs:
+                    names = (["%s-%s.%s" % (base, lang_of.get(lang, lang), e) for e in exts]
+                             + ["%s.%s" % (base, e) for e in exts])
+                    found[lang] = next((n for n in names if n in have), None)
+                    if found[lang] is None:
+                        warnings.append("books.%s: no %s cover for %s in assets/ (looked for %s-%s.* and %s.*)"
+                                        % (key, part, lang, base, lang_of.get(lang, lang), base))
+                out[key][part] = found
+        return out, warnings
+    except (KeyError, TypeError, AttributeError) as e:
+        raise SiteError("data/site.json: books covers or build.book_covers is missing or has the wrong type (%r)" % (e,))
 
 
 def site_hash(site):
@@ -938,7 +973,7 @@ def load_manifest():
         return {}
 
 
-def dump_manifest(folders, assets, ui, site_digest=None):
+def dump_manifest(folders, assets, ui, site_digest=None, books=None):
     """One line per picture: an upload changes only its own lines, so merges stay clean."""
     def one(value):
         return json.dumps(value, ensure_ascii=False, separators=(", ", ": "))
@@ -955,6 +990,8 @@ def dump_manifest(folders, assets, ui, site_digest=None):
     if site_digest:
         lines += [' "ui_about": %s,' % one(UI_ABOUT),
                   ' "made_settings": %d,' % MADE_SETTINGS, ' "site_hash": %s,' % one(site_digest)]
+    if books is not None:
+        lines += [' "books": %s,' % one(books)]
     lines += [' "ui": {']
     names = [n for n in assets if ui.get(n)]
     lines += ["  %s: %s%s" % (one(n), one(ui[n]), "," if k < len(names) - 1 else "") for k, n in enumerate(names)]
@@ -1054,6 +1091,8 @@ def main():
     try:
         site = load_site()
         tasks_of = site_tasks(site, set(ui_drawings(assets)))
+        books, cover_warnings = book_covers(site, assets)
+        warnings += cover_warnings
         box = {"alpha_over": site["build"]["opaque_box"]["alpha_over"], "scan_size": site["build"]["opaque_box"]["scan_size"]}
     except (SiteError, KeyError, TypeError) as e:
         sys.exit("ERROR: %s" % e)
@@ -1068,7 +1107,7 @@ def main():
         if os.path.isfile(MANIFEST):
             with open(MANIFEST, encoding="utf-8") as f:
                 current = f.read()
-        if jobs or ui_jobs or stale or dump_manifest(ready, assets, ui, site_hash(site)) != current:
+        if jobs or ui_jobs or stale or dump_manifest(ready, assets, ui, site_hash(site), books) != current:
             print("Build needed: %d picture(s) and %d drawing(s) to make, %d stale file(s)"
                   % (len(jobs), len(ui_jobs), len(stale)))
             sys.exit(1)
@@ -1131,7 +1170,7 @@ def main():
 
     os.makedirs(os.path.dirname(MANIFEST), exist_ok=True)
     with open(MANIFEST + ".tmp", "w", encoding="utf-8") as f:
-        f.write(dump_manifest(folders, assets, ui, site_hash(site)))
+        f.write(dump_manifest(folders, assets, ui, site_hash(site), books))
     os.replace(MANIFEST + ".tmp", MANIFEST)
 
     pictures = [(f, e) for f, entries in folders.items() for e in entries if "width" in e]
@@ -1145,8 +1184,10 @@ def main():
         print("%d drawing(s) in %s/: originals %.1f MB, light copies %.1f MB"
               % (len(light), UI_FOLDER, sum(os.path.getsize(os.path.join(ROOT, UI_FOLDER, n)) for n, _ in light) / 1e6,
                  sum(e["webp"] for _, e in light) / 1e6))
+    # In the GitHub Action a warning also shows on the run page.
+    mark = "::warning::" if os.environ.get("GITHUB_ACTIONS") else "WARNING: "
     for w in warnings:
-        print("WARNING: " + w)
+        print(mark + w)
 
 
 if __name__ == "__main__":
