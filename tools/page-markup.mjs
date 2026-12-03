@@ -77,12 +77,26 @@ const icons = ICONS.map((ic) => {
   const s = label(ic.key);
   return `<button class="hotspot" data-open="${ic.open}"${book(ic)} style="${box}" title="${esc(s.replace("\n", " "))}"></button><div class="iconlabel" style="${at}">${esc(s)}</div>`;
 });
+// A phone picture from the width ladder of web/manifest.json (set: narrow to wide, avif and webp):
+// the browser takes the width it needs for the screen. sizes is the drawn width: n u, where
+// 1u = min(1/100 of the width, 1/182 of the height) (fitMobile only makes it smaller).
+const homeU = site.phone.home;
+const sizesU = (n) =>
+  `min(${+n.toFixed(3)}vw, ${+((n * 100) / homeU.height_u).toFixed(3)}vh)`;
+const srcset = (set, t) => set.map((v) => `${v[t]} ${v.w}w`).join(", ");
+const ladder = (c, what) => need(c.set, "width ladder (set) of " + what);
+const pictureOf = (set, sizes, img) =>
+  `<picture><source type="image/avif" srcset="${srcset(set, "avif")}" sizes="${sizes}"><img src="${set[0].webp}" srcset="${srcset(set, "webp")}" sizes="${sizes}" width="${set.at(-1).w}" height="${set.at(-1).h}" ${img}></picture>`;
 // The phone tiles: the icon cut-outs, lazy, so the desk (where #mhome is hidden) does not download them.
 const cells = MCELLS.map((mc) => {
   const ic = ICONS.find((i) => i.key === mc.key);
   const cut = need(iconCx[ic.key], "icon cut-out " + ic.key);
   const wc = (ic.w + 2 * MPAD) * F * TILE_K;
-  const im = `<img src="${cut.src}" width="${cut.w}" height="${cut.h}" alt="" draggable="false" loading="lazy" style="width:calc(var(--u)*${wc});aspect-ratio:${ic.w + 2 * MPAD + "/" + (ic.h + 2 * MPAD)}">`;
+  const im = pictureOf(
+    ladder(cut, "icon " + ic.key),
+    sizesU(wc),
+    `alt="" draggable="false" loading="lazy" style="width:calc(var(--u)*${wc});aspect-ratio:${ic.w + 2 * MPAD + "/" + (ic.h + 2 * MPAD)}"`,
+  );
   return `<div class="mcell" role="button" data-open="${ic.open}"${book(ic)} style="--c:${mc.c};--r:${mc.r}" title="${esc(label(ic.key).replace("\n", " "))}">${im}<div class="mlab">${esc(phoneLabel(ic.key))}</div></div>`;
 });
 
@@ -187,6 +201,14 @@ const onNotes = (xU, yU, fU) =>
   `left:${((xU - nL) / nW) * 100}%;top:${((yU - nT) / nH) * 100}%;font-size:${(fU / nW) * 100}cqw`;
 const [dL, , dW, dH] = dCut.rect;
 const dw = Math.min(dW * F, home.dock_max_width);
+// The notes card and the dock pictures: an <img> under the words and buttons (css .mbg), lazy so the desk
+// does not download them; on the phone the preload below has already brought them.
+const nSet = ladder(nCut, "phone cut-out of " + DR.notes_layer),
+  dSet = ladder(dCut, "phone cut-out of " + DR.dock_layer),
+  nSizes = sizesU(home.notes_width),
+  dSizes = sizesU(dw);
+const BG =
+  'class="mbg" alt="" draggable="false" loading="lazy" fetchpriority="high"';
 const PHONE_DOCK = {
   whatsapp: 'id="mWa" title="WhatsApp"',
   email: 'id="mMail" title="Email"',
@@ -195,7 +217,8 @@ const PHONE_DOCK = {
   video: 'id="mVideo" aria-label="Video" data-open="video"',
 };
 block("phone", [
-  `<div class="mnotes" id="mNotes" data-open="notes" data-rows="${nc.rows.y.map((y) => ((y - nT) / nH).toFixed(3)).join(",")}" data-h="${(home.notes_width * nH) / nW}" style="background-image:url(${nCut.src});width:calc(var(--u)*${home.notes_width});aspect-ratio:${nW}/${nH}">` +
+  `<div class="mnotes" id="mNotes" data-open="notes" data-rows="${nc.rows.y.map((y) => ((y - nT) / nH).toFixed(3)).join(",")}" data-h="${(home.notes_width * nH) / nW}" style="width:calc(var(--u)*${home.notes_width});aspect-ratio:${nW}/${nH}">` +
+    pictureOf(nSet, nSizes, BG) +
     `<span class="mtext mtitle" id="mTitle" style="${onNotes(nc.title.at[0], nc.title.at[1], nc.title.font)}">${esc(en.notes.title)}</span>` +
     nc.rows.y
       .map(
@@ -207,7 +230,8 @@ block("phone", [
   '<div class="mgrid" id="mGrid">',
   ...cells,
   "</div>",
-  `<div class="mdock" id="mDock" data-h="${(dw * dH) / dW}" style="background-image:url(${dCut.src});width:calc(var(--u)*${dw});aspect-ratio:${dW}/${dH}">`,
+  `<div class="mdock" id="mDock" data-h="${(dw * dH) / dW}" style="width:calc(var(--u)*${dw});aspect-ratio:${dW}/${dH}">` +
+    pictureOf(dSet, dSizes, BG),
   ...site.dock.buttons.map(
     ({ id, box: [x, , w] }) =>
       `<button ${PHONE_DOCK[id]} style="left:${((x - dL) / dW) * 100}%;width:${(w / dW) * 100}%"></button>`,
@@ -221,12 +245,16 @@ block("start", [
   `<script>(function(d){d.classList.toggle("mob-on",matchMedia(${JSON.stringify(media)}).matches);d.classList.add("wait-art");setTimeout(function(){d.classList.remove("wait-art")},4000)})(document.documentElement)</script>`,
   `<noscript><style>@media ${media}{.homeD{display:none}.mhome{display:block}}</style></noscript>`,
 ]);
-// The phone first frame: the notes card and the dock are CSS backgrounds, found late without a preload.
+// The phone first frame: the notes card and the dock, the same avif width and sizes as their <picture>,
+// so the browser takes the preloaded file. Browsers without avif skip the preload and take webp.
 block(
   "preload",
-  [nCut, dCut].map(
-    (c) =>
-      `<link rel="preload" as="image" href="${c.src}" media="${media}" fetchpriority="high">`,
+  [
+    [nSet, nSizes],
+    [dSet, dSizes],
+  ].map(
+    ([set, sizes]) =>
+      `<link rel="preload" as="image" type="image/avif" imagesrcset="${srcset(set, "avif")}" imagesizes="${sizes}" media="${media}" fetchpriority="high">`,
   ),
 );
 // The desk drawings. On the phone the <source> gives an empty picture instead, so nothing is downloaded.

@@ -218,6 +218,18 @@ body {
   width: 100%;
   max-width: 100%;
 }
+/* The phone pictures come in <picture> (tools/page-markup.mjs): it must not make a box of its own. */
+.mhome picture {
+  display: contents;
+}
+/* The notes card and dock picture, under their words and buttons. */
+.mbg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
 .mcell img {
   display: block;
   height: auto;
