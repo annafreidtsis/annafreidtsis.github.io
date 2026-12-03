@@ -343,6 +343,10 @@ PHONE_WEBP = dict(quality=90, method=6, alpha_quality=100, use_sharp_yuv=True)  
 # The layers are big on screen at DPR 1, so AVIF quality is higher than on the phone.
 DESK_LADDER = [1440, 2160, 2880, 3840]
 DESK_AVIF = dict(PHONE_AVIF, quality=85)
+# The veil behind the portfolio window: its visible part stretched over the screen at a third of
+# opacity, so a smaller copy is enough (the full drawing was 413 KB and 21 Mpx to decode).
+VEIL_WIDTH = 1600
+VEIL_WEBP = dict(quality=80, method=6, alpha_quality=90)
 # Written into the manifest next to "ui", so the format is explained where it is read.
 UI_ABOUT = (
     "ui.<name>: one entry per drawing in assets/. box = [x0, y0, x1, y1] of the visible part "
@@ -353,6 +357,7 @@ UI_ABOUT = (
     "set = [{w, h, avif, webp}, ...] narrowest first, the last one at about full size: the cut-out for srcset; "
     "desk [{w, h, avif, webp}, ...] of the wide desk layers: like set, the last one the full drawing "
     "(its webp is the light copy); "
+    "veil {w, h, avif, webp}: the visible part (box) only, small, for the veil of the portfolio window; "
     "panel {src, w, h, ya, yb, rect [left, top, right, bottom]}: rows above ya and below yb "
     "keep their size, rows between stretch; solid [{w, h, src}]: one copy; close {src, ratio}; "
     "note_buttons [{src} or null]; clean {src, w, h, box}; "
@@ -423,6 +428,7 @@ def site_tasks(site, assets):
         for role in ("folder_panel", "portfolio_panel"):
             add(roles[role], "panel", dict(stage=stage, box=box, band=band, curve=alpha_curve, min_y=0), "drawings." + role)
             add(roles[role], "solid", solid, "drawings." + role)
+        add(roles["portfolio_panel"], "veil", dict(box=box, width=VEIL_WIDTH), "drawings.portfolio_panel")
         add(roles["notes_panel"], "panel", dict(stage=stage, box=box, band=band, curve=None, min_y=pp["notes_min_y"]),
             "drawings.notes_panel")
         add(roles["notes_panel"], "note_buttons", dict(stage=stage, **{k: v for k, v in nb.items() if k != "_about"}),
@@ -803,6 +809,25 @@ def make_desk(name, s, im, alpha, icc, pm, out):
     out["desk"] = copies
 
 
+def make_veil(name, s, im, alpha, icc, pm, out):
+    """The veil of the portfolio window: the visible part (box) only, width at most s["width"]."""
+    b = visible_box(alpha, s["box"]["alpha_over"], im.width, im.height, s["box"]["scan_size"]) or [0, 0, im.width, im.height]
+    bw, bh = b[2] - b[0], b[3] - b[1]
+    w = min(bw, s["width"])
+    size = (w, max(1, jsround(bh * w / float(bw))))
+    rgb, a = unpremul(pm.crop(tuple(b)).resize(size, Image.LANCZOS, reducing_gap=3.0))
+    whole = rgb.copy()
+    if alpha is not None:
+        whole.putalpha(a)
+    opts = {"icc_profile": icc} if icc else {}
+    item = {"w": size[0], "h": size[1]}
+    for fmt, ext, enc in (("AVIF", "avif", PHONE_AVIF), ("WEBP", "webp", VEIL_WEBP)):
+        data = io.BytesIO()
+        whole.save(data, fmt, **dict(enc, **opts))
+        item[ext] = write_made(name, "veil-%d.%s" % (size[0], ext), None, None, None, data=data.getvalue())
+    out["veil"] = item
+
+
 def make_close(name, s, im, alpha, icc, pm, out):
     """The close cross (cropArt): cut to its opaque part, at most max_size pixels."""
     b = visible_box(alpha, s["alpha_over"], im.width, im.height, s["scan_size"])
@@ -891,7 +916,8 @@ def make_clean(name, s, im, alpha, icc, pm, out, srgb_pm):
 
 
 MAKERS = [("box", None), ("icons", make_icons), ("phone", make_phone), ("panel", make_panel), ("solid", make_solid),
-          ("close", make_close), ("note_buttons", make_note_buttons), ("clean", make_clean), ("desk", make_desk)]
+          ("close", make_close), ("note_buttons", make_note_buttons), ("clean", make_clean), ("desk", make_desk),
+          ("veil", make_veil)]
 NEEDS_SRGB = {"panel", "note_buttons", "clean"}
 
 
