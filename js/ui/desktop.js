@@ -1,7 +1,7 @@
 // The wide desk: icons, captions, contact buttons.
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
 import { $ } from "../core/dom.js?v=5";
-import { loadIm } from "../media/asset.js?v=5";
+import { uiEntry } from "../media/manifest.js?v=5";
 import { labelOf } from "../core/i18n.js?v=5";
 import { on } from "../core/events.js?v=5";
 
@@ -44,57 +44,18 @@ on("lang", () =>
     o.b.title = s.replace("\n", " ");
   }),
 );
+// The centre of each drawn icon: found by tools/gallery.py in the icons layer
+// (manifest ui[name].icons[key].cx, stage px). A centre far from the icon box
+// is not trusted, as before.
 let ICON_CENTERS = null;
 export function centerIcons() {
   if (!ICON_CENTERS)
     ICON_CENTERS = (async () => {
-      const im = await loadIm("assets/4494.png");
-      if (im) {
-        const s0 = Math.min(IMG_W / im.naturalWidth, IMG_H / im.naturalHeight),
-          ox = (IMG_W - im.naturalWidth * s0) / 2,
-          oy = (IMG_H - im.naturalHeight * s0) / 2,
-          M = 14;
-        ICONS.forEach((ic) => {
-          try {
-            const rx = ic.x - M,
-              ry = ic.y - M,
-              rw = ic.w + 2 * M,
-              rh = ic.h + 2 * M,
-              cw = Math.max(2, Math.round(rw / s0)),
-              ch = Math.max(2, Math.round(rh / s0));
-            const c = document.createElement("canvas");
-            c.width = cw;
-            c.height = ch;
-            const g = c.getContext("2d", { willReadFrequently: true });
-            g.drawImage(
-              im,
-              (rx - ox) / s0,
-              (ry - oy) / s0,
-              rw / s0,
-              rh / s0,
-              0,
-              0,
-              cw,
-              ch,
-            );
-            const p = g.getImageData(0, 0, cw, ch).data;
-            c.width = c.height = 0;
-            let x0 = cw,
-              x1 = -1;
-            for (let j = 0; j < ch; j++)
-              for (let i = 0; i < cw; i++)
-                if (p[(j * cw + i) * 4 + 3] > 40) {
-                  if (i < x0) x0 = i;
-                  if (i > x1) x1 = i;
-                }
-            if (x1 >= 0) {
-              const cx = rx + ((x0 + x1 + 1) / 2 / cw) * rw;
-              if (Math.abs(cx - (ic.x + ic.w / 2)) < 35) ic.cx = cx;
-            }
-          } catch (e) {}
-        });
-      }
+      const e = await uiEntry("assets/4494.png"),
+        m = (e && e.icons) || {};
       ICONS.forEach((ic, i) => {
+        const c = m[ic.key] && m[ic.key].cx;
+        if (c != null && Math.abs(c - (ic.x + ic.w / 2)) < 35) ic.cx = c;
         const cx = ic.cx || ic.x + ic.w / 2;
         iconEls[i].d.style.left = (cx / IMG_W) * 100 + "%";
       });
