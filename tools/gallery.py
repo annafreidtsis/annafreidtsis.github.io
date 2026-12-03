@@ -326,7 +326,7 @@ def shown_psnr(a, b, alpha):
 # What the page used to measure and repaint on a canvas, made here once (see "made" above).
 # Every rule below repeats a function of the page step by step; the numbers come from
 # data/site.json. Bump MADE_SETTINGS when a rule changes: everything made is then rebuilt.
-MADE_SETTINGS = 6
+MADE_SETTINGS = 7
 # The phone desk cut-outs (notes card, dock, icons) also come in smaller widths for srcset:
 # the page shows them at 360-430 css px (a tablet held upright: up to 820) at DPR 2-3.
 # A step is made when the cut-out is wider; the full width is added when it is well over
@@ -345,15 +345,15 @@ DESK_AVIF = dict(PHONE_AVIF, quality=85)
 UI_ABOUT = (
     "ui.<name>: one entry per drawing in assets/. box = [x0, y0, x1, y1] of the visible part "
     "in source px, end not included, null if fully clear; made = hash of the made files. "
-    "Role data: icons {key: {cx, rect [x, y, w, h] in stage units, set, lqip}}; "
-    "phone {rect [left, top, width, height] in stage units, fallback, set, lqip}; "
+    "Role data: icons {key: {cx in stage units, set, lqip}}; "
+    "phone {rect [left, top, width, height] in stage units, set, lqip}; "
     "lqip = tiny data:image/webp with alpha (sRGB, for the first frame); "
     "set = [{w, h, avif, webp}, ...] narrowest first, the last one at about full size: the cut-out for srcset; "
     "desk [{w, h, avif, webp}, ...] of the wide desk layers: like set, the last one the full drawing "
     "(its webp is the light copy); "
     "panel {src, w, h, ya, yb, rect [left, top, right, bottom]}: rows above ya and below yb "
-    "keep their size, rows between stretch; solid [{w, h, src}]: one copy; close {src, w, h, ratio}; "
-    "note_buttons [{src, w, h, rect} or null]; clean {src, w, h, box}; "
+    "keep their size, rows between stretch; solid [{w, h, src}]: one copy; close {src, ratio}; "
+    "note_buttons [{src} or null]; clean {src, w, h, box}; "
     "src paths are from the site root. Size every file by w/h here, never by naturalWidth. "
     "Inputs are in data/site.json; site_hash is its hash, made_settings the algorithm version. "
     "books.<book>.<front|back>.<lang>: the cover file of assets/ the build found "
@@ -685,7 +685,7 @@ def make_icons(name, s, im, alpha, icc, pm, out):
         px, py, pw, ph = (x - ox) / s0, (y - oy) / s0, w / s0, h / s0
         size = (max(2, jsround(pw)), max(2, jsround(ph)))
         piece = cut(pm, (px, py, px + pw, py + ph), size, False)
-        icons[ic["key"]] = {"cx": r3(cx), "rect": [r3(x), r3(y), r3(w), r3(h)],
+        icons[ic["key"]] = {"cx": r3(cx),
                             "set": phone_set(name, "icon-" + ic["key"], piece, icc, PHONE_LADDER["icon"])}
         icons[ic["key"]].update(phone_hint(piece, icc))
     out["icons"] = icons
@@ -707,7 +707,7 @@ def make_phone(name, s, im, alpha, icc, pm, out):
     size = (jsround(x1 - x0), jsround(y1 - y0))
     piece = cut(pm, (x0, y0, x1, y1), size, False)
     out["phone"] = {"rect": [r3(ox + x0 * s0), r3(oy + y0 * s0), r3((x1 - x0) * s0), r3((y1 - y0) * s0)],
-                    "fallback": bool(bad), "set": phone_set(name, "phone", piece, icc, PHONE_LADDER["card"])}
+                    "set": phone_set(name, "phone", piece, icc, PHONE_LADDER["card"])}
     out["phone"].update(phone_hint(piece, icc))
 
 
@@ -810,7 +810,7 @@ def make_close(name, s, im, alpha, icc, pm, out):
     k = min(1.0, s["max_size"] / float(max(bw, bh)))
     size = (max(1, jsround(bw * k)), max(1, jsround(bh * k)))
     rgb, a = unpremul(cut(pm, tuple(b), size, True))
-    out["close"] = {"src": write_made(name, "close.webp", rgb, a, icc), "w": size[0], "h": size[1],
+    out["close"] = {"src": write_made(name, "close.webp", rgb, a, icc),
                     "ratio": round(bw / float(bh), 5)}
 
 
@@ -851,8 +851,7 @@ def make_note_buttons(name, s, im, alpha, icc, pm, out, srgb_pm):
             r=r_, g=g_, b=b_).convert("L")
         black = Image.new("RGB", (W, H), (0, 0, 0))
         src = write_made(name, "note-button-%d.webp" % i, black, a, None, exact=True)
-        shapes.append({"src": src, "w": W, "h": H,
-                       "rect": [r3(ox + ax * s0), r3(oy + ay * s0), r3(aw * s0), r3(ah * s0)]})
+        shapes.append({"src": src})
     out["note_buttons"] = shapes
 
 
