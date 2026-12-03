@@ -177,6 +177,33 @@ html = html.replace(
   /<div class="mhome" id="mhome"[^>]*>/,
   `<div class="mhome" id="mhome" style="${homeVars}">`,
 );
+// The places of the window parts on the desk, as CSS after css/site.css. On the phone
+// js/layout/mode.js puts the same boxes on the phone panel as inline styles, which win over these.
+const win = site.windows;
+const cb = win.close_button;
+const rule = (sel, css) => `${sel}{${css}}`;
+const xy = ([x, y]) => `left:${pct(x, IMG_W)};top:${pct(y, IMG_H)}`;
+block("layout", [
+  "<style>",
+  rule(
+    ".wintitle",
+    `${xy(win.folder.title.at)};font-size:${cqw(win.folder.title.font)}`,
+  ),
+  rule(".folder-content", boxStyle(win.folder.content)),
+  rule(
+    ".fwin:not(#notes) .winclose",
+    `--hx:${pct(win.folder.close.at[0], IMG_W)};--hy:${pct(win.folder.close.at[1], IMG_H)};left:calc(var(--hx) - ${cb.shift} * var(--xw));top:var(--hy)`,
+  ),
+  rule(
+    ".n-title",
+    `${xy(win.notes.title.at)};font-size:${cqw(win.notes.title.font)}`,
+  ),
+  rule(".n-btn", `font-size:${cqw(win.notes.tab_font)}`),
+  ...win.notes.tabs.map((b, i) => rule(`#nBtn${i}`, boxStyle(b))),
+  rule(".notes-pane", boxStyle(win.notes.pane)),
+  rule(".note-text", `font-size:${cqw(win.notes.text_font)}`),
+  "</style>",
+]);
 // The notes card words (desk card, phone card, notes window buttons).
 const text = (id, s) => {
   const re = new RegExp(`(<(\\w+)\\b[^>]*\\bid="${id}"[^>]*>)[^<]*(</\\2>)`);

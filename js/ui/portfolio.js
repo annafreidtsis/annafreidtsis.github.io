@@ -3,10 +3,17 @@
 import { $ } from "../core/dom.js?v=5";
 import { later } from "../core/later.js?v=5";
 import { t } from "../core/i18n.js?v=5";
-import { FILES, current, fitCard, layoutClose, layoutVeil } from "./window.js?v=5";
+import {
+  FILES,
+  current,
+  fitCard,
+  layoutClose,
+  layoutVeil,
+} from "./window.js?v=5";
 import { layoutLight } from "./lightbox.js?v=5";
 import { firstOf, manDir, manItem } from "../media/manifest.js?v=5";
-import { IMG_W } from "./desktop.js?v=5";
+import { IMG_H, IMG_W } from "./desktop.js?v=5";
+import { SITE } from "../core/data.js?v=5";
 import { uiSet } from "../media/asset.js?v=5";
 import { isMob, layoutMWindow } from "../layout/mode.js?v=5";
 import { opaqueBox, solidUrl } from "../media/canvas.js?v=5";
@@ -14,7 +21,8 @@ import { layoutBookPanel } from "./book.js?v=5";
 import { phStyle, setPic, setSizes } from "../media/pic.js?v=5";
 
 export let PORTFOLIO_URL = null;
-export const PF_EXTRA = 0.024;
+// The box of the pages and the panel around it (data/site.json windows.portfolio).
+const PF = SITE.windows.portfolio;
 function manPage(im, it, box) {
   im.decoding = "async";
   im.loading = "lazy";
@@ -26,10 +34,11 @@ function manPage(im, it, box) {
 export function pdfW(v) {
   if (!isMob()) return v.clientWidth || innerWidth;
   const W = $("pstage").clientWidth,
-    pw = Math.min(0.96 * W, 820),
-    E = PF_EXTRA * IMG_W;
+    PW = SITE.phone.window,
+    pw = Math.min(PW.width_share * W, PW.max_width_px),
+    E = PF.inset;
   return Math.ceil(
-    Math.max(v.clientWidth, pw - (2 * E * pw) / (0.74 * IMG_W + 2 * E)),
+    Math.max(v.clientWidth, pw - (2 * E * pw) / (PF.view[2] + 2 * E)),
   );
 }
 export let PANEL_BOX = null;
@@ -38,14 +47,17 @@ export function layoutPortfolio() {
   const tb = $("pstage"),
     W = tb.clientWidth,
     H = tb.clientHeight,
-    E = PF_EXTRA * W;
+    sx = W / IMG_W,
+    sy = H / IMG_H,
+    E = PF.inset * sx,
+    [x, y, w, h] = PF.view;
   fitCard(
     $("portfolioArt"),
     PANEL_BOX,
-    0.13 * W - E,
-    0.134 * H - E,
-    0.74 * W + 2 * E,
-    0.71 * H + 2 * E,
+    x * sx - E,
+    y * sy - E,
+    w * sx + 2 * E,
+    h * sy + 2 * E,
   );
 }
 later(async () => {
@@ -96,7 +108,8 @@ export async function renderPortfolio() {
     box.append(im);
   });
   if (!list.length)
-    box.innerHTML = '<div class="pdf-msg" data-t="pdf_none">' + t("pdf_none") + "</div>";
+    box.innerHTML =
+      '<div class="pdf-msg" data-t="pdf_none">' + t("pdf_none") + "</div>";
   portfolioDone = list.length > 0;
 }
 if (window.ResizeObserver)

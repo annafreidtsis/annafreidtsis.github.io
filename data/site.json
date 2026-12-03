@@ -58,7 +58,32 @@
   "rows": {"x": 976.96, "y": [158.76, 206.28, 252.72], "font": 15.62}
  },
  "windows": {
-  "_about": "The windows that open over the desk. Page only.",
+  "_about": "The windows that open over the desk, in field pixels. Their panels are drawn on the whole field; on the phone the same places are moved onto the phone panel. Page only.",
+  "folder": {
+   "_about": "A folder window: the title (left x, middle y) and its font size; the box of the pictures x, y, w, h; the close button at the top right corner of the panel (centre x, y; size: the height of the drawn close bar).",
+   "title": {"at": [411.8, 92.88], "font": 45.44},
+   "content": [411.8, 172.8, 866.2, 702],
+   "close": {"at": [1302.424, 95.04], "size": 102.06}
+  },
+  "notes": {
+   "_about": "The notes window: the title (left x, middle y) and its font size; the three tabs x, y, w, h and their font size; the box of the note text x, y, w, h and the text font size. phone_pane_bottom: on the phone the text box ends this high above the bottom of the panel drawing (y in the field).",
+   "title": {"at": [565.16, 100.44], "font": 34.08},
+   "tabs": [[160.46, 195.48, 299.62, 95.04], [167.56, 355.32, 288.26, 100.44], [173.24, 506.52, 285.42, 102.6]],
+   "tab_font": 21.3,
+   "pane": [504.1, 162, 859.1, 756],
+   "text_font": 19.17,
+   "phone_pane_bottom": 918
+  },
+  "portfolio": {
+   "_about": "The portfolio window: the box of the pages x, y, w, h; the panel is larger by inset on every side.",
+   "view": [184.6, 144.72, 1050.8, 766.8],
+   "inset": 34.08
+  },
+  "close_button": {
+   "_about": "The close button outside a panel: gap (share of the button width) from the panel corner, kept at least margin (share of the width, at least margin_min_px) inside the screen. On the phone folder panel: of_bar of the close bar height, from min_px to max_px, moved left by shift of its width.",
+   "gap": 0.25, "margin": 0.12, "margin_min_px": 4,
+   "min_px": 26, "max_px": 34, "of_bar": 0.85, "shift": 0.8
+  },
   "lang": {
    "_about": "The language card: the card box x, y, w, h; the title (left x, middle y); one button per language (x, w, h for all, the top y of each), font sizes.",
    "card": [650.36, 731.16, 299.62, 197.64],
@@ -73,6 +98,13 @@
  "phone": {
   "_about": "The phone desk, in units u (1u = 1/100 of the screen width, at most 1/182 of its height, times the fit of fitMobile). home: the screen in u; the space above (at least pad_top_min_px pixels) and below; the notes card width and the gap under it; the height of a grid row and the gap under the grid; the largest dock width. u_per_px: how many u one pixel of the field is (icons, dock). tile_k: the phone icons are this much larger. Page only; the icon cut-out border is build.phone_desk.icon_pad.",
   "home": {"width_u": 100, "height_u": 182, "pad_top": 6, "pad_top_min_px": 28, "pad_bottom": 3, "notes_width": 96, "notes_gap": 3, "row": 34, "grid_gap": 2, "dock_max_width": 92},
+  "window": {
+   "_about": "A window panel on the phone, in screen pixels: as wide as width_share of the screen, at most max_width_px; as high as height_share (the portfolio: portfolio_height_share) of the screen without margin_px and margin_share of its height, at least min_height_px. Boxes inside keep at least min_box_px of height.",
+   "width_share": 0.96, "max_width_px": 820,
+   "margin_px": 64, "margin_share": 0.12,
+   "height_share": 0.88, "portfolio_height_share": 0.9,
+   "min_height_px": 220, "min_box_px": 60
+  },
   "u_per_px": 0.1937,
   "tile_k": 1.45
  },

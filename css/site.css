@@ -411,12 +411,11 @@ body.debug .hotspot {
   object-fit: contain;
   pointer-events: none;
 }
+/* Places and font sizes of the folder and notes window parts on the desk are in index.html
+   (<!-- page-markup:layout -->), written by tools/page-markup.mjs from data/site.json. */
 .wintitle {
   position: absolute;
-  top: 8.6%;
-  left: 29%;
   transform: translateY(-50%);
-  font-size: 3.2cqw;
   font-weight: 500;
   line-height: 1.2;
   white-space: nowrap;
@@ -429,10 +428,6 @@ body.debug .hotspot {
 }
 .folder-content {
   position: absolute;
-  left: 29%;
-  top: 16%;
-  width: 61%;
-  height: 65%;
   overflow: auto;
   align-content: start;
   padding: 12px;
@@ -546,10 +541,7 @@ body.debug .hotspot {
 }
 .n-title {
   position: absolute;
-  left: 39.8%;
-  top: 9.3%;
   transform: translateY(-50%);
-  font-size: 2.4cqw;
   font-weight: 500;
   color: #5b4a00;
   z-index: 15;
@@ -561,7 +553,6 @@ body.debug .hotspot {
   border: 0;
   background: transparent;
   color: #3d4a3f;
-  font-size: 1.5cqw;
   font-weight: 400;
   cursor: pointer;
   border-radius: 16px;
@@ -589,17 +580,12 @@ body.debug .hotspot {
 }
 .notes-pane {
   position: absolute;
-  left: 35.5%;
-  top: 15%;
-  width: 60.5%;
-  height: 70%;
   z-index: 14;
   overflow: auto;
   padding: 1.2% 1.5%;
   -webkit-overflow-scrolling: touch;
 }
 .note-text {
-  font-size: 1.35cqw;
   font-weight: 400;
   line-height: 1.5;
   white-space: pre-wrap;
@@ -959,10 +945,6 @@ body.debug .hotspot {
 .mob-on .pstage,
 .mob-on #book {
   --xw: clamp(26px, 8cqw, 34px);
-}
-.fwin:not(#notes) .winclose {
-  left: calc(var(--hx) - 0.8 * var(--xw));
-  top: var(--hy);
 }
 .lightbox .winclose {
   visibility: hidden;

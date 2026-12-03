@@ -6,27 +6,38 @@ import { hideLight, layoutLight, stepLight } from "./lightbox.js?v=5";
 import { isFolder, renderFolder } from "./folder.js?v=5";
 import { firstOf, variants } from "../media/manifest.js?v=5";
 import { isMob, layoutMWindow, viewSize } from "../layout/mode.js?v=5";
-import { PANEL_BOX, PF_EXTRA, layoutPortfolio, renderPortfolio } from "./portfolio.js?v=5";
+import {
+  PANEL_BOX,
+  layoutPortfolio,
+  renderPortfolio,
+} from "./portfolio.js?v=5";
+import { SITE } from "../core/data.js?v=5";
+import { IMG_H, IMG_W } from "./desktop.js?v=5";
 import { NOTES_ART_URL, renderNotes } from "./notes.js?v=5";
 import { boxDone, cropArt, opaqueBox, solidUrl } from "../media/canvas.js?v=5";
-import { bookRect, bookStep, clearFlip, curBookKey, lastState, openBook, state } from "./book.js?v=5";
+import {
+  bookRect,
+  bookStep,
+  clearFlip,
+  curBookKey,
+  lastState,
+  openBook,
+  state,
+} from "./book.js?v=5";
 import { t } from "../core/i18n.js?v=5";
 import { on } from "../core/events.js?v=5";
 
 export let current = null;
 export let activeNote = 0;
 export let FOLDER_ART_URL = null;
-export const XBAR = [0.9172, 0.088, 0.0945];
-export const XGAP = 0.25;
+// The close button outside a panel (data/site.json windows.close_button).
+const CLOSE = SITE.windows.close_button;
+export const XGAP = CLOSE.gap;
 document.querySelectorAll(".fwin,#portfolio,#book,#lightbox").forEach((w) => {
   const b = document.createElement("button");
   b.className = "winclose";
   b.type = "button";
   b.setAttribute("aria-label", "Close");
-  if (w.classList.contains("fwin") && w.id !== "notes") {
-    b.style.setProperty("--hx", XBAR[0] * 100 + "%");
-    b.style.setProperty("--hy", XBAR[1] * 100 + "%");
-  }
   b.addEventListener("click", (e) => {
     e.stopPropagation();
     if (w.id === "lightbox") hideLight();
@@ -178,12 +189,15 @@ function panelRect(id) {
   }
   const r = $("pstage").getBoundingClientRect();
   if (id === "portfolio") {
-    const E = PF_EXTRA * r.width;
+    const { view, inset } = SITE.windows.portfolio,
+      sx = r.width / IMG_W,
+      sy = r.height / IMG_H,
+      E = inset * sx;
     return {
-      left: r.left + 0.13 * r.width - E,
-      top: r.top + 0.134 * r.height - E,
-      right: r.left + 0.87 * r.width + E,
-      bottom: r.top + 0.844 * r.height + E,
+      left: r.left + view[0] * sx - E,
+      top: r.top + view[1] * sy - E,
+      right: r.left + (view[0] + view[2]) * sx + E,
+      bottom: r.top + (view[1] + view[3]) * sy + E,
     };
   }
   const b = boxDone[id === "notes" ? NOTES_ART_URL : FOLDER_ART_URL];
@@ -206,7 +220,7 @@ export function placeClose(b, r) {
   const P = b.parentNode.getBoundingClientRect(),
     V = viewSize(),
     g = XGAP * w,
-    m = Math.max(4, 0.12 * w);
+    m = Math.max(CLOSE.margin_min_px, CLOSE.margin * w);
   const cx = Math.min(r.right + g + w / 2, V.W - m - w / 2),
     cy = Math.max(r.top - g - h / 2, m + h / 2);
   b.style.left = cx - P.left + "px";

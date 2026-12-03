@@ -8,11 +8,6 @@ import { uiEntry } from "../media/manifest.js?v=5";
 import { on } from "../core/events.js?v=5";
 
 export const NOTES_ART_URL = "assets/4517.png";
-export const NBTN = [
-  [11.3, 18.1, 21.1, 8.8],
-  [11.8, 32.9, 20.3, 9.3],
-  [12.2, 46.9, 20.1, 9.5],
-];
 function renderNoteLabels() {
   const n = N();
   $("wTitle").textContent = n.title;
@@ -51,10 +46,10 @@ on("lang", renderNotes);
 later(async () => {
   const e = await uiEntry(NOTES_ART_URL),
     l = (e && e.note_buttons) || [];
-  NBTN.forEach((s, i) => {
-    if (!l[i]) return;
+  for (let i = 0; i < 3; i++) {
+    if (!l[i]) continue;
     const b = $("nBtn" + i);
     b.style.setProperty("--selart", "url(" + l[i].src + ")");
     b.classList.add("shaped");
-  });
+  }
 });
