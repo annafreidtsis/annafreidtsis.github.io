@@ -137,7 +137,9 @@ const strip = (v) =>
       : v;
 const pageSite = strip(
   Object.fromEntries(
-    Object.entries(site).filter(([k]) => k !== "build" && k !== "icon_labels"),
+    Object.entries(site).filter(
+      ([k]) => !["build", "icon_labels", "about"].includes(k),
+    ),
   ),
 );
 block("site", [
@@ -371,6 +373,28 @@ block("layout", [
   rule(".note-text", `font-size:${cqw(win.notes.text_font)}`),
   rule(".pdf-view", boxStyle(win.portfolio.view)),
   "</style>",
+]);
+// The text for search engines, screen readers and browsers without JavaScript, with the contact links.
+const ab = site.about,
+  ct = site.contacts;
+const links = (more) =>
+  [
+    [ct.whatsapp, ab.whatsapp],
+    [ct.email, ct.email.replace(/^mailto:/, "")],
+    [ct.instagram, ab.instagram],
+    [ab.agency.url, ab.agency.name],
+  ]
+    .map(([u, s]) => `<a href="${esc(u)}"${more}>${esc(s)}</a>`)
+    .join(" · ");
+block("about", [
+  "<!-- Text for search engines and screen readers. It is hidden from the eye (see .about-sr in css/site.css) and does not change the look. -->",
+  '<div class="about-sr">',
+  `<h1>${esc(ab.name)}</h1>`,
+  `<p>${esc(ab.role)}</p>`,
+  `<p>${esc(ab.text)}</p>`,
+  `<p>${links(' tabindex="-1"')}</p>`,
+  "</div>",
+  `<noscript><div class="noscript-card"><p><strong>${esc(ab.name)}</strong> — ${esc(ab.role)}</p><p>${esc(ab.text)}</p><p>${links("")}</p><p>${esc(ab.noscript)}</p></div></noscript>`,
 ]);
 // The site drawings of the markup: data-art names the drawing in site.drawings, data-ui is its file.
 html = html.replace(

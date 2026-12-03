@@ -38,6 +38,16 @@
   "_about": "The captions of the desk icons: gap = the space in field pixels between the icon box and its caption (label_dy of an item adds to it). Only tools/page-markup.mjs reads it.",
   "gap": 4
  },
+ "about": {
+  "_about": "The English text for search engines, screen readers and browsers without JavaScript (.about-sr and <noscript> in index.html). The links take contacts; whatsapp and instagram here are their words. Only tools/page-markup.mjs reads it.",
+  "name": "Anna Freidtsis",
+  "role": "Children's-book illustrator",
+  "text": "Children's-book illustrator with published titles sold worldwide — in bookshops and online, including Amazon — for clients across Europe, the Americas and Australia. I work in digital painting with a warm, soft-textured, character-driven style. Main focus is ages up to 10, with experience on young-adult titles as well.",
+  "whatsapp": "WhatsApp: +34 (603) 674 427",
+  "instagram": "Instagram",
+  "agency": {"url": "https://edita.es/ilustradores/anna-freidtsis/", "name": "Edita agency"},
+  "noscript": "This portfolio needs JavaScript to show the pictures."
+ },
  "contacts": {
   "_about": "Where the contact buttons of the dock lead. Page only.",
   "whatsapp": "https://wa.me/34603674427",
