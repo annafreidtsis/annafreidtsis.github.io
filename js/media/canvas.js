@@ -11,9 +11,8 @@ export async function solidUrl(u) {
   return c ? c.src : u;
 }
 // The close button drawing cropped to its opaque box: made by
-// tools/gallery.py (manifest ui[name].close). thr and max are its settings
-// there; they stay in the call for the reader.
-export async function cropArt(u, thr, max) {
+// tools/gallery.py (manifest ui[name].close, its settings are build.close_button in data/site.json).
+export async function cropArt(u) {
   const e = await uiEntry(u);
   return e && e.close ? { url: e.close.src, ratio: e.close.ratio } : null;
 }

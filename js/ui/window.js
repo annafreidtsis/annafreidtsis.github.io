@@ -66,7 +66,7 @@ later(async () => {
 });
 later(async () => {
   const u = await firstOf(["assets/" + SITE.drawings.close]),
-    a = u ? await cropArt(u, 128, 320) : null;
+    a = u ? await cropArt(u) : null;
   document.querySelectorAll(".winclose").forEach((b) => {
     if (a) {
       b.style.backgroundImage = "url(" + a.url + ")";
@@ -198,7 +198,7 @@ function panelRect(id) {
     };
   }
   const b = boxDone[id === "notes" ? NOTES_ART_URL : FOLDER_ART_URL];
-  if (!b || b.guess) return null;
+  if (!b) return null;
   const k = Math.min(r.width / b.w, r.height / b.h),
     ox = r.left + (r.width - b.w * k) / 2,
     oy = r.top + (r.height - b.h * k) / 2;

@@ -368,7 +368,7 @@ export function bookRect() {
   }
   const g = $("bgPages"),
     b = g.classList.contains("show") ? boxDone[g.getAttribute("src")] : null;
-  if (b && !b.guess) {
+  if (b) {
     const r = g.getBoundingClientRect();
     return {
       left: r.left + (b.x0 / b.w) * r.width,
