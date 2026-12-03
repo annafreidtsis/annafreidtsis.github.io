@@ -1,16 +1,16 @@
 // The two books: covers, spreads and turning the pages.
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
-import { $, DEBUG } from "../core/dom.js?v=6";
-import { LANG, t } from "../core/i18n.js?v=6";
-import { MANV, REPICK, firstOf, manBooks, manDir, manItem } from "../media/manifest.js?v=6";
-import { SITE } from "../core/data.js?v=6";
-import { XGAP, closeAll, current, fitCard, layoutClose } from "./window.js?v=6";
-import { uiCopy, uiSet } from "../media/asset.js?v=6";
-import { isMob, viewSize } from "../layout/mode.js?v=6";
-import { PANEL_BOX } from "./portfolio.js?v=6";
-import { boxDone, cleanedUrl, opaqueBox } from "../media/canvas.js?v=6";
-import { ARROW_EDGE, BOOK_FILL, arrowIW, sizeArrows } from "./arrows.js?v=6";
-import { dprNow, loadImage, phStyle, picChain } from "../media/pic.js?v=6";
+import { $, DEBUG } from "../core/dom.js?v=7";
+import { LANG, t } from "../core/i18n.js?v=7";
+import { MANV, REPICK, firstOf, manBooks, manDir, manItem } from "../media/manifest.js?v=7";
+import { SITE } from "../core/data.js?v=7";
+import { XGAP, closeAll, current, fitCard, layoutClose } from "./window.js?v=7";
+import { uiCopy, uiSet } from "../media/asset.js?v=7";
+import { isMob, viewSize } from "../layout/mode.js?v=7";
+import { PANEL_BOX } from "./portfolio.js?v=7";
+import { boxDone, cleanedUrl, opaqueBox } from "../media/canvas.js?v=7";
+import { ARROW_EDGE, BOOK_FILL, arrowIW, sizeArrows } from "./arrows.js?v=7";
+import { dprNow, loadImage, phStyle, picChain } from "../media/pic.js?v=7";
 
 const TAPHINT = { dx: 0, dy: 0.08, w: 0.42 };
 const FLIP_MS = 1150;

@@ -1,11 +1,11 @@
 // The notes window.
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
-import { later } from "../core/later.js?v=6";
-import { $ } from "../core/dom.js?v=6";
-import { N } from "../core/i18n.js?v=6";
-import { activeNote } from "./window.js?v=6";
-import { uiEntry } from "../media/manifest.js?v=6";
-import { on } from "../core/events.js?v=6";
+import { later } from "../core/later.js?v=7";
+import { $ } from "../core/dom.js?v=7";
+import { N } from "../core/i18n.js?v=7";
+import { activeNote } from "./window.js?v=7";
+import { uiEntry } from "../media/manifest.js?v=7";
+import { on } from "../core/events.js?v=7";
 
 export const NOTES_ART_URL = "assets/4517.png";
 function renderNoteLabels() {

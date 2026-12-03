@@ -1,24 +1,24 @@
 // The portfolio window.
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
-import { $ } from "../core/dom.js?v=6";
-import { later } from "../core/later.js?v=6";
-import { t } from "../core/i18n.js?v=6";
+import { $ } from "../core/dom.js?v=7";
+import { later } from "../core/later.js?v=7";
+import { t } from "../core/i18n.js?v=7";
 import {
   FILES,
   current,
   fitCard,
   layoutClose,
   layoutVeil,
-} from "./window.js?v=6";
-import { layoutLight } from "./lightbox.js?v=6";
-import { firstOf, manDir, manItem } from "../media/manifest.js?v=6";
-import { IMG_H, IMG_W } from "./desktop.js?v=6";
-import { SITE } from "../core/data.js?v=6";
-import { uiSet } from "../media/asset.js?v=6";
-import { isMob, layoutMWindow } from "../layout/mode.js?v=6";
-import { opaqueBox, solidUrl } from "../media/canvas.js?v=6";
-import { layoutBookPanel } from "./book.js?v=6";
-import { phStyle, setPic, setSizes } from "../media/pic.js?v=6";
+} from "./window.js?v=7";
+import { layoutLight } from "./lightbox.js?v=7";
+import { firstOf, manDir, manItem } from "../media/manifest.js?v=7";
+import { IMG_H, IMG_W } from "./desktop.js?v=7";
+import { SITE } from "../core/data.js?v=7";
+import { uiSet } from "../media/asset.js?v=7";
+import { isMob, layoutMWindow } from "../layout/mode.js?v=7";
+import { opaqueBox, solidUrl } from "../media/canvas.js?v=7";
+import { layoutBookPanel } from "./book.js?v=7";
+import { phStyle, setPic, setSizes } from "../media/pic.js?v=7";
 
 export let PORTFOLIO_URL = null;
 // The box of the pages and the panel around it (data/site.json windows.portfolio).
