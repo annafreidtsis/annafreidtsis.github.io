@@ -6,6 +6,7 @@ import { ICONS } from "./desktop.js?v=7";
 import { isMob } from "../layout/mode.js?v=7";
 import { labelOf, phoneLabel } from "../core/i18n.js?v=7";
 import { on } from "../core/events.js?v=7";
+import { phoneCells } from "../core/items.js?v=7";
 
 // Sizes of the phone desk in units u (data/site.json phone; css/site.css uses the same numbers as --home-*).
 const HOME = SITE.phone.home;
@@ -13,10 +14,7 @@ const HOME = SITE.phone.home;
 // tools/page-markup.mjs with their places; data-h is their height in u.
 const MOBU = { notesH: +$("mNotes").dataset.h, dockH: +$("mDock").dataset.h };
 // The phone tiles: the items of data/site.json with a phone cell, row by row.
-const MCELLS = SITE.items.list
-  .filter((it) => it.phone)
-  .map((it) => ({ key: it.label, c: it.phone[0], r: it.phone[1] }))
-  .sort((a, b) => a.r - b.r || a.c - b.c);
+const MCELLS = phoneCells(SITE);
 // The rows of the tile grid (css/site.css gets the same number as --home-rows).
 const ROWS = Math.max(...MCELLS.map((mc) => mc.r));
 const mIconEls = [];

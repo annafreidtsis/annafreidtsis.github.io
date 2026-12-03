@@ -4,23 +4,13 @@ import { $ } from "../core/dom.js?v=7";
 import { SITE } from "../core/data.js?v=7";
 import { labelOf } from "../core/i18n.js?v=7";
 import { on, onClick } from "../core/events.js?v=7";
+import { deskIcons } from "../core/items.js?v=7";
 
 const INSTA_URL = SITE.contacts.instagram;
 export const IMG_W = SITE.stage.width;
 export const IMG_H = SITE.stage.height;
 // The desk icons: the items of data/site.json with a desk box, in their order.
-export const ICONS = SITE.items.list
-  .filter((it) => it.desk)
-  .map((it) => ({
-    key: it.label,
-    open: it.kind === "book" ? "book" : it.id,
-    book: it.book,
-    x: it.desk[0],
-    y: it.desk[1],
-    w: it.desk[2],
-    h: it.desk[3],
-    ly: it.label_dy,
-  }));
+export const ICONS = deskIcons(SITE);
 const iconEls = [];
 // The icon buttons and labels are plain markup in index.html (tools/page-markup.mjs writes them
 // from ICONS, the labels at the icon centres of web/manifest.json), so they show before the scripts run

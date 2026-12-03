@@ -19,31 +19,20 @@ const read = (f) =>
 const site = JSON.parse(read("data/site.json"));
 const IMG_W = site.stage.width,
   IMG_H = site.stage.height;
-// The same lists as ICONS in js/ui/desktop.js and MCELLS in js/ui/phone-desk.js.
-const ICONS = site.items.list
-  .filter((it) => it.desk)
-  .map((it) => ({
-    key: it.label,
-    open: it.kind === "book" ? "book" : it.id,
-    book: it.book,
-    x: it.desk[0],
-    y: it.desk[1],
-    w: it.desk[2],
-    h: it.desk[3],
-    ly: it.label_dy,
-  }));
-const MCELLS = site.items.list
-  .filter((it) => it.phone)
-  .map((it) => ({ key: it.label, c: it.phone[0], r: it.phone[1] }))
-  .sort((a, b) => a.r - b.r || a.c - b.c);
+// The lists and the caption rule of the page itself (js/core/items.js). It is run from its text, so
+// node does not need to know that the .js files of the site are ES modules.
+const { deskIcons, phoneCells, caption, phoneCaption } = await import(
+  "data:text/javascript," + encodeURIComponent(read("js/core/items.js"))
+);
+const ICONS = deskIcons(site);
+const MCELLS = phoneCells(site);
 const F = site.phone.u_per_px,
   TILE_K = site.phone.tile_k,
   // The border of the icon cut-outs made by tools/gallery.py.
   MPAD = site.build.phone_desk.icon_pad;
 const en = JSON.parse(read("data/texts.json")).en;
-// The same rules as labelOf and phoneLabel in js/core/i18n.js.
-const label = (k) => (k === "t_portfolio" ? en.ui[k].toUpperCase() : en.ui[k]);
-const phoneLabel = (k) => en.phone_labels[k] ?? label(k);
+const label = (k) => caption(k, en.ui[k]);
+const phoneLabel = (k) => phoneCaption(en, k, label(k));
 const esc = (s) =>
   String(s)
     .replace(/&/g, "&amp;")

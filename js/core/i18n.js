@@ -3,6 +3,7 @@
 import { $ } from "./dom.js?v=7";
 import { emit, onClick, onOutside } from "./events.js?v=7";
 import { showLoadError } from "./fail.js?v=7";
+import { caption, phoneCaption } from "./items.js?v=7";
 
 // data/texts.json: { en: { ui, phone_labels, notes }, ru: {...}, es: {...} }. null until it loads.
 let T = null;
@@ -12,13 +13,10 @@ export const t = (k) => T?.[LANG]?.ui[k] ?? T?.en.ui[k] ?? "";
 // The notes window: title, three button labels and three texts.
 const NO_NOTES = { title: "", labels: ["", "", ""], texts: [] };
 export const N = () => (T && (T[LANG] || T.en).notes) || NO_NOTES;
-export const labelOf = (k) => {
-  const s = t(k);
-  return k === "t_portfolio" ? s.toUpperCase() : s;
-};
+export const labelOf = (k) => caption(k, t(k));
 // A desk label on the phone desk: its own line break if texts.json has one.
 export function phoneLabel(k) {
-  return T?.[LANG]?.phone_labels[k] ?? labelOf(k);
+  return phoneCaption(T?.[LANG], k, labelOf(k));
 }
 // Load data/texts.json (index.html preloads it), then show the words.
 // After a failure one more try in 1.5 s; after the second the page shows the "could not load" card.
