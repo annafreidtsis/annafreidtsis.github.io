@@ -49,7 +49,10 @@ later(async () => {
   for (let i = 0; i < 3; i++) {
     if (!l[i]) continue;
     const b = $("nBtn" + i);
-    b.style.setProperty("--selart", "url(" + l[i].src + ")");
+    // A url() in a custom property is resolved against the stylesheet that
+    // uses it (css/), so the address must be absolute.
+    const u = new URL(l[i].src, document.baseURI).href;
+    b.style.setProperty("--selart", "url(" + JSON.stringify(u) + ")");
     b.classList.add("shaped");
   }
 });
