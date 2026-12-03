@@ -16,19 +16,20 @@
   "close": "close.png",
   "arrow": "arrow-right.png"
  },
- "desk_icons": {
-  "_about": "Folder and book icons on the desk: the clickable box x, y, w, h; ly moves the caption down. Page: ICONS.",
-  "icons": [
-   {"key": "t_photos", "open": "photos", "x": 102, "y": 141, "w": 95, "h": 72},
-   {"key": "t_ideas", "open": "ideas", "x": 102, "y": 312, "w": 95, "h": 72},
-   {"key": "t_vectors", "open": "vectors", "x": 102, "y": 486, "w": 95, "h": 72, "ly": 8},
-   {"key": "t_portfolio", "open": "portfolio", "x": 514, "y": 400, "w": 95, "h": 72},
-   {"key": "t_sketches", "open": "sketches", "x": 1114, "y": 400, "w": 95, "h": 72},
-   {"key": "t_characters", "open": "characters", "x": 103, "y": 682, "w": 95, "h": 72},
-   {"key": "t_brands", "open": "brands", "x": 310, "y": 682, "w": 95, "h": 72},
-   {"key": "t_personal", "open": "personal", "x": 1080, "y": 635, "w": 95, "h": 72},
-   {"key": "ic_fish", "open": "book", "book": "fish", "x": 643, "y": 203, "w": 95, "h": 72},
-   {"key": "ic_monkey", "open": "book", "book": "monkey", "x": 804, "y": 380, "w": 95, "h": 72}
+ "items": {
+  "_about": "What the desk opens. kind: folder (a picture folder dir), portfolio (the pages folder), book (books.<book>). label: the word key in data/texts.json, also the key of the drawn icon in the manifest. desk: the clickable box on the desk x, y, w, h; label_dy moves the caption down. phone: the column and row of the phone tile. No desk: opened from the dock only. Page: ICONS, MCELLS and the folder windows; build: the icon centres.",
+  "list": [
+   {"id": "photos", "kind": "folder", "dir": "photos", "label": "t_photos", "desk": [102, 141, 95, 72], "phone": [1, 1]},
+   {"id": "ideas", "kind": "folder", "dir": "illustrationes", "label": "t_ideas", "desk": [102, 312, 95, 72], "phone": [1, 2]},
+   {"id": "vectors", "kind": "folder", "dir": "vector-illustrations", "label": "t_vectors", "desk": [102, 486, 95, 72], "label_dy": 8, "phone": [1, 3]},
+   {"id": "portfolio", "kind": "portfolio", "dir": "pages", "label": "t_portfolio", "desk": [514, 400, 95, 72], "phone": [2, 1]},
+   {"id": "sketches", "kind": "folder", "dir": "sketches", "label": "t_sketches", "desk": [1114, 400, 95, 72], "phone": [3, 3]},
+   {"id": "characters", "kind": "folder", "dir": "characters", "label": "t_characters", "desk": [103, 682, 95, 72], "phone": [1, 4]},
+   {"id": "brands", "kind": "folder", "dir": "book-ideas", "label": "t_brands", "desk": [310, 682, 95, 72], "phone": [2, 4]},
+   {"id": "personal", "kind": "folder", "dir": "personal", "label": "t_personal", "desk": [1080, 635, 95, 72], "phone": [3, 4]},
+   {"id": "fish", "kind": "book", "book": "fish", "label": "ic_fish", "desk": [643, 203, 95, 72], "phone": [2, 2]},
+   {"id": "monkey", "kind": "book", "book": "monkey", "label": "ic_monkey", "desk": [804, 380, 95, 72], "phone": [2, 3]},
+   {"id": "video", "kind": "folder", "dir": "video", "label": "t_video"}
   ]
  },
  "contacts": {

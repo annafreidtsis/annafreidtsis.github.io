@@ -16,7 +16,7 @@ Where in the code: styles: the `.mob-on` rules, `overflow:clip` on `.tablet`; sc
 
 Folder layout: ALWAYS 3 vertical columns as in the first picture.
 
-Where in the code: script: `MCELLS` (the tiles are markup in `index.html`, written by `tools/page-markup.mjs`); styles: `.mgrid` (3 columns).
+Where in the code: data: `phone` [column, row] of each entry in `items.list` of `data/site.json` (the tiles are markup in `index.html`, written by `tools/page-markup.mjs`); styles: `.mgrid` (3 columns).
 
 ## (3)
 

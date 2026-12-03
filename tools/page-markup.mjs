@@ -10,21 +10,26 @@ import fs from "fs";
 
 const read = (f) =>
   fs.readFileSync(new URL("../" + f, import.meta.url), "utf8");
-// The value of a top-level `const NAME = ...;` in a script file (plain data only).
-function constOf(src, name) {
-  const m = src.match(
-    new RegExp(`(?:export )?const ${name} = ([\\s\\S]*?);\\n`),
-  );
-  if (!m) throw new Error(`const ${name} not found`);
-  return Function(`return (${m[1]});`)();
-}
 const site = JSON.parse(read("data/site.json"));
 const IMG_W = site.stage.width,
-  IMG_H = site.stage.height,
-  ICONS = site.desk_icons.icons;
-// Not moved to data/site.json yet: still read from the script.
-const phone = read("js/ui/phone-desk.js");
-const MCELLS = constOf(phone, "MCELLS");
+  IMG_H = site.stage.height;
+// The same lists as ICONS in js/ui/desktop.js and MCELLS in js/ui/phone-desk.js.
+const ICONS = site.items.list
+  .filter((it) => it.desk)
+  .map((it) => ({
+    key: it.label,
+    open: it.kind === "book" ? "book" : it.id,
+    book: it.book,
+    x: it.desk[0],
+    y: it.desk[1],
+    w: it.desk[2],
+    h: it.desk[3],
+    ly: it.label_dy,
+  }));
+const MCELLS = site.items.list
+  .filter((it) => it.phone)
+  .map((it) => ({ key: it.label, c: it.phone[0], r: it.phone[1] }))
+  .sort((a, b) => a.r - b.r || a.c - b.c);
 const F = site.phone.u_per_px,
   TILE_K = site.phone.tile_k,
   // The border of the icon cut-outs made by tools/gallery.py.

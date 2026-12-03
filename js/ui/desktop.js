@@ -9,7 +9,19 @@ import { on } from "../core/events.js?v=5";
 const INSTA_URL = SITE.contacts.instagram;
 export const IMG_W = SITE.stage.width;
 export const IMG_H = SITE.stage.height;
-export const ICONS = SITE.desk_icons.icons;
+// The desk icons: the items of data/site.json with a desk box, in their order.
+export const ICONS = SITE.items.list
+  .filter((it) => it.desk)
+  .map((it) => ({
+    key: it.label,
+    open: it.kind === "book" ? "book" : it.id,
+    book: it.book,
+    x: it.desk[0],
+    y: it.desk[1],
+    w: it.desk[2],
+    h: it.desk[3],
+    ly: it.label_dy,
+  }));
 export const iconEls = [];
 // The icon buttons and labels are plain markup in index.html (tools/page-markup.mjs writes them
 // from ICONS), so they show before the scripts run. Here we only find them, in ICONS order.

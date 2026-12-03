@@ -387,7 +387,8 @@ def site_tasks(site, assets):
                 raise SiteError("%s: assets/%s is not there (data/site.json)" % (what, name))
             tasks.setdefault(name, {})[task] = settings
 
-        icons = [{k: ic[k] for k in ("key", "x", "y", "w", "h")} for ic in site["desk_icons"]["icons"]]
+        icons = [dict(key=it["label"], x=it["desk"][0], y=it["desk"][1], w=it["desk"][2], h=it["desk"][3])
+                 for it in site["items"]["list"] if it.get("desk")]
         add(roles["icons_layer"], "icons", dict(stage=stage, icons=icons, pad=pd["icon_pad"],
                                                 centers={k: build["icon_centers"][k] for k in ("margin", "alpha_over", "max_shift")}),
             "drawings.icons_layer")
@@ -430,7 +431,7 @@ def site_tasks(site, assets):
 
 def site_hash(site):
     """Hash of the parts of data/site.json the build reads: the page can see that both agree."""
-    used = {k: site.get(k) for k in ("stage", "drawings", "desk_icons", "books", "build")}
+    used = {k: site.get(k) for k in ("stage", "drawings", "items", "books", "build")}
     return hashlib.sha256(json.dumps(used, sort_keys=True, separators=(",", ":")).encode()).hexdigest()[:16]
 
 

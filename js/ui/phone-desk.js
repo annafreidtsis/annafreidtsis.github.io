@@ -11,18 +11,11 @@ import { on } from "../core/events.js?v=5";
 // Sizes of the phone desk in units u (data/site.json phone; css/site.css uses the same numbers as --home-*).
 const HOME = SITE.phone.home;
 const MOBU = { notesH: HOME.notes_width / 2.2, dockH: 18 };
-const MCELLS = [
-  { key: "t_photos", c: 1, r: 1 },
-  { key: "t_portfolio", c: 2, r: 1 },
-  { key: "t_ideas", c: 1, r: 2 },
-  { key: "ic_fish", c: 2, r: 2 },
-  { key: "t_vectors", c: 1, r: 3 },
-  { key: "ic_monkey", c: 2, r: 3 },
-  { key: "t_sketches", c: 3, r: 3 },
-  { key: "t_characters", c: 1, r: 4 },
-  { key: "t_brands", c: 2, r: 4 },
-  { key: "t_personal", c: 3, r: 4 },
-];
+// The phone tiles: the items of data/site.json with a phone cell, row by row.
+const MCELLS = SITE.items.list
+  .filter((it) => it.phone)
+  .map((it) => ({ key: it.label, c: it.phone[0], r: it.phone[1] }))
+  .sort((a, b) => a.r - b.r || a.c - b.c);
 export let MOB_READY = false;
 export const mIconEls = [];
 // The tiles are plain markup in index.html (tools/page-markup.mjs writes them from MCELLS),
