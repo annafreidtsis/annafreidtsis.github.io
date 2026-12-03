@@ -1,12 +1,12 @@
 // The phone desk: icon grid, notes card, dock.
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
-import { $ } from "../core/dom.js?v=8";
-import { SITE } from "../core/data.js?v=8";
-import { ICONS } from "./desktop.js?v=8";
-import "../layout/mode.js?v=8";
-import { labelOf, phoneLabel } from "../core/i18n.js?v=8";
-import { on } from "../core/events.js?v=8";
-import { phoneCells } from "../core/items.js?v=8";
+import { $ } from "../core/dom.js?v=9";
+import { SITE } from "../core/data.js?v=9";
+import { ICONS } from "./desktop.js?v=9";
+import "../layout/mode.js?v=9";
+import { labelOf, phoneLabel } from "../core/i18n.js?v=9";
+import { on } from "../core/events.js?v=9";
+import { phoneCells } from "../core/items.js?v=9";
 
 // The phone tiles: the items of data/site.json with a phone cell, row by row.
 const MCELLS = phoneCells(SITE);

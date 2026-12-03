@@ -1,6 +1,6 @@
 // Drawing work done in the browser (moves to tools/gallery.py in stage 3).
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
-import { uiEntry } from "./manifest.js?v=8";
+import { uiEntry } from "./manifest.js?v=9";
 
 // A window panel with its inside made opaque: made by tools/gallery.py (manifest ui[name].solid,
 // at most build.panel_alpha.wide_max_width px wide; the widest copy is the last one).
