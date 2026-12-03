@@ -3,7 +3,7 @@
 import { $ } from "../core/dom.js?v=5";
 import { t } from "../core/i18n.js?v=5";
 import { showLight } from "./lightbox.js?v=5";
-import { MEDIA_RE, THUMBS_DIR, THUMB_RE, VID_RE, listViaGithub, manDir, manItem, seqFiles, webOf } from "../media/manifest.js?v=5";
+import { MEDIA_RE, manDir, manItem } from "../media/manifest.js?v=5";
 import { phStyle, setPic } from "../media/pic.js?v=5";
 import { YOUTUBE, YT_SVG, ytFor } from "../media/video.js?v=5";
 
@@ -71,35 +71,7 @@ function repoImages(id) {
         });
         return out;
       }
-      let list = await listViaGithub(cfg.dir, cfg.word, true);
-      if (!list.length) list = await seqFiles(cfg.dir);
-      // Without the manifest an empty list may be a network failure: the next
-      // opening of the folder asks again.
-      if (!list.length) setTimeout(() => delete repoCache[id]);
-      const pfx = cfg.dir + "/",
-        seen = new Set(
-          list.map((u) => {
-            try {
-              return decodeURIComponent(u);
-            } catch (e) {
-              return u;
-            }
-          }),
-        );
-      Object.keys(YOUTUBE).forEach((k) => {
-        if (k.startsWith(pfx) && !seen.has(k)) list.push(k);
-      });
-      return list.map((u) => {
-        const pic = THUMB_RE.test(u),
-          vid = VID_RE.test(u) || !!ytFor(u);
-        return {
-          url: u,
-          name: u,
-          video: vid,
-          thumb: pic ? THUMBS_DIR + u : null,
-          full: pic ? webOf(u) : null,
-        };
-      });
+      return [];
     })();
   return repoCache[id];
 }

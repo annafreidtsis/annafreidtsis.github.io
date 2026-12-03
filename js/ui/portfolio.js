@@ -5,7 +5,7 @@ import { later } from "../core/later.js?v=5";
 import { t } from "../core/i18n.js?v=5";
 import { FILES, current, fitCard, layoutClose, layoutVeil } from "./window.js?v=5";
 import { layoutLight } from "./lightbox.js?v=5";
-import { firstOf, manDir, manItem, probe } from "../media/manifest.js?v=5";
+import { firstOf, manDir, manItem } from "../media/manifest.js?v=5";
 import { IMG_W } from "./desktop.js?v=5";
 import { uiSet } from "../media/asset.js?v=5";
 import { isMob, layoutMWindow } from "../layout/mode.js?v=5";
@@ -81,49 +81,7 @@ async function pageList() {
         return x < y ? -1 : x > y ? 1 : 0;
       })
       .map((e) => manItem(md.dir, e, md.avif));
-  try {
-    const host = location.hostname;
-    if (host.endsWith(".github.io")) {
-      const owner = host.split(".")[0];
-      const repo = location.pathname.split("/")[1] || owner + ".github.io";
-      const r = await fetch(
-        "https://api.github.com/repos/" +
-          owner +
-          "/" +
-          repo +
-          "/contents/pages",
-      );
-      if (r.ok) {
-        const files = (await r.json()).filter(
-          (x) => x.type === "file" && /\.(png|jpe?g|webp)$/i.test(x.name),
-        );
-        files.sort((a, b) => {
-          const x = a.name.toLowerCase(),
-            y = b.name.toLowerCase();
-          return x < y ? -1 : x > y ? 1 : 0;
-        });
-        if (files.length)
-          return files.map((x) => "pages/" + encodeURIComponent(x.name));
-      }
-    }
-  } catch (e) {
-    console.warn("pages listing failed", e);
-  }
-  const out = [];
-  for (let i = 1; i <= 300; i++) {
-    const n = String(i).padStart(2, "0");
-    let url = null;
-    for (const ext of ["png", "jpg"]) {
-      const u = "pages/" + n + "." + ext;
-      if (await probe(u)) {
-        url = u;
-        break;
-      }
-    }
-    if (!url) break;
-    out.push(url);
-  }
-  return out;
+  return [];
 }
 export async function renderPortfolio() {
   if (portfolioDone) return;

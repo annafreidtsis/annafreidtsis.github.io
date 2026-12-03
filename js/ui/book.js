@@ -2,7 +2,7 @@
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
 import { $, DEBUG } from "../core/dom.js?v=5";
 import { LANG, t } from "../core/i18n.js?v=5";
-import { AEXT, MANV, REPICK, assetNames, firstOf, has, listViaGithub, manDir, manItem, pad, probe, variants, webOf } from "../media/manifest.js?v=5";
+import { MANV, REPICK, assetNames, firstOf, has, manDir, manItem, variants } from "../media/manifest.js?v=5";
 import { XGAP, closeAll, current, fitCard, layoutClose } from "./window.js?v=5";
 import { uiCopy, uiSet } from "../media/asset.js?v=5";
 import { isMob, viewSize } from "../layout/mode.js?v=5";
@@ -193,13 +193,8 @@ async function setFirst(img, list, name, matchKey, clean, token) {
     const hits = names.filter(
       (n) => MATCH[matchKey](n.toLowerCase()) && langOk(n.toLowerCase()),
     );
-    for (const h of hits) {
-      const cand = "assets/" + encodeURIComponent(h);
-      if (await probe(cand)) {
-        u = cand;
-        break;
-      }
-    }
+    // The names come from the manifest: the first match exists.
+    if (hits.length) u = "assets/" + encodeURIComponent(hits[0]);
   }
   if (u) {
     src = clean ? await cleanedUrl(u) : u;
@@ -210,7 +205,7 @@ async function setFirst(img, list, name, matchKey, clean, token) {
       console.warn(name, "NOT FOUND:", list.slice(0, 3).join(", "));
   }
   // "Not found" is remembered only when the manifest answered it; without the
-  // manifest it may be a network failure, so the next opening looks again.
+  // manifest (it failed to load) the next opening looks again.
   if (src || MANV) firstCache[ck] = src;
   put();
   return src;
@@ -229,68 +224,9 @@ let loadToken = 0;
 export let busy = false;
 let flipRaf = 0;
 let flipTimer = 0;
-let fmt = null;
-async function findPage(dir, i, broad) {
-  if (fmt) {
-    const u = dir + "/" + pad(i, fmt.w) + "." + fmt.ext;
-    if (await probe(u)) return u;
-    if (!broad) return null;
-  }
-  const widths = broad ? [2, 1, 3] : [2];
-  const exts = broad ? AEXT : ["png", "jpg", "jpeg", "webp"];
-  const cand = [];
-  widths.forEach((w) =>
-    exts.forEach((ext) =>
-      cand.push({ w, ext, u: dir + "/" + pad(i, w) + "." + ext }),
-    ),
-  );
-  const res = await Promise.all(cand.map((c) => probe(c.u)));
-  const k = res.indexOf(true);
-  if (k < 0) return null;
-  fmt = { w: cand[k].w, ext: cand[k].ext };
-  return cand[k].u;
-}
 async function loadBookFrom(dir, first, hint) {
   const md = await manDir(dir);
-  if (md) return manBook(md, first, hint);
-  let list = [];
-  fmt = null;
-  let start = first;
-  if (start === "auto") {
-    start = null;
-    const found = await Promise.all(
-      [0, 1, 2, 3, 4, 5].map((i) => findPage(dir, i, false)),
-    );
-    const k = found.findIndex((u) => u);
-    if (k >= 0) start = k;
-    else {
-      for (let i = 0; i <= 6 && start === null; i++) {
-        if (await findPage(dir, i, true)) start = i;
-      }
-    }
-    fmt = null;
-  }
-  if (start !== null) {
-    let i = start;
-    while (i <= 400) {
-      const idx = [...Array(8).keys()].map((k) => i + k);
-      const urls = await Promise.all(
-        idx.map((n) => findPage(dir, n, list.length === 0)),
-      );
-      let stop = false;
-      for (const u of urls) {
-        if (!u) {
-          stop = true;
-          break;
-        }
-        list.push(u);
-      }
-      if (stop) break;
-      i += 8;
-    }
-  }
-  if (!list.length && hint) list = await listViaGithub(dir, hint);
-  return list;
+  return md ? manBook(md, first, hint) : [];
 }
 const pageCache = {};
 async function loadBook(token) {
@@ -299,23 +235,17 @@ async function loadBook(token) {
   if (hit) {
     if (token === loadToken) {
       pageRatio = hit.ratio;
-      if (hit.items) {
-        // Manifest book: pick the page copies again for this screen.
-        bookItems = hit.items;
-        bookPick();
-      } else {
-        bookOrig = hit.orig;
-        bookPages = hit.pages;
-      }
+      // Pick the page copies again for this screen.
+      bookItems = hit.items;
+      bookPick();
     }
     return;
   }
-  let ratio = 0;
   let list = await loadBookFrom(CUR.dir, CUR.first, CUR.hintName);
   if (!list.length && CUR.alt && token === loadToken)
     list = await loadBookFrom(CUR.alt.dir, CUR.alt.first, null);
   if (token !== loadToken) return;
-  if (list.length && list[0].url) {
+  if (list.length) {
     bookItems = list;
     pageRatio = list[0].w ? list[0].h / list[0].w : 0;
     bookPick();
@@ -327,31 +257,6 @@ async function loadBook(token) {
     if (token === loadToken && pageRatio)
       pageCache[ck] = { items: list, ratio: pageRatio };
     return;
-  }
-  bookOrig = {};
-  let pages = list;
-  if (list.length && (await probe(webOf(list[0])))) {
-    pages = list.map((u) => {
-      const w = webOf(u);
-      bookOrig[w] = u;
-      return w;
-    });
-  }
-  if (token !== loadToken) return;
-  bookPages = pages;
-  if (pages.length) {
-    await new Promise((r) => {
-      const im = new Image();
-      im.onload = () => {
-        ratio = im.naturalHeight / im.naturalWidth;
-        r();
-      };
-      im.onerror = r;
-      im.src = pages[0];
-    });
-    if (token !== loadToken) return;
-    pageRatio = ratio;
-    pageCache[ck] = { pages, orig: bookOrig, ratio };
   }
 }
 function bookKinds(W, H) {
