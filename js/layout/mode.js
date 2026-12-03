@@ -52,14 +52,18 @@ async function panelArt(url) {
 }
 // Top and bottom of the panel keep their shape, the band between them
 // stretches to the height ph (border-image does what the canvas did).
+// When ph is less than top and bottom together (a low screen, the notes panel), the band stays
+// 2 px and the panel is cut at ph from below, as the canvas was: it never reaches over the dock.
 function showPanel(pn, art, pw, ph) {
   const k = pw / art.w,
     topH = art.ya * k,
     botH = (art.h - art.yb) * k,
+    full = Math.max(ph, topH + botH + 2),
     s = pn.style;
   s.boxSizing = "border-box";
   s.width = pw + "px";
-  s.height = Math.max(ph, topH + botH + 1) + "px";
+  s.height = full + "px";
+  s.clipPath = full > ph ? `inset(0 0 ${full - ph}px 0)` : "";
   s.borderStyle = "solid";
   s.borderWidth = `${topH}px 0 ${botH}px 0`;
   s.borderImage = `url("${art.src}") ${art.ya} 0 ${art.h - art.yb} 0 fill / ${topH}px 0 ${botH}px 0 stretch`;
