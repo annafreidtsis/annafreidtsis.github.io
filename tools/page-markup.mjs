@@ -330,6 +330,9 @@ const homeVars = [
   ["notes-w", home.notes_width],
   ["notes-gap", home.notes_gap],
   ["row", home.row],
+  // The size of the tile grid: the largest column and row of the items.
+  ["cols", Math.max(...MCELLS.map((mc) => mc.c))],
+  ["rows", Math.max(...MCELLS.map((mc) => mc.r))],
   ["grid-gap", home.grid_gap],
 ]
   .map(([k, v]) => `--home-${k}:${v}`)
@@ -348,6 +351,7 @@ const rule = (sel, css) => `${sel}{${css}}`;
 const xy = ([x, y]) => `left:${pct(x, IMG_W)};top:${pct(y, IMG_H)}`;
 block("layout", [
   "<style>",
+  rule(":root", `--stage-w:${IMG_W};--stage-h:${IMG_H}`),
   rule(
     ".wintitle",
     `${xy(win.folder.title.at)};font-size:${cqw(win.folder.title.font)}`,

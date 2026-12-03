@@ -95,8 +95,9 @@ body {
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  width: min(100vw, calc(100dvh * 1420 / 1080));
-  aspect-ratio: 1420/1080;
+  /* --stage-w/--stage-h: stage of data/site.json (tools/page-markup.mjs writes them on :root). */
+  width: min(100vw, calc(100dvh * var(--stage-w) / var(--stage-h)));
+  aspect-ratio: var(--stage-w) / var(--stage-h);
   container-type: inline-size;
 }
 .stage {
@@ -187,8 +188,11 @@ body {
   min-height: 0;
   width: 100vw;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: repeat(4, calc(var(--u) * var(--home-row)));
+  grid-template-columns: repeat(var(--home-cols), 1fr);
+  grid-template-rows: repeat(
+    var(--home-rows),
+    calc(var(--u) * var(--home-row))
+  );
   align-content: center;
   justify-items: center;
   align-items: center;
@@ -285,7 +289,7 @@ body {
   left: calc(50% - var(--lw) * var(--lcx));
   top: calc(50% - var(--lw) * var(--lcy));
   width: var(--lw);
-  height: calc(var(--lw) * 1080 / 1420);
+  height: calc(var(--lw) * var(--stage-h) / var(--stage-w));
   container-type: inline-size;
 }
 .mob-on .pstage {
