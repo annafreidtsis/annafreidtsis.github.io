@@ -4,7 +4,7 @@ import { $ } from "../core/dom.js?v=5";
 import { later, runLater } from "../core/later.js?v=5";
 import { hideLight, layoutLight, stepLight } from "./lightbox.js?v=5";
 import { isFolder, renderFolder } from "./folder.js?v=5";
-import { firstOf, variants } from "../media/manifest.js?v=5";
+import { firstOf } from "../media/manifest.js?v=5";
 import { isMob, layoutMWindow, viewSize } from "../layout/mode.js?v=5";
 import {
   PANEL_BOX,
@@ -67,7 +67,7 @@ later(async () => {
   if (current && isMob()) layoutMWindow(current);
 });
 later(async () => {
-  const u = await firstOf(variants("close")),
+  const u = await firstOf(["assets/" + SITE.drawings.close]),
     a = u ? await cropArt(u, 128, 320) : null;
   document.querySelectorAll(".winclose").forEach((b) => {
     if (a) {
