@@ -85,6 +85,16 @@ const sizesU = (n) =>
   `min(${+n.toFixed(3)}vw, ${+((n * 100) / homeU.height_u).toFixed(3)}vh)`;
 const srcset = (set, t) => set.map((v) => `${v[t]} ${v.w}w`).join(", ");
 const ladder = (c, what) => need(c.set, "width ladder (set) of " + what);
+// The tiny placeholder of a cut-out (manifest lqip, made by tools/gallery.py): the background of its <img>
+// until the picture has come, so the words on it can be read from the first frame. The onload takes it
+// away again, or it would show through the clear parts of the picture.
+const lqipOf = (c) =>
+  c.lqip
+    ? [
+        `background:url(${c.lqip}) center/100% 100% no-repeat`,
+        `onload="this.style.background='none'"`,
+      ]
+    : ["", ""];
 const pictureOf = (set, sizes, img) =>
   `<picture><source type="image/avif" srcset="${srcset(set, "avif")}" sizes="${sizes}"><img src="${set[0].webp}" srcset="${srcset(set, "webp")}" sizes="${sizes}" width="${set.at(-1).w}" height="${set.at(-1).h}" ${img}></picture>`;
 // The phone tiles: the icon cut-outs, lazy, so the desk (where #mhome is hidden) does not download them.
@@ -95,7 +105,7 @@ const cells = MCELLS.map((mc) => {
   const im = pictureOf(
     ladder(cut, "icon " + ic.key),
     sizesU(wc),
-    `alt="" draggable="false" loading="lazy" style="width:calc(var(--u)*${wc});aspect-ratio:${ic.w + 2 * MPAD + "/" + (ic.h + 2 * MPAD)}"`,
+    `alt="" draggable="false" loading="lazy" style="width:calc(var(--u)*${wc});aspect-ratio:${ic.w + 2 * MPAD + "/" + (ic.h + 2 * MPAD)}${lqipOf(cut)[0] && ";" + lqipOf(cut)[0]}" ${lqipOf(cut)[1]}`.trimEnd(),
   );
   return `<div class="mcell" role="button" data-open="${ic.open}"${book(ic)} style="--c:${mc.c};--r:${mc.r}" title="${esc(label(ic.key).replace("\n", " "))}">${im}<div class="mlab">${esc(phoneLabel(ic.key))}</div></div>`;
 });
@@ -207,8 +217,10 @@ const nSet = ladder(nCut, "phone cut-out of " + DR.notes_layer),
   dSet = ladder(dCut, "phone cut-out of " + DR.dock_layer),
   nSizes = sizesU(home.notes_width),
   dSizes = sizesU(dw);
-const BG =
-  'class="mbg" alt="" draggable="false" loading="lazy" fetchpriority="high"';
+const bgImg = (c) => {
+  const [style, onload] = lqipOf(c);
+  return `class="mbg" alt="" draggable="false" loading="lazy" fetchpriority="high"${style && ` style="${style}" ${onload}`}`;
+};
 const PHONE_DOCK = {
   whatsapp: 'id="mWa" title="WhatsApp"',
   email: 'id="mMail" title="Email"',
@@ -218,7 +230,7 @@ const PHONE_DOCK = {
 };
 block("phone", [
   `<div class="mnotes" id="mNotes" data-open="notes" data-rows="${nc.rows.y.map((y) => ((y - nT) / nH).toFixed(3)).join(",")}" data-h="${(home.notes_width * nH) / nW}" style="width:calc(var(--u)*${home.notes_width});aspect-ratio:${nW}/${nH}">` +
-    pictureOf(nSet, nSizes, BG) +
+    pictureOf(nSet, nSizes, bgImg(nCut)) +
     `<span class="mtext mtitle" id="mTitle" style="${onNotes(nc.title.at[0], nc.title.at[1], nc.title.font)}">${esc(en.notes.title)}</span>` +
     nc.rows.y
       .map(
@@ -231,7 +243,7 @@ block("phone", [
   ...cells,
   "</div>",
   `<div class="mdock" id="mDock" data-h="${(dw * dH) / dW}" style="width:calc(var(--u)*${dw});aspect-ratio:${dW}/${dH}">` +
-    pictureOf(dSet, dSizes, BG),
+    pictureOf(dSet, dSizes, bgImg(dCut)),
   ...site.dock.buttons.map(
     ({ id, box: [x, , w] }) =>
       `<button ${PHONE_DOCK[id]} style="left:${((x - dL) / dW) * 100}%;width:${(w / dW) * 100}%"></button>`,
