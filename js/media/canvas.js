@@ -3,6 +3,7 @@
 import { sleep } from "../core/dom.js?v=5";
 import { IMG_H, IMG_W } from "../ui/desktop.js?v=5";
 import { loadIm, uiSet } from "./asset.js?v=5";
+import { uiEntry } from "./manifest.js?v=5";
 import { NOTES_ART_URL } from "../ui/notes.js?v=5";
 
 const PANEL_ALPHA = [
@@ -344,17 +345,38 @@ function scanBoxOnce(u) {
     uiSet(im, u);
   });
 }
+// The box of the non-transparent pixels of a site drawing, in its own pixels:
+// computed by tools/gallery.py (manifest ui[name].box = [x0, y0, x1, y1]).
+// Not in the manifest (or a fully transparent drawing): null.
+function manBox(u) {
+  return uiEntry(u).then((e) =>
+    e && e.box
+      ? {
+          w: e.width,
+          h: e.height,
+          x0: e.box[0],
+          y0: e.box[1],
+          x1: e.box[2],
+          y1: e.box[3],
+        }
+      : null,
+  );
+}
 export function opaqueBox(u) {
   if (!boxCache[u]) {
-    boxCache[u] = (async () => {
-      let r = null;
-      for (let i = 0; i < 4; i++) {
-        r = await scanBoxOnce(u);
-        if (!r || !r.guess) return r;
-        await sleep(300 * (i + 1));
-      }
-      return r;
-    })();
+    // Pictures made in the page (the cleaned fish backing) are not in the
+    // manifest yet: they are still scanned here.
+    boxCache[u] = /^(?:web\/)?assets\//.test(u)
+      ? manBox(u)
+      : (async () => {
+          let r = null;
+          for (let i = 0; i < 4; i++) {
+            r = await scanBoxOnce(u);
+            if (!r || !r.guess) return r;
+            await sleep(300 * (i + 1));
+          }
+          return r;
+        })();
     boxCache[u].then((r) => {
       boxDone[u] = r;
       // The picture did not load: forget it, so the next call loads it again.
