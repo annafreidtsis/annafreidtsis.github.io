@@ -9,7 +9,7 @@ import { isMob, viewSize } from "../layout/mode.js?v=5";
 import { PANEL_BOX } from "./portfolio.js?v=5";
 import { boxDone, cleanedUrl, opaqueBox } from "../media/canvas.js?v=5";
 import { ARROW_EDGE, BOOK_FILL, arrowIW, sizeArrows } from "./arrows.js?v=5";
-import { dprNow, phStyle, picChain } from "../media/pic.js?v=5";
+import { dprNow, loadImage, phStyle, picChain } from "../media/pic.js?v=5";
 
 const MATCH = {
   bgCover: (n) => has(n, "fish", "bg", "cover"),
@@ -524,32 +524,10 @@ export function clearFlip() {
   busy = false;
   document.querySelectorAll(".flipcanvas").forEach((e) => e.remove());
 }
-const imgCache = {};
+// A book page; if it fails, the next copy of the same page (bookOrig).
 export function loadImg(u) {
-  return (
-    imgCache[u] ||
-    (imgCache[u] = new Promise((r) => {
-      const done = (im) => {
-        (im.decode ? im.decode() : Promise.resolve())
-          .catch(() => {})
-          .then(() => r(im));
-      };
-      const im = new Image();
-      im.onload = () => done(im);
-      im.onerror = () => {
-        const o = bookOrig[u];
-        if (!o) {
-          r(null);
-          return;
-        }
-        loadImg(o).then(r);
-      };
-      im.src = u;
-    }).then((im) => {
-      // A failed load is not remembered: the next turn to this page tries again.
-      if (!im) delete imgCache[u];
-      return im;
-    }))
+  return loadImage(u).then((im) =>
+    im || !bookOrig[u] ? im : loadImg(bookOrig[u]),
   );
 }
 function flip(oi, ni, dir) {

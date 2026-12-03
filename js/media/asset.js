@@ -3,13 +3,6 @@
 import { MANV } from "./manifest.js?v=5";
 import { WEB_DIR } from "../core/paths.js?v=5";
 
-export const loadIm = (u) =>
-  new Promise((r) => {
-    const im = new Image();
-    im.onload = () => r(im);
-    im.onerror = () => r(null);
-    uiSet(im, u);
-  });
 const UI_DIR = WEB_DIR + "assets/";
 export function uiCopy(u, sure) {
   const m = /^assets\/([^/?#]+)$/.exec(u),

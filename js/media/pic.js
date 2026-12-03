@@ -65,32 +65,34 @@ export function setPic(im, it, w) {
     im.srcset = s;
   } else im.src = fb.shift();
 }
-const picOk = {};
-const picKeep = [];
-function loadPic(u) {
-  return (
-    picOk[u] ||
-    (picOk[u] = new Promise((r) => {
-      const i = new Image();
-      i.decoding = "async";
-      i.onload = () => {
-        picKeep.push(i);
-        if (picKeep.length > 6) picKeep.shift();
-        (i.decode ? i.decode() : Promise.resolve())
+// The one loader of whole pictures (book pages, the opened photo and its
+// neighbours). One address is loaded once; a failed load is forgotten, so it
+// is tried again next time; only the last KEEP pictures stay in memory.
+const KEEP = 16;
+const loads = new Map();
+export function loadImage(u) {
+  let p = loads.get(u);
+  if (p) loads.delete(u);
+  else
+    p = new Promise((r) => {
+      const im = new Image();
+      im.decoding = "async";
+      im.onload = () =>
+        (im.decode ? im.decode() : Promise.resolve())
           .catch(() => {})
-          .then(() => r(true));
-      };
-      i.onerror = () => r(false);
-      i.src = u;
-    }).then((ok) => {
-      // A failed load is not remembered, so a network hiccup is retried later.
-      if (!ok) delete picOk[u];
-      return ok;
-    }))
-  );
+          .then(() => r(im));
+      im.onerror = () => r(null);
+      im.src = u;
+    }).then((im) => {
+      if (!im && loads.get(u) === p) loads.delete(u);
+      return im;
+    });
+  loads.set(u, p);
+  while (loads.size > KEEP) loads.delete(loads.keys().next().value);
+  return p;
 }
 export async function firstPic(ch) {
-  for (const u of ch) if (await loadPic(u)) return u;
+  for (const u of ch) if (await loadImage(u)) return u;
   return null;
 }
 export function upgradePics() {
