@@ -208,10 +208,6 @@
    "alpha_under": 12,
    "light_over": 232,
    "grow_over": 205
-  },
-  "size_ladder": {
-   "_about": "Widths of the smaller copies of the less see-through window panels (drawings.folder_panel, drawings.portfolio_panel: manifest ui.<name>.solid), so a screen downloads and unpacks only what it shows. Pixels, never wider than the drawing itself; 2082/3123/4164 are 2/5, 3/5, 4/5 of 5205, so a 5205 x 3995 drawing keeps its proportion exactly. The page must size a picture by width and height from the manifest, never by naturalWidth of the copy.",
-   "widths": [2082, 3123, 4164]
   }
  }
 }

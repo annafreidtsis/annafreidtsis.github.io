@@ -352,7 +352,7 @@ UI_ABOUT = (
     "desk [{w, h, avif, webp}, ...] of the wide desk layers: like set, the last one the full drawing "
     "(its webp is the light copy); "
     "panel {src, w, h, ya, yb, rect [left, top, right, bottom]}: rows above ya and below yb "
-    "keep their size, rows between stretch; solid [{w, h, src}]; close {src, w, h, ratio}; "
+    "keep their size, rows between stretch; solid [{w, h, src}]: one copy; close {src, w, h, ratio}; "
     "note_buttons [{src, w, h, rect} or null]; clean {src, w, h, box}; "
     "src paths are from the site root. Size every file by w/h here, never by naturalWidth. "
     "Inputs are in data/site.json; site_hash is its hash, made_settings the algorithm version. "
@@ -396,7 +396,6 @@ def site_tasks(site, assets):
         roles, build = site["drawings"], site["build"]
         box = {"alpha_over": build["opaque_box"]["alpha_over"], "scan_size": build["opaque_box"]["scan_size"]}
         alpha_curve = build["panel_alpha"]["curve"]
-        ladder_widths = build["size_ladder"]["widths"]
         pd, pp, nb, cb, bc = (build["phone_desk"], build["phone_panels"], build["note_buttons"],
                               build["close_button"], build["book_clean"])
         tasks = {}
@@ -418,7 +417,7 @@ def site_tasks(site, assets):
                                            too_big=pd["fallback_if_box_over"], fallback=pd[fb]), "drawings." + role)
         band = {k: pp[k] for k in ("max_width", "smooth_scan_width", "smooth_row_diff", "band_min_share",
                                    "band_start", "band_share", "band_top_skip", "band_bottom_skip")}
-        solid = dict(curve=alpha_curve, max_width=build["panel_alpha"]["wide_max_width"], widths=ladder_widths)
+        solid = dict(curve=alpha_curve, max_width=build["panel_alpha"]["wide_max_width"])
         for role in ("folder_panel", "portfolio_panel"):
             add(roles[role], "panel", dict(stage=stage, box=box, band=band, curve=alpha_curve, min_y=0), "drawings." + role)
             add(roles[role], "solid", solid, "drawings." + role)
@@ -771,15 +770,12 @@ def ladder_sizes(w, h, widths, top):
 
 
 def make_solid(name, s, im, alpha, icc, pm, out):
-    """The wide panel with the less see-through alpha (solidUrl), with its ladder."""
+    """The wide panel with the less see-through alpha (solidUrl): one copy, at most max_width wide
+    (the page only ever used that one)."""
     lut = alpha_curve(s["curve"])
-    top = jsround(im.width * min(1.0, s["max_width"] / float(im.width)))
-    copies = []
-    for w, h in ladder_sizes(im.width, im.height, s["widths"], top):
-        rgb, a = unpremul(pm if (w, h) == im.size else pm.resize((w, h), Image.LANCZOS, reducing_gap=3.0))
-        src = write_made(name, "solid-%d.webp" % w, rgb, a.point(lut), icc)
-        copies.append({"w": w, "h": h, "src": src})
-    out["solid"] = copies
+    w, h = ladder_sizes(im.width, im.height, [], jsround(im.width * min(1.0, s["max_width"] / float(im.width))))[-1]
+    rgb, a = unpremul(pm if (w, h) == im.size else pm.resize((w, h), Image.LANCZOS, reducing_gap=3.0))
+    out["solid"] = [{"w": w, "h": h, "src": write_made(name, "solid-%d.webp" % w, rgb, a.point(lut), icc)}]
 
 
 def make_desk(name, s, im, alpha, icc, pm, out):
