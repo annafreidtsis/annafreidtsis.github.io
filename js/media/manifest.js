@@ -43,11 +43,13 @@ MAN.then((m) => {
   MANV = m;
   MAND = true;
 });
-// The manifest entry ui[name] of a site drawing. Takes "assets/<name>" and its
-// light copy "web/assets/<name>.webp"; null for other addresses.
+// The manifest entry ui[name] of a site drawing. Takes "assets/<name>", its
+// light copy "web/assets/<name>.webp" and the files gallery.py made from it
+// "web/assets/made/<name>/..."; null for other addresses.
 export async function uiEntry(u) {
   const m = await MAN,
     x =
+      /^web\/assets\/made\/([^/?#]+)\//.exec(u) ||
       /^web\/assets\/([^/?#]+)\.webp(?:[?#].*)?$/.exec(u) ||
       /^assets\/([^/?#]+)(?:[?#].*)?$/.exec(u);
   return (m && m.ui && x && m.ui[decodeURIComponent(x[1])]) || null;

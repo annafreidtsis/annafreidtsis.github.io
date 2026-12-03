@@ -1,6 +1,5 @@
 // Drawing work done in the browser (moves to tools/gallery.py in stage 3).
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
-import { sleep } from "../core/dom.js?v=5";
 import { IMG_H, IMG_W } from "../ui/desktop.js?v=5";
 import { loadIm, uiSet } from "./asset.js?v=5";
 import { uiEntry } from "./manifest.js?v=5";
@@ -220,166 +219,40 @@ export function cropArt(u, thr, max) {
     uiSet(im, u);
   });
 }
-const cleanCache = {};
-export function cleanedUrl(u) {
-  if (cleanCache[u]) return cleanCache[u];
-  cleanCache[u] = new Promise((resolve) => {
-    const im = new Image();
-    im.onload = () => {
-      try {
-        const sc = Math.min(1, 1800 / im.naturalWidth);
-        const w = Math.round(im.naturalWidth * sc),
-          h = Math.round(im.naturalHeight * sc);
-        const c = document.createElement("canvas");
-        c.width = w;
-        c.height = h;
-        const x = c.getContext("2d", { willReadFrequently: true });
-        x.drawImage(im, 0, 0, w, h);
-        const d = x.getImageData(0, 0, w, h),
-          p = d.data;
-        const light = (i) =>
-          p[i + 3] < 12 || (p[i] > 232 && p[i + 1] > 232 && p[i + 2] > 232);
-        const seen = new Uint8Array(w * h),
-          stack = [];
-        const push = (px, py) => {
-          const k = py * w + px;
-          if (!seen[k] && light(k * 4)) {
-            seen[k] = 1;
-            stack.push(k);
-          }
-        };
-        for (let i = 0; i < w; i++) {
-          push(i, 0);
-          push(i, h - 1);
-        }
-        for (let j = 0; j < h; j++) {
-          push(0, j);
-          push(w - 1, j);
-        }
-        while (stack.length) {
-          const k = stack.pop(),
-            px = k % w,
-            py = (k - px) / w;
-          if (px > 0) push(px - 1, py);
-          if (px < w - 1) push(px + 1, py);
-          if (py > 0) push(px, py - 1);
-          if (py < h - 1) push(px, py + 1);
-        }
-        const grow = new Uint8Array(seen);
-        for (let py = 1; py < h - 1; py++)
-          for (let px = 1; px < w - 1; px++) {
-            const k = py * w + px;
-            if (seen[k]) continue;
-            const i = k * 4;
-            if (
-              (seen[k - 1] || seen[k + 1] || seen[k - w] || seen[k + w]) &&
-              p[i] > 205 &&
-              p[i + 1] > 205 &&
-              p[i + 2] > 205
-            )
-              grow[k] = 1;
-          }
-        for (let k = 0; k < w * h; k++) if (grow[k]) p[k * 4 + 3] = 0;
-        x.putImageData(d, 0, 0);
-        c.toBlob((b) => {
-          resolve(b ? URL.createObjectURL(b) : u);
-          c.width = c.height = 0;
-        }, "image/png");
-      } catch (e) {
-        resolve(u);
-      }
-    };
-    im.onerror = () => resolve(u);
-    uiSet(im, u);
-  });
-  return cleanCache[u];
+// The backing of a "clean" book with the white paper around it made
+// transparent: made by tools/gallery.py (manifest ui[name].clean).
+export async function cleanedUrl(u) {
+  const e = await uiEntry(u);
+  return e && e.clean ? e.clean.src : u;
 }
 const boxCache = {};
 export const boxDone = {};
-function scanBoxOnce(u) {
-  return new Promise((res) => {
-    const im = new Image();
-    im.onload = () => {
-      const W = im.naturalWidth,
-        H = im.naturalHeight;
-      const full = { w: W, h: H, x0: 0, y0: 0, x1: W, y1: H, guess: true };
-      try {
-        const s = Math.min(1, 800 / Math.max(W, H));
-        const w = Math.max(1, Math.round(W * s)),
-          h = Math.max(1, Math.round(H * s));
-        const c = document.createElement("canvas");
-        c.width = w;
-        c.height = h;
-        const x = c.getContext("2d", { willReadFrequently: true });
-        x.drawImage(im, 0, 0, w, h);
-        const p = x.getImageData(0, 0, w, h).data;
-        c.width = c.height = 0;
-        let x0 = w,
-          y0 = h,
-          x1 = -1,
-          y1 = -1;
-        for (let j = 0; j < h; j++)
-          for (let i = 0; i < w; i++) {
-            if (p[(j * w + i) * 4 + 3] > 24) {
-              if (i < x0) x0 = i;
-              if (i > x1) x1 = i;
-              if (j < y0) y0 = j;
-              if (j > y1) y1 = j;
-            }
-          }
-        if (x1 >= 0) {
-          res({
-            w: W,
-            h: H,
-            x0: x0 / s,
-            y0: y0 / s,
-            x1: (x1 + 1) / s,
-            y1: (y1 + 1) / s,
-          });
-          return;
-        }
-      } catch (e) {}
-      res(full);
-    };
-    im.onerror = () => res(null);
-    uiSet(im, u);
-  });
-}
 // The box of the non-transparent pixels of a site drawing, in its own pixels:
 // computed by tools/gallery.py (manifest ui[name].box = [x0, y0, x1, y1]).
 // Not in the manifest (or a fully transparent drawing): null.
 function manBox(u) {
-  return uiEntry(u).then((e) =>
-    e && e.box
+  return uiEntry(u).then((e) => {
+    // The cleaned copy has its own size and box.
+    const c = e && /\/clean\.[a-z]+$/.test(u) ? e.clean : null,
+      b = c ? c.box : e && e.box;
+    return b
       ? {
-          w: e.width,
-          h: e.height,
-          x0: e.box[0],
-          y0: e.box[1],
-          x1: e.box[2],
-          y1: e.box[3],
+          w: c ? c.w : e.width,
+          h: c ? c.h : e.height,
+          x0: b[0],
+          y0: b[1],
+          x1: b[2],
+          y1: b[3],
         }
-      : null,
-  );
+      : null;
+  });
 }
 export function opaqueBox(u) {
   if (!boxCache[u]) {
-    // Pictures made in the page (the cleaned fish backing) are not in the
-    // manifest yet: they are still scanned here.
-    boxCache[u] = /^(?:web\/)?assets\//.test(u)
-      ? manBox(u)
-      : (async () => {
-          let r = null;
-          for (let i = 0; i < 4; i++) {
-            r = await scanBoxOnce(u);
-            if (!r || !r.guess) return r;
-            await sleep(300 * (i + 1));
-          }
-          return r;
-        })();
+    boxCache[u] = manBox(u);
     boxCache[u].then((r) => {
       boxDone[u] = r;
-      // The picture did not load: forget it, so the next call loads it again.
+      // Not known yet (no manifest): forget it, so the next call asks again.
       if (!r) delete boxCache[u];
     });
   }
