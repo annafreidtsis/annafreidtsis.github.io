@@ -335,6 +335,12 @@ MADE_SETTINGS = 5
 PHONE_LADDER = {"card": [780, 1040, 1240, 1560], "icon": [180, 270, 400]}
 PHONE_AVIF = dict(quality=75, speed=4, subsampling="4:4:4", max_threads=1)  # one thread: same bytes everywhere
 PHONE_WEBP = dict(quality=90, method=6, alpha_quality=100, use_sharp_yuv=True)  # for browsers without AVIF
+# The three wide desk layers (notes, icons, dock) in widths for srcset. The page draws a layer
+# at min(99.09vw, 130.29vh) css px: about 1400-1900 on real windows, so 2850-3750 at DPR 2.
+# The top step is the full drawing (its light copy for WebP), so zoom and big screens stay sharp.
+# The layers are big on screen at DPR 1, so AVIF quality is higher than on the phone.
+DESK_LADDER = [1440, 2160, 2880, 3840]
+DESK_AVIF = dict(PHONE_AVIF, quality=85)
 # Written into the manifest next to "ui", so the format is explained where it is read.
 UI_ABOUT = (
     "ui.<name>: one entry per drawing in assets/. box = [x0, y0, x1, y1] of the visible part "
@@ -343,6 +349,8 @@ UI_ABOUT = (
     "phone {rect [left, top, width, height] in stage units, fallback, set, lqip, color}; "
     "lqip = tiny data:image/webp with alpha, color = #rrggbb average of the visible pixels (both sRGB, for the first frame); "
     "set = [{w, h, avif, webp}, ...] narrowest first, the last one at about full size: the cut-out for srcset; "
+    "desk [{w, h, avif, webp}, ...] of the wide desk layers: like set, the last one the full drawing "
+    "(its webp is the light copy); "
     "panel {src, w, h, ya, yb, rect [left, top, right, bottom]}: rows above ya and below yb "
     "keep their size, rows between stretch; solid [{w, h, src}]; close {src, w, h, ratio}; "
     "note_buttons [{src, w, h, rect} or null]; clean {src, w, h, box}; "
@@ -404,6 +412,8 @@ def site_tasks(site, assets):
         add(roles["icons_layer"], "icons", dict(stage=stage, icons=icons, pad=pd["icon_pad"],
                                                 centers={k: build["icon_centers"][k] for k in ("margin", "alpha_over", "max_shift")}),
             "drawings.icons_layer")
+        for role in ("notes_layer", "icons_layer", "dock_layer"):
+            add(roles[role], "desk", {"widths": DESK_LADDER}, "drawings." + role)
         for role, fb in (("notes_layer", "notes_fallback"), ("dock_layer", "dock_fallback")):
             add(roles[role], "phone", dict(stage=stage, box=box, margin=pd["box_margin"],
                                            too_big=pd["fallback_if_box_over"], fallback=pd[fb]), "drawings." + role)
@@ -791,6 +801,32 @@ def make_wide(name, s, im, alpha, icc, pm, out):
     out["wide"] = copies
 
 
+def make_desk(name, s, im, alpha, icc, pm, out):
+    """The wide desk layer in widths for srcset: [{w, h, avif, webp}, ...], narrowest first,
+    the last one at full size. Made from the premultiplied drawing, so edges get no dark rim."""
+    full_webp = ui_path(name) if out.get("webp") else os.path.join(UI_FOLDER, name)
+    opts = {"icc_profile": icc} if icc else {}
+    copies = []
+    for w, h in ladder_sizes(im.width, im.height, s["widths"], im.width):
+        top = (w, h) == im.size
+        rgb, a = unpremul(pm) if alpha is not None and top else (
+            unpremul(pm.resize((w, h), Image.LANCZOS, reducing_gap=3.0)) if alpha is not None
+            else (im if top else im.resize((w, h), Image.LANCZOS, reducing_gap=3.0), None))
+        whole = rgb.convert("RGB").copy()
+        if a is not None:
+            whole.putalpha(a)
+        item = {"w": w, "h": h}
+        for fmt, ext, enc in (("AVIF", "avif", DESK_AVIF), ("WEBP", "webp", PHONE_WEBP)):
+            if ext == "webp" and top:
+                item[ext] = full_webp.replace(os.sep, "/")  # the light copy is already there
+                continue
+            data = io.BytesIO()
+            whole.save(data, fmt, **dict(enc, **opts))
+            item[ext] = write_made(name, "desk-%d.%s" % (w, ext), None, None, None, data=data.getvalue())
+        copies.append(item)
+    out["desk"] = copies
+
+
 def make_close(name, s, im, alpha, icc, pm, out):
     """The close cross (cropArt): cut to its opaque part, at most max_size pixels."""
     b = visible_box(alpha, s["alpha_over"], im.width, im.height, s["scan_size"])
@@ -880,7 +916,8 @@ def make_clean(name, s, im, alpha, icc, pm, out, srgb_pm):
 
 
 MAKERS = [("box", None), ("icons", make_icons), ("phone", make_phone), ("panel", make_panel), ("solid", make_solid),
-          ("close", make_close), ("note_buttons", make_note_buttons), ("clean", make_clean), ("wide", make_wide)]
+          ("close", make_close), ("note_buttons", make_note_buttons), ("clean", make_clean), ("wide", make_wide),
+          ("desk", make_desk)]
 NEEDS_SRGB = {"panel", "note_buttons", "clean"}
 
 
@@ -1190,7 +1227,7 @@ def main():
         workers = max(1, min(args.jobs, len(ui_jobs)))
         print("Building light copies and made files of %d drawing(s) with %d worker(s)" % (len(ui_jobs), workers))
         # The busiest drawings first, so that they do not end up alone at the end.
-        ui_jobs.sort(key=lambda j: (-len(j[3]) - ("wide" in j[3]) * 3, j[0]))
+        ui_jobs.sort(key=lambda j: (-len(j[3]) - ("wide" in j[3]) * 3 - ("desk" in j[3]) * 6, j[0]))
         errors = []
         with concurrent.futures.ProcessPoolExecutor(max_workers=workers) as pool:
             for name, entry, warning, error in pool.map(build_ui, ui_jobs):
