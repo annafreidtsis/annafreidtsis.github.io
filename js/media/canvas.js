@@ -1,60 +1,17 @@
 // Drawing work done in the browser (moves to tools/gallery.py in stage 3).
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
 import { IMG_H, IMG_W } from "../ui/desktop.js?v=5";
-import { loadIm, uiSet } from "./asset.js?v=5";
+import { loadIm } from "./asset.js?v=5";
 import { uiEntry } from "./manifest.js?v=5";
 import { NOTES_ART_URL } from "../ui/notes.js?v=5";
 
-const PANEL_ALPHA = [
-  [0, 0],
-  [79, 204],
-  [134, 230],
-  [255, 255],
-];
-const ALPHA_LUT = (() => {
-  const t = new Uint8ClampedArray(256);
-  for (let k = 1; k < PANEL_ALPHA.length; k++) {
-    const [a0, b0] = PANEL_ALPHA[k - 1],
-      [a1, b1] = PANEL_ALPHA[k];
-    for (let a = a0; a <= a1; a++)
-      t[a] = Math.round(b0 + ((b1 - b0) * (a - a0)) / (a1 - a0));
-  }
-  return t;
-})();
-function solidify(c) {
-  const x = c.getContext("2d", { willReadFrequently: true }),
-    d = x.getImageData(0, 0, c.width, c.height),
-    p = d.data;
-  for (let i = 3; i < p.length; i += 4) p[i] = ALPHA_LUT[p[i]];
-  x.putImageData(d, 0, 0);
-}
-const solidCache = {};
-export function solidUrl(u) {
-  if (!solidCache[u])
-    solidCache[u] = new Promise((resolve) => {
-      const im = new Image();
-      im.onload = () => {
-        try {
-          const sc = Math.min(1, 2400 / im.naturalWidth),
-            c = document.createElement("canvas");
-          c.width = Math.round(im.naturalWidth * sc);
-          c.height = Math.round(im.naturalHeight * sc);
-          const x = c.getContext("2d", { willReadFrequently: true });
-          x.imageSmoothingQuality = "high";
-          x.drawImage(im, 0, 0, c.width, c.height);
-          solidify(c);
-          c.toBlob((b) => {
-            resolve(b ? URL.createObjectURL(b) : u);
-            c.width = c.height = 0;
-          }, "image/png");
-        } catch (e) {
-          resolve(u);
-        }
-      };
-      im.onerror = () => resolve(u);
-      uiSet(im, u);
-    });
-  return solidCache[u];
+// A window panel with its inside made opaque, 2400 px wide: made by
+// tools/gallery.py (manifest ui[name].solid, the copy used to be drawn here).
+export async function solidUrl(u) {
+  const e = await uiEntry(u),
+    l = (e && e.solid) || [];
+  const c = l.find((x) => x.w === 2400) || l[l.length - 1];
+  return c ? c.src : u;
 }
 const ARTS = {};
 export function getArt(url, minStageY) {
@@ -164,60 +121,12 @@ export function drawPanel(cv, art, pw, ph) {
     botH,
   );
 }
-export function cropArt(u, thr, max) {
-  return new Promise((res) => {
-    const im = new Image();
-    im.onload = () => {
-      try {
-        const W = im.naturalWidth,
-          H = im.naturalHeight,
-          s = Math.min(1, 800 / Math.max(W, H)),
-          w = Math.max(1, Math.round(W * s)),
-          h = Math.max(1, Math.round(H * s)),
-          c = document.createElement("canvas");
-        c.width = w;
-        c.height = h;
-        let x = c.getContext("2d", { willReadFrequently: true });
-        x.drawImage(im, 0, 0, w, h);
-        const p = x.getImageData(0, 0, w, h).data;
-        let x0 = w,
-          y0 = h,
-          x1 = -1,
-          y1 = -1;
-        for (let j = 0; j < h; j++)
-          for (let i = 0; i < w; i++) {
-            if (p[(j * w + i) * 4 + 3] > thr) {
-              if (i < x0) x0 = i;
-              if (i > x1) x1 = i;
-              if (j < y0) y0 = j;
-              if (j > y1) y1 = j;
-            }
-          }
-        if (x1 < 0) {
-          res(null);
-          return;
-        }
-        const bx = x0 / s,
-          by = y0 / s,
-          bw = (x1 + 1 - x0) / s,
-          bh = (y1 + 1 - y0) / s,
-          k = Math.min(1, max / Math.max(bw, bh));
-        c.width = Math.max(1, Math.round(bw * k));
-        c.height = Math.max(1, Math.round(bh * k));
-        x = c.getContext("2d");
-        x.imageSmoothingQuality = "high";
-        x.drawImage(im, bx, by, bw, bh, 0, 0, c.width, c.height);
-        c.toBlob((b) => {
-          res(b ? { url: URL.createObjectURL(b), ratio: bw / bh } : null);
-          c.width = c.height = 0;
-        }, "image/png");
-      } catch (e) {
-        res(null);
-      }
-    };
-    im.onerror = () => res(null);
-    uiSet(im, u);
-  });
+// The close button drawing cropped to its opaque box: made by
+// tools/gallery.py (manifest ui[name].close). thr and max are its settings
+// there; they stay in the call for the reader.
+export async function cropArt(u, thr, max) {
+  const e = await uiEntry(u);
+  return e && e.close ? { url: e.close.src, ratio: e.close.ratio } : null;
 }
 // The backing of a "clean" book with the white paper around it made
 // transparent: made by tools/gallery.py (manifest ui[name].clean).
