@@ -2,7 +2,8 @@
 // - "site": the page part of data/site.json (no build.*, no _about) as <script type="application/json" id="site">,
 //   read by js/core/data.js while the modules load, so the page never waits for it;
 // - the desk icons, their labels, the phone desk tiles, the notes card, the dock and the language card as plain markup
-//   with the English words, so they show before any script runs (the scripts only find them and translate).
+//   with the English words, so they show before any script runs (the scripts only find them and translate);
+// - the empty folder windows.
 // The same input always gives the same output. The GitHub Action runs it after every change of data/.
 // Run after changing data/site.json or data/texts.json:  node tools/page-markup.mjs
 // Check that index.html is up to date:                   node tools/page-markup.mjs --check
@@ -145,6 +146,16 @@ html = html.replace(
     `--lcx:${+((lw.card[0] + lw.card[2] / 2) / IMG_W).toFixed(4)};--lcy:${+((lw.card[1] + lw.card[3] / 2) / IMG_W).toFixed(4)}"`,
 );
 block("phone", cells);
+// The folder windows, one for each item of kind "folder"; the scripts fill them.
+block(
+  "folders",
+  site.items.list
+    .filter((it) => it.kind === "folder")
+    .map(
+      (it) =>
+        `<div class="window fwin" id="${it.id}"><img class="art folderart"><div class="wintitle"></div><div class="folder-content" id="${it.id}Content"></div></div>`,
+    ),
+);
 // The phone desk sizes for css/site.css (--home-*), on #mhome.
 const home = site.phone.home;
 const homeVars = [

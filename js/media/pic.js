@@ -2,7 +2,7 @@
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
 import { $ } from "../core/dom.js?v=5";
 import { current } from "../ui/window.js?v=5";
-import { folders } from "../ui/folder.js?v=5";
+import { isFolder } from "../ui/folder.js?v=5";
 import { DPR_MAX } from "./manifest.js?v=5";
 import { pdfW } from "../ui/portfolio.js?v=5";
 import { bookPages, bookPick, bookSrc, busy, loadImg, preloadNeighbours, state } from "../ui/book.js?v=5";
@@ -103,7 +103,7 @@ export function upgradePics() {
           bookSrc(u);
       });
   }
-  if (current && folders.hasOwnProperty(current))
+  if (current && isFolder(current))
     $(current + "Content")
       .querySelectorAll(".gph>img")
       .forEach((im) => {

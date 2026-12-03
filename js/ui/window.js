@@ -3,7 +3,7 @@
 import { $ } from "../core/dom.js?v=5";
 import { later, runLater } from "../core/later.js?v=5";
 import { hideLight, layoutLight, stepLight } from "./lightbox.js?v=5";
-import { folders, renderFolder } from "./folder.js?v=5";
+import { isFolder, renderFolder } from "./folder.js?v=5";
 import { firstOf, variants } from "../media/manifest.js?v=5";
 import { isMob, layoutMWindow, viewSize } from "../layout/mode.js?v=5";
 import { PANEL_BOX, PF_EXTRA, layoutPortfolio, renderPortfolio } from "./portfolio.js?v=5";
@@ -128,7 +128,7 @@ function openWin(id, bk) {
     renderPortfolio();
     layoutPortfolio();
   }
-  if (folders.hasOwnProperty(id)) renderFolder(id);
+  if (isFolder(id)) renderFolder(id);
   if (isMob()) layoutMWindow(id);
   layoutClose();
 }
@@ -271,6 +271,6 @@ on("lang", ({ changed }) => {
     if (x) x.textContent = t("t_" + w.id).replace("\n", " ");
   });
   if (!changed) return;
-  if (current && folders.hasOwnProperty(current)) renderFolder(current);
+  if (current && isFolder(current)) renderFolder(current);
   if (current === "book") openBook(curBookKey);
 });

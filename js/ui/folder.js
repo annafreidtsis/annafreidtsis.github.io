@@ -1,22 +1,21 @@
 // Folder windows with their pictures.
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
 import { $ } from "../core/dom.js?v=5";
+import { SITE } from "../core/data.js?v=5";
 import { t } from "../core/i18n.js?v=5";
 import { showLight } from "./lightbox.js?v=5";
 import { MEDIA_RE, manDir, manItem } from "../media/manifest.js?v=5";
 import { phStyle, setPic } from "../media/pic.js?v=5";
 import { YOUTUBE, YT_SVG, ytFor } from "../media/video.js?v=5";
 
-export const folders = {
-  ideas: [],
-  vectors: [],
-  brands: [],
-  sketches: [],
-  characters: [],
-  personal: [],
-  photos: [],
-  video: [],
-};
+// The picture folders: the items of data/site.json with kind "folder", by id.
+const FOLDER_DIRS = Object.fromEntries(
+  SITE.items.list
+    .filter((it) => it.kind === "folder")
+    .map((it) => [it.id, it.dir]),
+);
+export const isFolder = (id) =>
+  Object.prototype.hasOwnProperty.call(FOLDER_DIRS, id);
 const GAL_STRETCH = 1.6;
 function manTile(item, io) {
   const el = document.createElement("div");
@@ -40,23 +39,13 @@ function manTile(item, io) {
   else requestAnimationFrame(el._pic);
   return el;
 }
-const FOLDER_DIRS = {
-  photos: { dir: "photos", word: "photo" },
-  ideas: { dir: "illustrationes", word: "illustration" },
-  vectors: { dir: "vector-illustrations", word: "vector" },
-  sketches: { dir: "sketches", word: "sketch" },
-  characters: { dir: "characters", word: "character" },
-  brands: { dir: "book-ideas", word: "book-idea" },
-  personal: { dir: "personal", word: "personal" },
-  video: { dir: "video", word: "video" },
-};
 const repoCache = {};
 function repoImages(id) {
   if (!repoCache[id])
     repoCache[id] = (async () => {
-      const cfg = FOLDER_DIRS[id];
-      if (!cfg) return [];
-      const md = await manDir(cfg.dir, cfg.word);
+      const dir = FOLDER_DIRS[id];
+      if (!dir) return [];
+      const md = await manDir(dir);
       if (md) {
         const out = md.list
             .filter((e) => MEDIA_RE.test(e.name))

@@ -52,14 +52,10 @@ export async function uiEntry(u) {
       /^assets\/([^/?#]+)(?:[?#].*)?$/.exec(u);
   return (m && m.ui && x && m.ui[decodeURIComponent(x[1])]) || null;
 }
-export async function manDir(dir, word) {
+export async function manDir(dir) {
   const m = await MAN;
-  if (!m) return null;
-  const d = m.folders[dir]
-    ? dir
-    : word &&
-      Object.keys(m.folders).find((k) => k.toLowerCase().includes(word));
-  return d ? { dir: d, list: m.folders[d], avif: m.avif } : null;
+  if (!m || !m.folders[dir]) return null;
+  return { dir, list: m.folders[dir], avif: m.avif };
 }
 export function manItem(d, e, av, th) {
   const u = encodeURIComponent(d) + "/" + encodeURIComponent(e.name),
