@@ -1,29 +1,82 @@
-// Checks that data/site.json holds the same numbers as the page (index.html) today.
-//   node tools/made-check/check-site-json.mjs
-// Named constants are evaluated from the page; numbers written inside the canvas functions
-// are found as the exact piece of code that uses them. Prints one line per check; exit 1 on a mismatch.
-import { readFileSync } from "node:fs";
+// Checks that data/site.json holds the same numbers as the page code today.
+//   node tools/made-check/check-site-json.mjs [git revision]
+// Reads index.html, css/** and js/** of the work tree (or of the revision). The code is
+// first brought to one plain form (no spaces, double quotes, no trailing commas, "0.5"
+// for ".5", "x=>" for "(x)=>"), so the check works on the old one-line script and on the
+// prettier-formatted modules alike. Named constants are evaluated from the code; numbers
+// written inside the functions are found as the exact piece of code that uses them.
+// Prints one line per check; exit 1 on a mismatch.
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import vm from "node:vm";
 
 const root = new URL("../../", import.meta.url);
-const html = readFileSync(new URL("index.html", root), "utf8");
-const site = JSON.parse(readFileSync(new URL("data/site.json", root), "utf8"));
+const rev = process.argv[2];
+const git = (...a) => execFileSync("git", a, { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 });
+function walk(dir) {
+  let out = [];
+  let names = [];
+  try { names = readdirSync(new URL(dir, root)); } catch { return out; }
+  for (const n of names.sort()) {
+    const rel = dir + "/" + n;
+    if (statSync(new URL(rel, root)).isDirectory()) out = out.concat(walk(rel));
+    else if (/\.(js|mjs|css)$/.test(n)) out.push(rel);
+  }
+  return out;
+}
+const files = rev
+  ? git("ls-tree", "-r", "--name-only", rev, "--", "index.html", "js", "css").split("\n").filter(f => f === "index.html" || /\.(js|mjs|css)$/.test(f))
+  : ["index.html", ...walk("js"), ...walk("css")];
+const read = f => (rev ? git("show", rev + ":" + f) : readFileSync(new URL(f, root), "utf8"));
+const plain = t => t
+  .replace(/\s+/g, m => " ")
+  .replace(/ (?![\w$])|(?<![\w$]) /g, "")
+  .replace(/'/g, '"')
+  .replace(/,([\]})])/g, "$1")
+  .replace(/(?<![\w$.])\.(\d)/g, "0.$1")
+  .replace(/\(([\w$]+)\)=>/g, "$1=>")
+  .replace(/;}/g, "}");
+// One plain text per file, joined with a marker no piece of code can contain.
+const html = files.map(f => plain(read(f))).join("\u0000");
+// data/site.json of the revision, or of the work tree if the revision has none yet.
+let siteText;
+try { siteText = rev ? git("show", rev + ":data/site.json") : null; } catch { siteText = null; }
+const site = JSON.parse(siteText || readFileSync(new URL("data/site.json", root), "utf8"));
 let bad = 0;
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 function check(what, ok, detail) {
   console.log((ok ? "ok    " : "DIFF  ") + what + (ok ? "" : "  " + detail));
   if (!ok) bad++;
 }
-// Constants: take "const NAME=...;" from the page and evaluate it.
-function konst(names) {
-  const re = new RegExp("(?:const|let) " + names[0] + "=[^\\n]*?;(?=\\s*(?:const|let|function|async|\\n|$))");
-  const m = html.match(re);
-  if (!m) throw new Error("not found: " + names[0]);
-  const ctx = {};
-  vm.runInNewContext(m[0].replace(/^(const|let) /, "var ") + ";this.out={" + names.join(",") + "}", ctx);
-  return ctx.out;
+// Constants: find the declaration "const NAME=..." (it may also declare other names),
+// cut it at its own ";" and evaluate it. Each name is looked for on its own.
+function statement(name) {
+  const m = new RegExp("(?:const|let|var) (?:[\\w$]+=[^;\\u0000]*?,)*?" + name + "=").exec(html);
+  if (!m) throw new Error("not found: " + name);
+  let depth = 0, q = null, i = m.index;
+  for (; i < html.length; i++) {
+    const c = html[i];
+    if (q) { if (c === "\\") i++; else if (c === q) q = null; continue; }
+    if (c === '"' || c === "`") q = c;
+    else if ("([{".includes(c)) depth++;
+    else if (")]}".includes(c)) depth--;
+    else if ((c === ";" || c === "\u0000") && depth === 0) break;
+  }
+  return html.slice(m.index, i).replace(/^(const|let|var) /, "var ");
 }
-const code = (what, piece) => check(what, html.split(piece).length === 2, "code not found once: " + piece);
+function konst(names) {
+  const out = {};
+  for (const n of names) {
+    const ctx = {};
+    vm.runInNewContext(statement(n) + ";this.v=" + n, ctx);
+    out[n] = ctx.v;
+  }
+  return out;
+}
+// Pieces of code are matched without brackets "(" ")", which prettier adds or drops.
+const bare = t => t.replace(/[()]/g, "");
+const bareHtml = bare(html);
+const code = (what, piece) => check(what, bareHtml.split(bare(plain(piece))).length === 2, "code not found once: " + plain(piece));
 
 const { IMG_W, IMG_H } = konst(["IMG_W", "IMG_H"]);
 check("stage.width / height = IMG_W / IMG_H", same([site.stage.width, site.stage.height], [IMG_W, IMG_H]), [IMG_W, IMG_H]);
@@ -73,8 +126,9 @@ code("drawings.portfolio_panel", `portfolioBg:['assets/${d.portfolio_panel}'`);
 code("drawings.notes_panel", `const NOTES_ART_URL='assets/${d.notes_panel}';`);
 code("drawings.close", `firstOf(variants('${d.close.replace(/\.png$/, "")}'))`);
 code("drawings.arrow", `async function sizeArrows(prev,next,W){const A=await opaqueBox('assets/${d.arrow}');`);
-code("books.monkey backing.pages / spine", `bgPages:['assets/${S.books.monkey.backing.pages}'],bgBack:['assets/book-bg-back.png'],spine:['assets/${S.books.monkey.spine}']`);
+code("books.monkey backing.pages / spine", `bgPages:['assets/${S.books.monkey.backing.pages}'],bgBack:`);
+code("books.monkey spine", `spine:['assets/${S.books.monkey.spine}'],coverFront:`);
 code("books.fish clean / backing.pages / spine", `clean:${S.books.fish.clean},bgCover:variants('fish-bg-cover'),bgPages:variants('${S.books.fish.backing.pages.replace(/\.png$/, "")}'`);
 code("books.fish spine", `spine:variants('${S.books.fish.spine.replace(/\.png$/, "")}')`);
-console.log(bad ? `${bad} difference(s)` : "data/site.json matches index.html");
+console.log(bad ? `${bad} difference(s)` : "data/site.json matches the page code" + (rev ? " at " + rev : ""));
 process.exit(bad ? 1 : 0);
