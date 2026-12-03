@@ -1,4 +1,4 @@
-// Writes the generated parts of index.html from data/site.json and data/texts.json:
+// Writes the generated parts of index.html from data/site.json, data/texts.json and web/manifest.json:
 // - "site": the page part of data/site.json (no build.*, no _about) as <script type="application/json" id="site">,
 //   read by js/core/data.js while the modules load, so the page never waits for it;
 // - the desk icons, their labels, the phone desk tiles, the notes card, the dock and the language card as plain markup
@@ -47,9 +47,16 @@ const esc = (s) =>
 const book = (ic) => (ic.book ? ` data-book="${ic.book}"` : "");
 
 // Same numbers as buildIcons in js/ui/desktop.js.
+// The centre of each drawn icon from web/manifest.json (made by tools/gallery.py), the same rule as
+// centerIcons in js/ui/desktop.js, so the labels do not move when the scripts start.
+const iconCx = JSON.parse(read("web/manifest.json")).ui["4494.png"]?.icons || {};
+const cxOf = (ic) => {
+  const c = iconCx[ic.key]?.cx;
+  return c != null && Math.abs(c - (ic.x + ic.w / 2)) < 35 ? c : ic.x + ic.w / 2;
+};
 const icons = ICONS.map((ic) => {
   const box = `left:${(ic.x / IMG_W) * 100}%;top:${(ic.y / IMG_H) * 100}%;width:${(ic.w / IMG_W) * 100}%;height:${(ic.h / IMG_H) * 100}%`;
-  const at = `left:${((ic.x + ic.w / 2) / IMG_W) * 100}%;top:${((ic.y + ic.h + 4 + (ic.ly || 0)) / IMG_H) * 100}%`;
+  const at = `left:${(cxOf(ic) / IMG_W) * 100}%;top:${((ic.y + ic.h + 4 + (ic.ly || 0)) / IMG_H) * 100}%`;
   const s = label(ic.key);
   return `<button class="hotspot" data-open="${ic.open}"${book(ic)} style="${box}" title="${esc(s.replace("\n", " "))}"></button><div class="iconlabel" style="${at}">${esc(s)}</div>`;
 });
