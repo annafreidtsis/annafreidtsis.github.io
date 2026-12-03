@@ -2,7 +2,8 @@
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
 import { $, DEBUG } from "../core/dom.js?v=5";
 import { LANG, t } from "../core/i18n.js?v=5";
-import { MANV, REPICK, assetNames, firstOf, has, manDir, manItem, variants } from "../media/manifest.js?v=5";
+import { MANV, REPICK, firstOf, manDir, manItem } from "../media/manifest.js?v=5";
+import { SITE } from "../core/data.js?v=5";
 import { XGAP, closeAll, current, fitCard, layoutClose } from "./window.js?v=5";
 import { uiCopy, uiSet } from "../media/asset.js?v=5";
 import { isMob, viewSize } from "../layout/mode.js?v=5";
@@ -11,36 +12,19 @@ import { boxDone, cleanedUrl, opaqueBox } from "../media/canvas.js?v=5";
 import { ARROW_EDGE, BOOK_FILL, arrowIW, sizeArrows } from "./arrows.js?v=5";
 import { dprNow, loadImage, phStyle, picChain } from "../media/pic.js?v=5";
 
-const MATCH = {
-  bgCover: (n) => has(n, "fish", "bg", "cover"),
-  bgPages: (n) => has(n, "fish") && /page/.test(n),
-  bgBack: (n) => has(n, "fish", "bg", "back"),
-  spine: (n) => has(n, "fish", "spine"),
-  coverFront: (n) =>
-    has(n, "fish", "cover") && !n.includes("bg") && /front/.test(n),
-  coverBack: (n) =>
-    has(n, "fish", "cover") && !n.includes("bg") && /back/.test(n),
-  tap: (n) => /tap/.test(n) && /hint/.test(n),
-};
-const langOk = (n) => {
-  const m = n.replace(/\.[^.]+$/, "").match(/[-_](ru|en|es)$/);
-  return !m || m[1] === LANG;
-};
 const TAPHINT = { dx: 0, dy: 0.08, w: 0.42 };
 const FLIP_MS = 1150;
 const FLIP_SOFT = 17;
 const FLIP_STRIPS = 110;
-function manBook(md, first, hint) {
+function manBook(md, first) {
   const pg = {},
     ok = (e) => !e.video && /\.(png|jpe?g|webp)$/i.test(e.name);
   md.list.forEach((e) => {
     const x = /^(\d{1,3})\.[^.]+$/.exec(e.name);
     if (x && ok(e) && !pg[+x[1]]) pg[+x[1]] = e;
   });
-  const s = first === "auto" ? [0, 1, 2, 3, 4, 5, 6].find((i) => pg[i]) : first;
-  let out = [];
-  if (s !== undefined) for (let i = s; pg[i]; i++) out.push(pg[i]);
-  if (!out.length && hint) out = md.list.filter(ok);
+  const out = [];
+  for (let i = first; pg[i]; i++) out.push(pg[i]);
   return out.map((e) => manItem(md.dir, e, md.avif));
 }
 export function bookPick() {
@@ -71,84 +55,30 @@ export function bookSrc(u) {
   phStyle(im, it || {}, "100% 100%");
   im.src = u;
 }
-const BOOKS = {
-  monkey: {
-    dir: "book",
-    first: 3,
-    bgCover: [],
-    bgPages: ["assets/book-bg-pages.png"],
-    bgBack: [],
-    spine: ["assets/book-spine-shadow.png"],
-    coverFront: ["assets/cover-front.png", "assets/cover-front.jpg"],
-    coverBack: ["assets/cover-back.png", "assets/cover-back.jpg"],
-    geo: {
-      px: 0.514,
-      py: 0.52,
-      pageH: 0.578,
-      pageMaxW: 0.6815,
-      cx: 0.519,
-      cy: 0.5195,
-      backingH: 0.6315,
-      bg: [0.15, 0.2036, 0.8875, 0.8371],
-    },
-  },
-  fish: {
-    dir: "book-fish",
-    first: "auto",
-    hintName: "fish",
-    clean: true,
-    bgCover: variants("fish-bg-cover"),
-    bgPages: variants(
-      "fish-bg-pages",
-      "fish-bg-page",
-      "fish-pages-bg",
-      "fish-page-bg",
-    ),
-    bgBack: variants("fish-bg-back"),
-    spine: variants("fish-spine-shadow"),
-    coverFront: variants("fish-cover-front"),
-    coverBack: variants("fish-cover-back"),
-    geo: {
-      px: 0.5125,
-      py: 0.5231,
-      pageH: 0.5684,
-      pageMaxW: 0.869,
-      cx: 0.513,
-      cy: 0.5234,
-      backingH: 0.604,
-      bg: [0.06, 0.2214, 0.9675, 0.8271],
-    },
-  },
-};
-function getBook(key) {
-  const l = LANG;
-  if (key === "fish") {
-    const b = BOOKS.fish;
-    return {
-      ...b,
-      coverFront: [
-        ...variants("fish-cover-front-" + l),
-        ...variants("fish-cover-front"),
-      ],
-      coverBack: [
-        ...variants("fish-cover-back-" + l),
-        ...variants("fish-cover-back"),
-      ],
-    };
-  }
-  const b = BOOKS.monkey,
-    ml = l === "en" ? "es" : l,
-    ru = ml === "ru";
+// A book of data/site.json books in one language. A value there is a file
+// name of assets/ or {ru, en, es} of them; here they become addresses.
+const inLang = (v, l) => (v && typeof v === "object" && !v.dir ? v[l] : v);
+const asset = (n) => (n ? ["assets/" + n] : []);
+function bookConfig(key, l) {
+  const b = SITE.books[key],
+    p = inLang(b.pages, l),
+    one = (v) => asset(inLang(v, l));
   return {
-    ...b,
-    dir: ru ? "book" : "book-" + ml,
-    first: ru ? 3 : "auto",
-    alt: ru ? null : { dir: "book", first: 3 },
-    coverFront: [...variants("cover-front-" + ml), ...variants("cover-front")],
-    coverBack: [...variants("cover-back-" + ml), ...variants("cover-back")],
+    dir: p.dir,
+    first: p.first,
+    alt: p.fallback || null,
+    clean: !!b.clean,
+    cls: b.class || "",
+    bgCover: one(b.backing.cover),
+    bgPages: one(b.backing.pages),
+    bgBack: one(b.backing.back),
+    spine: one(b.spine),
+    coverFront: one(b.covers.front),
+    coverBack: one(b.covers.back),
+    geo: b.geo,
   };
 }
-let CUR = getBook("monkey");
+let CUR = bookConfig("monkey", LANG);
 export let curBookKey = "monkey";
 const BOOKIMGS = [
   "bgCover",
@@ -169,8 +99,8 @@ BOOKIMGS.forEach((id) => {
   });
 });
 const firstCache = {};
-async function setFirst(img, list, name, matchKey, clean, token) {
-  const ck = list.join("|") + "|" + (matchKey || "") + "|" + (clean ? 1 : 0);
+async function setFirst(img, list, name, clean, token) {
+  const ck = list.join("|") + "|" + (clean ? 1 : 0);
   let src = firstCache[ck];
   const put = () => {
     if (token && token !== loadToken) return;
@@ -187,15 +117,7 @@ async function setFirst(img, list, name, matchKey, clean, token) {
     put();
     return src;
   }
-  let u = await firstOf(list);
-  if (!u && matchKey) {
-    const names = await assetNames();
-    const hits = names.filter(
-      (n) => MATCH[matchKey](n.toLowerCase()) && langOk(n.toLowerCase()),
-    );
-    // The names come from the manifest: the first match exists.
-    if (hits.length) u = "assets/" + encodeURIComponent(hits[0]);
-  }
+  const u = await firstOf(list);
   if (u) {
     src = clean ? await cleanedUrl(u) : u;
     console.log(name, "->", u);
@@ -224,9 +146,9 @@ let loadToken = 0;
 export let busy = false;
 let flipRaf = 0;
 let flipTimer = 0;
-async function loadBookFrom(dir, first, hint) {
+async function loadBookFrom(dir, first) {
   const md = await manDir(dir);
-  return md ? manBook(md, first, hint) : [];
+  return md ? manBook(md, first) : [];
 }
 const pageCache = {};
 async function loadBook(token) {
@@ -241,9 +163,9 @@ async function loadBook(token) {
     }
     return;
   }
-  let list = await loadBookFrom(CUR.dir, CUR.first, CUR.hintName);
+  let list = await loadBookFrom(CUR.dir, CUR.first);
   if (!list.length && CUR.alt && token === loadToken)
-    list = await loadBookFrom(CUR.alt.dir, CUR.alt.first, null);
+    list = await loadBookFrom(CUR.alt.dir, CUR.alt.first);
   if (token !== loadToken) return;
   if (list.length) {
     bookItems = list;
@@ -309,7 +231,7 @@ function layoutBookBox() {
     my = x.offsetHeight + XGAP * xw + Math.max(4, 0.12 * xw),
     P0 = $("pstage").clientWidth,
     e = ARROW_EDGE * P0,
-    A = boxDone["assets/arrow-right.png"],
+    A = boxDone["assets/" + SITE.drawings.arrow],
     aw = A ? (arrowIW(A, P0) * (A.x1 - A.x0)) / A.w : 0;
   let Smax = Infinity;
   [K.front, K.mid].forEach((k) => {
@@ -699,10 +621,10 @@ const imgReady = (im) =>
     : Promise.resolve();
 export async function openBook(key) {
   clearFlip();
-  key = BOOKS[key] ? key : "monkey";
+  key = SITE.books[key] ? key : "monkey";
   curBookKey = key;
-  CUR = getBook(key);
-  $("book").classList.toggle("monkeybook", key !== "fish");
+  CUR = bookConfig(key, LANG);
+  $("book").classList.toggle("monkeybook", CUR.cls === "monkeybook");
   state = 0;
   bookPages = [];
   bookOrig = {};
@@ -728,9 +650,8 @@ export async function openBook(key) {
   $("bookStage").classList.remove("fade");
   layoutClose();
   $("bookCount").textContent = t("book_load");
-  const hn = CUR.hintName,
-    cl = !!CUR.clean,
-    set = (id, list, name, mk, c) => setFirst($(id), list, name, mk, c, token);
+  const cl = CUR.clean,
+    set = (id, list, name, c) => setFirst($(id), list, name, c, token);
   let go;
   const gate = new Promise((r) => {
     go = r;
@@ -739,10 +660,10 @@ export async function openBook(key) {
   spreadReady = gate
     .then(() =>
       Promise.all([
-        set("bgPages", CUR.bgPages, "backing: pages", hn && "bgPages", cl),
-        set("bgBack", CUR.bgBack, "backing: back", hn && "bgBack", cl),
-        set("spineShadow", CUR.spine, "spine shadow", hn && "spine", false),
-        set("coverBack", CUR.coverBack, "back cover", hn && "coverBack", false),
+        set("bgPages", CUR.bgPages, "backing: pages", cl),
+        set("bgBack", CUR.bgBack, "backing: back", cl),
+        set("spineShadow", CUR.spine, "spine shadow", false),
+        set("coverBack", CUR.coverBack, "back cover", false),
       ]),
     )
     .then(() => {
@@ -756,15 +677,15 @@ export async function openBook(key) {
       ]);
     });
   await Promise.all([
-    set("bgCover", CUR.bgCover, "backing: cover", hn && "bgCover", cl),
-    set("coverFront", CUR.coverFront, "front cover", hn && "coverFront", false),
-    set("tapHint", variants("tap-hint"), "tap hint", "tap", false),
+    set("bgCover", CUR.bgCover, "backing: cover", cl),
+    set("coverFront", CUR.coverFront, "front cover", false),
+    set("tapHint", asset(SITE.drawings.tap_hint), "tap hint", false),
   ]);
   if (token !== loadToken || current !== "book") return;
   await Promise.all([
     imgReady($("coverFront")),
     imgReady($("bgCover")),
-    opaqueBox("assets/arrow-right.png"),
+    opaqueBox("assets/" + SITE.drawings.arrow),
   ]);
   if (token !== loadToken || current !== "book") return;
   go();

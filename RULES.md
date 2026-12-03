@@ -90,9 +90,9 @@ Corrected: the rule read as if 127% were the final size; since (31) and (32) lay
 
 ## (14)
 
-BOOKS BY LANGUAGE (function getBook in the script). Monkey book: only Russian and Spanish exist. ru = folder book/ (as before) + assets/cover-front-ru; es = folder book-es/ + assets/cover-front-es; back covers cover-back-xx the same way. WHEN THE SITE LANGUAGE IS ENGLISH THE MONKEY BOOK OPENS IN SPANISH (book-es/ and the es covers). If the pages of book-es/ are not uploaded yet, the Russian pages (book/) are shown. Fish book: the pages are the same for all languages (folder book-fish/), only the covers change: assets/fish-cover-front-xx and fish-cover-back-xx (xx = ru, en, es). Old file names without the language ending (cover-front, fish-cover-front, fish-cover-back) are still used as a fallback. Changing the language while a book is open reloads that book.
+BOOKS BY LANGUAGE (section books of data/site.json). Monkey book: only Russian and Spanish exist. ru = folder book/ from page 03 + assets/cover-front.png; es = folder book-es/ from page 01 + assets/cover-front-es.jpg; the back cover is cover-back.png for all. WHEN THE SITE LANGUAGE IS ENGLISH THE MONKEY BOOK OPENS IN SPANISH (book-es/ and the es cover). If the pages of book-es/ are not uploaded yet, the Russian pages (book/) are shown (fallback). Fish book: the pages are the same for all languages (folder book-fish/ from 01), only the covers change: assets/fish-cover-front-xx and fish-cover-back-xx (xx = ru, en, es). The file names are written in data/site.json (books.<book>.covers, backing, spine, pages): a new or renamed cover is a change of that file, then node tools/page-markup.mjs; the page no longer guesses names. Changing the language while a book is open reloads that book.
 
-Where in the code: script: `getBook`, `BOOKS`, `variants`, `MATCH`, `langOk`; the "lang" handler in `ui/window.js` reopens an open book.
+Where in the code: data: `books` in `data/site.json`; script: `bookConfig` in `ui/book.js`; the "lang" handler in `ui/window.js` reopens an open book.
 
 ## (15)
 
@@ -208,7 +208,7 @@ Corrected: the rule did not say that the 86% is written twice.
 
 THE OPEN BOOK IS IN THE MIDDLE OF THE SCREEN: the visible book (the white panel around a cover, the drawn page backing on a spread) is centered on the screen both ways (layoutBookBox in the script). The book window is moved as one real box (left/top in px, never a css transform, see (13) and (15)), so the pages, the backing, the spine shadow, the page-turn animation, the tap zones, the arrows, the cross and the page counter move together. All spreads have the same place, so nothing moves while turning pages. The arrows are the exception: they are placed by the SCREEN (beside the open spread, layoutBookArrows) and stand at the same spot on the cover and on every spread, so they stay under the cursor from the first click to the last page. The drawn backing box is stored in BOOKS[...].geo.bg = [left, top, right, bottom] as parts of the book window (measured from the backing pictures): if a backing picture is redrawn with a different book place, update these 4 numbers.
 
-Where in the code: script: `layoutBookBox`, `layoutBookArrows`, `BOOKS.*.geo.bg`.
+Where in the code: script: `layoutBookBox`, `layoutBookArrows`, `books.*.geo.bg` in `data/site.json`.
 
 ## (32)
 

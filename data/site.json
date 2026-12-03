@@ -14,7 +14,8 @@
   "portfolio_panel": "portfolio-bg.png",
   "notes_panel": "4517.png",
   "close": "close.png",
-  "arrow": "arrow-right.png"
+  "arrow": "arrow-right.png",
+  "tap_hint": "tap-hint.png"
  },
  "items": {
   "_about": "What the desk opens. kind: folder (a picture folder dir), portfolio (the pages folder), book (books.<book>). label: the word key in data/texts.json, also the key of the drawn icon in the manifest. desk: the clickable box on the desk x, y, w, h; label_dy moves the caption down. phone: the column and row of the phone tile. No desk: opened from the dock only. Page: ICONS, MCELLS and the folder windows; build: the icon centres.",
@@ -109,16 +110,33 @@
   "tile_k": 1.45
  },
  "books": {
-  "_about": "The books on the desk. clean: the backings are cleaned (book_clean). backing: cover / pages / back drawing of assets/ (a name, or {ru, en, es} per language, or null). spine: the spine shadow.",
+  "_about": "The books on the desk. clean: the backings are cleaned (book_clean). backing: cover / pages / back drawing of assets/ (a name, or {ru, en, es} per language, or null). spine: the spine shadow. covers: front / back cover, the same way. pages (or {ru, en, es}): the page folder dir, numbered files from first on (01.jpg, 02.jpg ...), and fallback: the folder used when dir has no pages. class: an extra class of the book window (styles). geo: where the pages lie on the spread, shares of the book picture. Page: bookConfig.",
   "monkey": {
    "clean": false,
    "backing": {"cover": null, "pages": "book-bg-pages.png", "back": null},
-   "spine": "book-spine-shadow.png"
+   "spine": "book-spine-shadow.png",
+   "covers": {
+    "front": {"ru": "cover-front.png", "en": "cover-front-es.jpg", "es": "cover-front-es.jpg"},
+    "back": "cover-back.png"
+   },
+   "pages": {
+    "ru": {"dir": "book", "first": 3},
+    "en": {"dir": "book-es", "first": 1, "fallback": {"dir": "book", "first": 3}},
+    "es": {"dir": "book-es", "first": 1, "fallback": {"dir": "book", "first": 3}}
+   },
+   "class": "monkeybook",
+   "geo": {"px": 0.514, "py": 0.52, "pageH": 0.578, "pageMaxW": 0.6815, "cx": 0.519, "cy": 0.5195, "backingH": 0.6315, "bg": [0.15, 0.2036, 0.8875, 0.8371]}
   },
   "fish": {
    "clean": true,
    "backing": {"cover": null, "pages": "fish-bg-pages.png", "back": null},
-   "spine": "fish-spine-shadow.png"
+   "spine": "fish-spine-shadow.png",
+   "covers": {
+    "front": {"ru": "fish-cover-front-ru.jpg", "en": "fish-cover-front-en.jpg", "es": "fish-cover-front-es.png"},
+    "back": {"ru": "fish-cover-back-ru.jpg", "en": "fish-cover-back-en.jpg", "es": "fish-cover-back-es.png"}
+   },
+   "pages": {"dir": "book-fish", "first": 1},
+   "geo": {"px": 0.5125, "py": 0.5231, "pageH": 0.5684, "pageMaxW": 0.869, "cx": 0.513, "cy": 0.5234, "backingH": 0.604, "bg": [0.06, 0.2214, 0.9675, 0.8271]}
   }
  },
  "build": {

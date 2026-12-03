@@ -6,7 +6,6 @@ import { showLoadError } from "../core/fail.js?v=5";
 export const AEXT = ["png", "jpg", "jpeg", "webp", "PNG", "JPG", "JPEG"];
 export const variants = (...bases) =>
   bases.flatMap((b) => AEXT.map((e) => "assets/" + b + "." + e));
-export const has = (n, ...w) => w.every((x) => n.includes(x));
 export const THUMBS_DIR = "thumbs/";
 export const THUMB_RE = /\.(png|jpe?g|webp)$/i;
 export const webOf = (u) => WEB_DIR + u.replace(/\.[^./]+$/, ".webp");
@@ -96,14 +95,6 @@ export async function firstOf(list) {
       (u) => /^assets\/[^/]+$/.test(u) && a.has(decodeURIComponent(u.slice(7))),
     ) || null
   );
-}
-let assetListPromise = null;
-export function assetNames() {
-  if (!assetListPromise)
-    assetListPromise = MAN.then((m) =>
-      m && Array.isArray(m.assets) ? m.assets : [],
-    );
-  return assetListPromise;
 }
 export const VID_RE = /\.(mp4|m4v|mov|webm|ogv)$/i;
 export const MEDIA_RE = /\.(png|jpe?g|webp|gif|avif|mp4|m4v|mov|webm|ogv)$/i;
