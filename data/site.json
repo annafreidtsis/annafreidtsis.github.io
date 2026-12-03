@@ -15,7 +15,8 @@
   "notes_panel": "4517.png",
   "close": "close.png",
   "arrow": "arrow-right.png",
-  "tap_hint": "tap-hint.png"
+  "tap_hint": "tap-hint.png",
+  "lang_panel": "Dlia-perevoda.png"
  },
  "items": {
   "_about": "What the desk opens. kind: folder (a picture folder dir), portfolio (the pages folder), book (books.<book>). label: the word key in data/texts.json, also the key of the drawn icon in the manifest. desk: the clickable box on the desk x, y, w, h; label_dy moves the caption down. phone: the column and row of the phone tile. No desk: opened from the dock only. Page: ICONS, MCELLS and the folder windows; build: the icon centres.",

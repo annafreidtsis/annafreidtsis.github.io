@@ -5,9 +5,10 @@ import { $ } from "../core/dom.js?v=7";
 import { N } from "../core/i18n.js?v=7";
 import { activeNote } from "./window.js?v=7";
 import { uiEntry } from "../media/manifest.js?v=7";
+import { SITE } from "../core/data.js?v=7";
 import { on, onClick } from "../core/events.js?v=7";
 
-export const NOTES_ART_URL = "assets/4517.png";
+export const NOTES_ART_URL = "assets/" + SITE.drawings.notes_panel;
 // A link in a note opens by itself; the click does not close the window.
 onClick("#noteText a", () => {});
 function renderNoteLabels() {

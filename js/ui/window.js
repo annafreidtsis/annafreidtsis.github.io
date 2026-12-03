@@ -45,8 +45,8 @@ onClick(".winclose", (e, b) =>
 );
 const VEIL_B = 1;
 export const FILES = {
-  folderBlank: ["assets/folder-blank.png"],
-  portfolioBg: ["assets/portfolio-bg.png"],
+  folderBlank: ["assets/" + SITE.drawings.folder_panel],
+  portfolioBg: ["assets/" + SITE.drawings.portfolio_panel],
 };
 later(async () => {
   const blank = await firstOf(FILES.folderBlank);
@@ -73,7 +73,7 @@ later(async () => {
       b.style.setProperty("--xr", String(a.ratio));
     } else b.textContent = "\u00d7";
   });
-  if (!a) console.warn("close.png NOT FOUND");
+  if (!a) console.warn(SITE.drawings.close + " NOT FOUND");
   layoutClose();
   layoutLight();
 });

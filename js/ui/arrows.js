@@ -1,6 +1,7 @@
 // Arrow buttons of the lightbox and the book.
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
 import { opaqueBox } from "../media/canvas.js?v=7";
+import { SITE } from "../core/data.js?v=7";
 
 const ARROW_IMG = 0.5;
 const ARROW_MAX = 0.17;
@@ -13,7 +14,7 @@ export function arrowIW(A, W) {
   return iw;
 }
 export async function sizeArrows(prev, next, W) {
-  const A = await opaqueBox("assets/arrow-right.png");
+  const A = await opaqueBox("assets/" + SITE.drawings.arrow);
   if (A) {
     const iw = arrowIW(A, W),
       k = iw / A.w,

@@ -63,7 +63,7 @@ export function layoutPortfolio() {
 later(async () => {
   const u = await firstOf(FILES.portfolioBg);
   if (!u) {
-    console.warn("portfolio-bg.png NOT FOUND");
+    console.warn(SITE.drawings.portfolio_panel + " NOT FOUND");
     return;
   }
   PORTFOLIO_URL = u;
