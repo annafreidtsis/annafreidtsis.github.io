@@ -1,6 +1,6 @@
 // Work put off until the page is idle or touched for the first time.
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
-import { uiSet } from "../media/asset.js?v=7";
+import { uiSet } from "../media/asset.js?v=8";
 
 const LATER = [];
 let laterGo = false;

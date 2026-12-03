@@ -1,12 +1,12 @@
 // The phone desk: icon grid, notes card, dock.
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
-import { $ } from "../core/dom.js?v=7";
-import { SITE } from "../core/data.js?v=7";
-import { ICONS } from "./desktop.js?v=7";
-import { isMob } from "../layout/mode.js?v=7";
-import { labelOf, phoneLabel } from "../core/i18n.js?v=7";
-import { on } from "../core/events.js?v=7";
-import { phoneCells } from "../core/items.js?v=7";
+import { $ } from "../core/dom.js?v=8";
+import { SITE } from "../core/data.js?v=8";
+import { ICONS } from "./desktop.js?v=8";
+import { isMob } from "../layout/mode.js?v=8";
+import { labelOf, phoneLabel } from "../core/i18n.js?v=8";
+import { on } from "../core/events.js?v=8";
+import { phoneCells } from "../core/items.js?v=8";
 
 // Sizes of the phone desk in units u (data/site.json phone; css/site.css uses the same numbers as --home-*).
 const HOME = SITE.phone.home;

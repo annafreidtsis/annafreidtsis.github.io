@@ -1,7 +1,7 @@
 // Arrow buttons of the lightbox and the book.
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
-import { opaqueBox } from "../media/canvas.js?v=7";
-import { SITE } from "../core/data.js?v=7";
+import { opaqueBox } from "../media/canvas.js?v=8";
+import { SITE } from "../core/data.js?v=8";
 
 const ARROW_IMG = 0.5;
 const ARROW_MAX = 0.17;

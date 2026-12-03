@@ -1,12 +1,12 @@
 // The notes window.
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
-import { later } from "../core/later.js?v=7";
-import { $ } from "../core/dom.js?v=7";
-import { N } from "../core/i18n.js?v=7";
-import { activeNote } from "./window.js?v=7";
-import { uiEntry } from "../media/manifest.js?v=7";
-import { SITE } from "../core/data.js?v=7";
-import { on, onClick } from "../core/events.js?v=7";
+import { later } from "../core/later.js?v=8";
+import { $ } from "../core/dom.js?v=8";
+import { N } from "../core/i18n.js?v=8";
+import { activeNote } from "./window.js?v=8";
+import { uiEntry } from "../media/manifest.js?v=8";
+import { SITE } from "../core/data.js?v=8";
+import { on, onClick } from "../core/events.js?v=8";
 
 export const NOTES_ART_URL = "assets/" + SITE.drawings.notes_panel;
 // A link in a note opens by itself; the click does not close the window.

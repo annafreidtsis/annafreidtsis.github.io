@@ -1,6 +1,6 @@
 // A small visible card when a file the site needs did not load: "Could not load the site." and a Reload button.
 // Shared by every loader (data/texts.json now, web/manifest.json later). Shown once.
-import { onClick } from "./events.js?v=7";
+import { onClick } from "./events.js?v=8";
 
 let shown = false;
 onClick(".load-error button", () => location.reload());

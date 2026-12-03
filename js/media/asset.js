@@ -1,7 +1,7 @@
 // Light copies of the site drawings (web/assets) with the original as a fallback.
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
-import { MANV } from "./manifest.js?v=7";
-import { WEB_DIR } from "../core/paths.js?v=7";
+import { MANV } from "./manifest.js?v=8";
+import { WEB_DIR } from "../core/paths.js?v=8";
 
 const UI_DIR = WEB_DIR + "assets/";
 export function uiCopy(u, sure) {

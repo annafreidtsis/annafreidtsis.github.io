@@ -1,7 +1,7 @@
 // The picture list (web/manifest.json): the only way the page finds files.
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
-import { WEB_DIR } from "../core/paths.js?v=7";
-import { showLoadError } from "../core/fail.js?v=7";
+import { WEB_DIR } from "../core/paths.js?v=8";
+import { showLoadError } from "../core/fail.js?v=8";
 
 const THUMBS_DIR = "thumbs/";
 const MANIFEST_URL = WEB_DIR + "manifest.json";
