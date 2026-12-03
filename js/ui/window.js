@@ -185,7 +185,11 @@ function panelRect(id) {
   if (!w || id === "book") return null;
   if (isMob()) {
     const c = w.querySelector(".mpanel");
-    return c && c.style.width ? c.getBoundingClientRect() : null;
+    if (!c || !c.style.width) return null;
+    // The panel may be cut from below (showPanel in js/layout/mode.js): only the part you see counts.
+    const r = c.getBoundingClientRect(),
+      h = +c.dataset.h || r.height;
+    return { left: r.left, right: r.right, top: r.top, bottom: r.top + h };
   }
   const r = $("pstage").getBoundingClientRect();
   if (id === "portfolio") {

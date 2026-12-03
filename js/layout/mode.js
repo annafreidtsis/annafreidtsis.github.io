@@ -64,6 +64,7 @@ function showPanel(pn, art, pw, ph) {
   s.width = pw + "px";
   s.height = full + "px";
   s.clipPath = full > ph ? `inset(0 0 ${full - ph}px 0)` : "";
+  pn.dataset.h = ph;
   s.borderStyle = "solid";
   s.borderWidth = `${topH}px 0 ${botH}px 0`;
   s.borderImage = `url("${art.src}") ${art.ya} 0 ${art.h - art.yb} 0 fill / ${topH}px 0 ${botH}px 0 stretch`;
