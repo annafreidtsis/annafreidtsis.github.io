@@ -1,17 +1,17 @@
 // The portfolio window.
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
-import { $ } from "../core/dom.js?v=4";
-import { later } from "../core/later.js?v=4";
-import { t } from "../core/i18n.js?v=4";
-import { FILES, current, fitCard, layoutClose, layoutVeil } from "./window.js?v=4";
-import { layoutLight } from "./lightbox.js?v=4";
-import { firstOf, manDir, manItem, probe } from "../media/manifest.js?v=4";
-import { IMG_W } from "./desktop.js?v=4";
-import { uiSet } from "../media/asset.js?v=4";
-import { isMob, layoutMWindow } from "../layout/mode.js?v=4";
-import { opaqueBox, solidUrl } from "../media/canvas.js?v=4";
-import { layoutBookPanel } from "./book.js?v=4";
-import { phStyle, setPic, setSizes } from "../media/pic.js?v=4";
+import { $ } from "../core/dom.js?v=5";
+import { later } from "../core/later.js?v=5";
+import { t } from "../core/i18n.js?v=5";
+import { FILES, current, fitCard, layoutClose, layoutVeil } from "./window.js?v=5";
+import { layoutLight } from "./lightbox.js?v=5";
+import { firstOf, manDir, manItem, probe } from "../media/manifest.js?v=5";
+import { IMG_W } from "./desktop.js?v=5";
+import { uiSet } from "../media/asset.js?v=5";
+import { isMob, layoutMWindow } from "../layout/mode.js?v=5";
+import { opaqueBox, solidUrl } from "../media/canvas.js?v=5";
+import { layoutBookPanel } from "./book.js?v=5";
+import { phStyle, setPic, setSizes } from "../media/pic.js?v=5";
 
 export let PORTFOLIO_URL = null;
 export const PF_EXTRA = 0.024;

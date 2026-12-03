@@ -29,7 +29,32 @@
 <link rel="apple-touch-icon" href="img/favicon/apple-touch-icon.png?v=2">
 <!-- The rules of how this site must look and behave are in RULES.md (same numbers as before). -->
 <link rel="stylesheet" href="css/site.css?v=2">
+<!-- Data the script fetches at start; the URLs must be the same as in the fetch() calls, or the file comes twice. -->
 <link rel="preload" href="data/texts.json" as="fetch" crossorigin>
+<link rel="preload" href="web/manifest.json" as="fetch" crossorigin>
+<!-- The script: ES modules, all listed here so the browser fetches them at once, next to the styles. A module runs only after the page is parsed. -->
+<link rel="modulepreload" href="js/core/dom.js?v=5">
+<link rel="modulepreload" href="js/core/events.js?v=5">
+<link rel="modulepreload" href="js/core/fail.js?v=5">
+<link rel="modulepreload" href="js/core/i18n.js?v=5">
+<link rel="modulepreload" href="js/core/paths.js?v=5">
+<link rel="modulepreload" href="js/media/asset.js?v=5">
+<link rel="modulepreload" href="js/media/manifest.js?v=5">
+<link rel="modulepreload" href="js/core/later.js?v=5">
+<link rel="modulepreload" href="js/ui/desktop.js?v=5">
+<link rel="modulepreload" href="js/ui/notes.js?v=5">
+<link rel="modulepreload" href="js/media/canvas.js?v=5">
+<link rel="modulepreload" href="js/ui/phone-desk.js?v=5">
+<link rel="modulepreload" href="js/media/video.js?v=5">
+<link rel="modulepreload" href="js/ui/folder.js?v=5">
+<link rel="modulepreload" href="js/media/pic.js?v=5">
+<link rel="modulepreload" href="js/ui/portfolio.js?v=5">
+<link rel="modulepreload" href="js/layout/mode.js?v=5">
+<link rel="modulepreload" href="js/ui/arrows.js?v=5">
+<link rel="modulepreload" href="js/ui/lightbox.js?v=5">
+<link rel="modulepreload" href="js/ui/window.js?v=5">
+<link rel="modulepreload" href="js/ui/book.js?v=5">
+<script type="module" src="js/main.js?v=5"></script>
 </head>
 <body>
 <!-- Text for search engines and screen readers. It is hidden from the eye (see .about-sr in css/site.css) and does not change the look. -->
@@ -47,8 +72,22 @@
 <img src="img/desk-bg/desk-bg-1920.jpg" width="5212" height="2625" alt="" decoding="async" fetchpriority="high">
 </picture>
 <div class="mhome" id="mhome"><div class="mfit" id="mfit"><div class="minner" id="minner">
-<div class="mnotes" id="mNotes" data-open="notes" data-rows="0.38,0.62,0.86"><span class="mtext mtitle" id="mTitle" style="left:20%;top:14%"></span><span class="mtext mitem" id="mItem0" style="left:8%;top:38%"></span><span class="mtext mitem" id="mItem1" style="left:8%;top:62%"></span><span class="mtext mitem" id="mItem2" style="left:8%;top:86%"></span></div>
-<div class="mgrid" id="mGrid"></div>
+<div class="mnotes" id="mNotes" data-open="notes" data-rows="0.38,0.62,0.86"><span class="mtext mtitle" id="mTitle" style="left:20%;top:14%">Notes</span><span class="mtext mitem" id="mItem0" style="left:8%;top:38%">New price list</span><span class="mtext mitem" id="mItem1" style="left:8%;top:62%">Draft letter to a publisher</span><span class="mtext mitem" id="mItem2" style="left:8%;top:86%">Agency</span></div>
+<div class="mgrid" id="mGrid"><!-- desk-markup:phone -->
+<div class="mcell" role="button" data-open="photos" style="--c:1;--r:1" title="Photos"><img alt="" draggable="false" style="width:calc(var(--u)*31.176015000000003);aspect-ratio:111/88"><div class="mlab">Photos</div></div>
+<div class="mcell" role="button" data-open="portfolio" style="--c:2;--r:1" title="PORTFOLIO"><img alt="" draggable="false" style="width:calc(var(--u)*31.176015000000003);aspect-ratio:111/88"><div class="mlab">PORTFOLIO</div></div>
+<div class="mcell" role="button" data-open="ideas" style="--c:1;--r:2" title="Illustrations"><img alt="" draggable="false" style="width:calc(var(--u)*31.176015000000003);aspect-ratio:111/88"><div class="mlab">Illustrations</div></div>
+<div class="mcell" role="button" data-open="book" data-book="fish" style="--c:2;--r:2" title="The fish book needs a publisher"><img alt="" draggable="false" style="width:calc(var(--u)*31.176015000000003);aspect-ratio:111/88"><div class="mlab">The fish book
+needs a publisher</div></div>
+<div class="mcell" role="button" data-open="vectors" style="--c:1;--r:3" title="Vector illustrations"><img alt="" draggable="false" style="width:calc(var(--u)*31.176015000000003);aspect-ratio:111/88"><div class="mlab">Vector
+illustrations</div></div>
+<div class="mcell" role="button" data-open="book" data-book="monkey" style="--c:2;--r:3" title="The monkey book needs a publisher"><img alt="" draggable="false" style="width:calc(var(--u)*31.176015000000003);aspect-ratio:111/88"><div class="mlab">The monkey book
+needs a publisher</div></div>
+<div class="mcell" role="button" data-open="sketches" style="--c:3;--r:3" title="Sketches"><img alt="" draggable="false" style="width:calc(var(--u)*31.176015000000003);aspect-ratio:111/88"><div class="mlab">Sketches</div></div>
+<div class="mcell" role="button" data-open="characters" style="--c:1;--r:4" title="Characters"><img alt="" draggable="false" style="width:calc(var(--u)*31.176015000000003);aspect-ratio:111/88"><div class="mlab">Characters</div></div>
+<div class="mcell" role="button" data-open="brands" style="--c:2;--r:4" title="Book ideas"><img alt="" draggable="false" style="width:calc(var(--u)*31.176015000000003);aspect-ratio:111/88"><div class="mlab">Book ideas</div></div>
+<div class="mcell" role="button" data-open="personal" style="--c:3;--r:4" title="Personal"><img alt="" draggable="false" style="width:calc(var(--u)*31.176015000000003);aspect-ratio:111/88"><div class="mlab">Personal</div></div>
+<!-- /desk-markup:phone --></div>
 <div class="mdock" id="mDock">
 <button id="mWa" title="WhatsApp" style="left:5%;width:12%"></button>
 <button id="mMail" title="Email" style="left:20%;width:12%"></button>
@@ -62,11 +101,23 @@
 <img class="layer" src="web/assets/4493.png.webp" alt="" fetchpriority="high" onerror="this.onerror=null;this.src='assets/4493.png'">
 <img class="layer" src="web/assets/4494.png.webp" alt="" fetchpriority="high" onerror="this.onerror=null;this.src='assets/4494.png'">
 <img class="layer" src="web/assets/4495.png.webp" alt="" fetchpriority="high" onerror="this.onerror=null;this.src='assets/4495.png'">
-<div id="iconLayer"></div>
-<div class="wtext wtitle" id="wTitle" style="left:71.8%;top:10.9%"></div>
-<div class="wtext witem" id="wItem0" style="left:68.8%;top:14.7%"></div>
-<div class="wtext witem" id="wItem1" style="left:68.8%;top:19.1%"></div>
-<div class="wtext witem" id="wItem2" style="left:68.8%;top:23.4%"></div>
+<div id="iconLayer"><!-- desk-markup:icons -->
+<button class="hotspot" data-open="photos" style="left:7.183098591549296%;top:13.055555555555557%;width:6.690140845070422%;height:6.666666666666667%" title="Photos"></button><div class="iconlabel" style="left:10.528169014084506%;top:20.09259259259259%">Photos</div>
+<button class="hotspot" data-open="ideas" style="left:7.183098591549296%;top:28.888888888888886%;width:6.690140845070422%;height:6.666666666666667%" title="Illustrations"></button><div class="iconlabel" style="left:10.528169014084506%;top:35.92592592592593%">Illustrations</div>
+<button class="hotspot" data-open="vectors" style="left:7.183098591549296%;top:45%;width:6.690140845070422%;height:6.666666666666667%" title="Vector illustrations"></button><div class="iconlabel" style="left:10.528169014084506%;top:52.77777777777778%">Vector
+illustrations</div>
+<button class="hotspot" data-open="portfolio" style="left:36.19718309859155%;top:37.03703703703704%;width:6.690140845070422%;height:6.666666666666667%" title="PORTFOLIO"></button><div class="iconlabel" style="left:39.54225352112676%;top:44.074074074074076%">PORTFOLIO</div>
+<button class="hotspot" data-open="sketches" style="left:78.45070422535211%;top:37.03703703703704%;width:6.690140845070422%;height:6.666666666666667%" title="Sketches"></button><div class="iconlabel" style="left:81.79577464788733%;top:44.074074074074076%">Sketches</div>
+<button class="hotspot" data-open="characters" style="left:7.253521126760563%;top:63.14814814814815%;width:6.690140845070422%;height:6.666666666666667%" title="Characters"></button><div class="iconlabel" style="left:10.598591549295774%;top:70.18518518518519%">Characters</div>
+<button class="hotspot" data-open="brands" style="left:21.830985915492956%;top:63.14814814814815%;width:6.690140845070422%;height:6.666666666666667%" title="Book ideas"></button><div class="iconlabel" style="left:25.176056338028168%;top:70.18518518518519%">Book ideas</div>
+<button class="hotspot" data-open="personal" style="left:76.05633802816901%;top:58.79629629629629%;width:6.690140845070422%;height:6.666666666666667%" title="Personal"></button><div class="iconlabel" style="left:79.40140845070422%;top:65.83333333333333%">Personal</div>
+<button class="hotspot" data-open="book" data-book="fish" style="left:45.28169014084507%;top:18.796296296296298%;width:6.690140845070422%;height:6.666666666666667%" title="The fish book needs a publisher"></button><div class="iconlabel" style="left:48.62676056338028%;top:25.833333333333336%">The fish book needs a publisher</div>
+<button class="hotspot" data-open="book" data-book="monkey" style="left:56.61971830985916%;top:35.18518518518518%;width:6.690140845070422%;height:6.666666666666667%" title="The monkey book needs a publisher"></button><div class="iconlabel" style="left:59.96478873239437%;top:42.22222222222222%">The monkey book needs a publisher</div>
+<!-- /desk-markup:icons --></div>
+<div class="wtext wtitle" id="wTitle" style="left:71.8%;top:10.9%">Notes</div>
+<div class="wtext witem" id="wItem0" style="left:68.8%;top:14.7%">New price list</div>
+<div class="wtext witem" id="wItem1" style="left:68.8%;top:19.1%">Draft letter to a publisher</div>
+<div class="wtext witem" id="wItem2" style="left:68.8%;top:23.4%">Agency</div>
 <button class="hotspot" style="left:65.1%;top:9%;width:28.3%;height:16.7%" data-open="notes" aria-label="Notes" data-rows="0.341,0.605,0.862"></button>
 <button class="hotspot" style="left:31%;top:86%;width:9%;height:10%" id="waBtn" title="WhatsApp"></button>
 <button class="hotspot" style="left:41%;top:86%;width:9%;height:10%" id="emailBtn" title="Email"></button>
@@ -105,10 +156,10 @@
 <div class="pstage" id="pstage">
 <div class="window fwin" id="notes">
 <img class="art" data-ui="assets/4517.png" alt="">
-<div class="n-title" id="nTitle"></div>
-<button class="n-btn" id="nBtn0" style="left:11.3%;top:18.1%;width:21.1%;height:8.8%"></button>
-<button class="n-btn" id="nBtn1" style="left:11.8%;top:32.9%;width:20.3%;height:9.3%"></button>
-<button class="n-btn" id="nBtn2" style="left:12.2%;top:46.9%;width:20.1%;height:9.5%"></button>
+<div class="n-title" id="nTitle">Notes</div>
+<button class="n-btn" id="nBtn0" style="left:11.3%;top:18.1%;width:21.1%;height:8.8%">New price list</button>
+<button class="n-btn" id="nBtn1" style="left:11.8%;top:32.9%;width:20.3%;height:9.3%">Draft letter to a publisher</button>
+<button class="n-btn" id="nBtn2" style="left:12.2%;top:46.9%;width:20.1%;height:9.5%">Agency</button>
 <div class="notes-pane"><div class="note-text" id="noteText"></div></div>
 </div>
 <div class="window fwin" id="ideas"><img class="art folderart"><div class="wintitle"></div><div class="folder-content" id="ideasContent"></div></div>
@@ -133,27 +184,5 @@
 </div>
 </div>
 </div>
-<link rel="modulepreload" href="js/core/dom.js?v=4">
-<link rel="modulepreload" href="js/core/events.js?v=4">
-<link rel="modulepreload" href="js/core/fail.js?v=4">
-<link rel="modulepreload" href="js/core/i18n.js?v=4">
-<link rel="modulepreload" href="js/core/paths.js?v=4">
-<link rel="modulepreload" href="js/media/asset.js?v=4">
-<link rel="modulepreload" href="js/media/manifest.js?v=4">
-<link rel="modulepreload" href="js/core/later.js?v=4">
-<link rel="modulepreload" href="js/ui/desktop.js?v=4">
-<link rel="modulepreload" href="js/ui/notes.js?v=4">
-<link rel="modulepreload" href="js/media/canvas.js?v=4">
-<link rel="modulepreload" href="js/ui/phone-desk.js?v=4">
-<link rel="modulepreload" href="js/media/video.js?v=4">
-<link rel="modulepreload" href="js/ui/folder.js?v=4">
-<link rel="modulepreload" href="js/media/pic.js?v=4">
-<link rel="modulepreload" href="js/ui/portfolio.js?v=4">
-<link rel="modulepreload" href="js/layout/mode.js?v=4">
-<link rel="modulepreload" href="js/ui/arrows.js?v=4">
-<link rel="modulepreload" href="js/ui/lightbox.js?v=4">
-<link rel="modulepreload" href="js/ui/window.js?v=4">
-<link rel="modulepreload" href="js/ui/book.js?v=4">
-<script type="module" src="js/main.js?v=4"></script>
 </body>
 </html>

@@ -1,11 +1,11 @@
 // Folder windows with their pictures.
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
-import { $ } from "../core/dom.js?v=4";
-import { t } from "../core/i18n.js?v=4";
-import { showLight } from "./lightbox.js?v=4";
-import { MEDIA_RE, THUMBS_DIR, THUMB_RE, VID_RE, listViaGithub, manDir, manItem, seqFiles, webOf } from "../media/manifest.js?v=4";
-import { phStyle, setPic } from "../media/pic.js?v=4";
-import { YOUTUBE, YT_SVG, ytFor } from "../media/video.js?v=4";
+import { $ } from "../core/dom.js?v=5";
+import { t } from "../core/i18n.js?v=5";
+import { showLight } from "./lightbox.js?v=5";
+import { MEDIA_RE, THUMBS_DIR, THUMB_RE, VID_RE, listViaGithub, manDir, manItem, seqFiles, webOf } from "../media/manifest.js?v=5";
+import { phStyle, setPic } from "../media/pic.js?v=5";
+import { YOUTUBE, YT_SVG, ytFor } from "../media/video.js?v=5";
 
 export const folders = {
   ideas: [],

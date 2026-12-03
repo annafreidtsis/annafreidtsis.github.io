@@ -1,15 +1,15 @@
 // The two books: covers, spreads and turning the pages.
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
-import { $, DEBUG } from "../core/dom.js?v=4";
-import { LANG, t } from "../core/i18n.js?v=4";
-import { AEXT, MANV, REPICK, assetNames, firstOf, has, listViaGithub, manDir, manItem, pad, probe, variants, webOf } from "../media/manifest.js?v=4";
-import { XGAP, closeAll, current, fitCard, layoutClose } from "./window.js?v=4";
-import { uiCopy, uiSet } from "../media/asset.js?v=4";
-import { isMob, viewSize } from "../layout/mode.js?v=4";
-import { PANEL_BOX } from "./portfolio.js?v=4";
-import { boxDone, cleanedUrl, opaqueBox } from "../media/canvas.js?v=4";
-import { ARROW_EDGE, BOOK_FILL, arrowIW, sizeArrows } from "./arrows.js?v=4";
-import { dprNow, phStyle, picChain } from "../media/pic.js?v=4";
+import { $, DEBUG } from "../core/dom.js?v=5";
+import { LANG, t } from "../core/i18n.js?v=5";
+import { AEXT, MANV, REPICK, assetNames, firstOf, has, listViaGithub, manDir, manItem, pad, probe, variants, webOf } from "../media/manifest.js?v=5";
+import { XGAP, closeAll, current, fitCard, layoutClose } from "./window.js?v=5";
+import { uiCopy, uiSet } from "../media/asset.js?v=5";
+import { isMob, viewSize } from "../layout/mode.js?v=5";
+import { PANEL_BOX } from "./portfolio.js?v=5";
+import { boxDone, cleanedUrl, opaqueBox } from "../media/canvas.js?v=5";
+import { ARROW_EDGE, BOOK_FILL, arrowIW, sizeArrows } from "./arrows.js?v=5";
+import { dprNow, phStyle, picChain } from "../media/pic.js?v=5";
 
 const MATCH = {
   bgCover: (n) => has(n, "fish", "bg", "cover"),

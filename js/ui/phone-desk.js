@@ -1,14 +1,15 @@
 // The phone desk: icon grid, notes card, dock.
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
-import { $ } from "../core/dom.js?v=4";
-import { ICONS, IMG_H, IMG_W, centerIcons } from "./desktop.js?v=4";
-import { loadIm } from "../media/asset.js?v=4";
-import { isMob, scheduleRefresh } from "../layout/mode.js?v=4";
-import { opaqueBox } from "../media/canvas.js?v=4";
-import { labelOf, phoneLabel } from "../core/i18n.js?v=4";
-import { on } from "../core/events.js?v=4";
+import { $ } from "../core/dom.js?v=5";
+import { ICONS, IMG_H, IMG_W, centerIcons } from "./desktop.js?v=5";
+import { loadIm } from "../media/asset.js?v=5";
+import { isMob, scheduleRefresh } from "../layout/mode.js?v=5";
+import { opaqueBox } from "../media/canvas.js?v=5";
+import { labelOf, phoneLabel } from "../core/i18n.js?v=5";
+import { on } from "../core/events.js?v=5";
 
 const F = 0.1937;
+// TILE_K: tile size; used by tools/desk-markup.mjs for the tiles in index.html.
 const TILE_K = 1.45;
 const NOTES_U = 96;
 const ROW_U = 34;
@@ -30,28 +31,14 @@ const MCELLS = [
 ];
 export let MOB_READY = false;
 export const mIconEls = [];
-(function buildMobileGrid() {
-  const G = $("mGrid");
-  MCELLS.forEach((mc) => {
-    const ic = ICONS.find((i) => i.key === mc.key);
-    const b = document.createElement("div");
-    b.className = "mcell";
-    b.setAttribute("role", "button");
-    b.dataset.open = ic.open;
-    if (ic.book) b.dataset.book = ic.book;
-    b.style.setProperty("--c", mc.c);
-    b.style.setProperty("--r", mc.r);
-    const im = document.createElement("img");
-    im.alt = "";
-    im.draggable = false;
-    const wc = (ic.w + 2 * MPAD) * F * TILE_K;
-    im.style.width = "calc(var(--u)*" + wc + ")";
-    im.style.aspectRatio = ic.w + 2 * MPAD + "/" + (ic.h + 2 * MPAD);
-    const d = document.createElement("div");
-    d.className = "mlab";
-    b.append(im, d);
-    G.append(b);
-    mIconEls.push({ b, d, im, ic, key: ic.key });
+// The tiles are plain markup in index.html (tools/desk-markup.mjs writes them from MCELLS),
+// so they show before the scripts run. Here we only find them, in MCELLS order.
+(function findMobileGrid() {
+  const cells = $("mGrid").querySelectorAll(".mcell");
+  MCELLS.forEach((mc, i) => {
+    const ic = ICONS.find((x) => x.key === mc.key);
+    const b = cells[i];
+    mIconEls.push({ b, d: b.querySelector(".mlab"), im: b.querySelector("img"), ic, key: ic.key });
   });
 })();
 on("lang", () => {

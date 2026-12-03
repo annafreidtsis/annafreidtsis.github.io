@@ -1,15 +1,15 @@
 // Desk or phone layout, and the common re-layout after a resize.
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
-import { $ } from "../core/dom.js?v=4";
-import { FOLDER_ART_URL, XBAR, current, layoutClose, layoutVeil } from "../ui/window.js?v=4";
-import { layoutLight } from "../ui/lightbox.js?v=4";
-import { IMG_H, IMG_W } from "../ui/desktop.js?v=4";
-import { MOB_READY, fitMobile } from "../ui/phone-desk.js?v=4";
-import { PF_EXTRA, PORTFOLIO_URL, layoutPortfolio } from "../ui/portfolio.js?v=4";
-import { NBTN, NOTES_ART_URL } from "../ui/notes.js?v=4";
-import { drawPanel, getArt } from "../media/canvas.js?v=4";
-import { layoutBookPanel, setBookH } from "../ui/book.js?v=4";
-import { upgradePics } from "../media/pic.js?v=4";
+import { $ } from "../core/dom.js?v=5";
+import { FOLDER_ART_URL, XBAR, current, layoutClose, layoutVeil } from "../ui/window.js?v=5";
+import { layoutLight } from "../ui/lightbox.js?v=5";
+import { IMG_H, IMG_W } from "../ui/desktop.js?v=5";
+import { MOB_READY, fitMobile } from "../ui/phone-desk.js?v=5";
+import { PF_EXTRA, PORTFOLIO_URL, layoutPortfolio } from "../ui/portfolio.js?v=5";
+import { NBTN, NOTES_ART_URL } from "../ui/notes.js?v=5";
+import { drawPanel, getArt } from "../media/canvas.js?v=5";
+import { layoutBookPanel, setBookH } from "../ui/book.js?v=5";
+import { upgradePics } from "../media/pic.js?v=5";
 
 export const viewSize = () => {
   const r = $("tablet").getBoundingClientRect();

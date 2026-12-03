@@ -1,17 +1,17 @@
 // Opening and closing windows, the veil and the close button.
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
-import { $ } from "../core/dom.js?v=4";
-import { later, runLater } from "../core/later.js?v=4";
-import { hideLight, layoutLight, stepLight } from "./lightbox.js?v=4";
-import { folders, renderFolder } from "./folder.js?v=4";
-import { firstOf, variants } from "../media/manifest.js?v=4";
-import { isMob, layoutMWindow, viewSize } from "../layout/mode.js?v=4";
-import { PANEL_BOX, PF_EXTRA, layoutPortfolio, renderPortfolio } from "./portfolio.js?v=4";
-import { NOTES_ART_URL, renderNotes } from "./notes.js?v=4";
-import { boxDone, cropArt, opaqueBox, solidUrl } from "../media/canvas.js?v=4";
-import { bookRect, bookStep, clearFlip, curBookKey, lastState, openBook, state } from "./book.js?v=4";
-import { t } from "../core/i18n.js?v=4";
-import { on } from "../core/events.js?v=4";
+import { $ } from "../core/dom.js?v=5";
+import { later, runLater } from "../core/later.js?v=5";
+import { hideLight, layoutLight, stepLight } from "./lightbox.js?v=5";
+import { folders, renderFolder } from "./folder.js?v=5";
+import { firstOf, variants } from "../media/manifest.js?v=5";
+import { isMob, layoutMWindow, viewSize } from "../layout/mode.js?v=5";
+import { PANEL_BOX, PF_EXTRA, layoutPortfolio, renderPortfolio } from "./portfolio.js?v=5";
+import { NOTES_ART_URL, renderNotes } from "./notes.js?v=5";
+import { boxDone, cropArt, opaqueBox, solidUrl } from "../media/canvas.js?v=5";
+import { bookRect, bookStep, clearFlip, curBookKey, lastState, openBook, state } from "./book.js?v=5";
+import { t } from "../core/i18n.js?v=5";
+import { on } from "../core/events.js?v=5";
 
 export let current = null;
 export let activeNote = 0;

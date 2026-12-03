@@ -1,9 +1,9 @@
 // The wide desk: icons, captions, contact buttons.
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
-import { $ } from "../core/dom.js?v=4";
-import { loadIm } from "../media/asset.js?v=4";
-import { labelOf } from "../core/i18n.js?v=4";
-import { on } from "../core/events.js?v=4";
+import { $ } from "../core/dom.js?v=5";
+import { loadIm } from "../media/asset.js?v=5";
+import { labelOf } from "../core/i18n.js?v=5";
+import { on } from "../core/events.js?v=5";
 
 const INSTA_URL = "https://www.instagram.com/anna.freidtsis/";
 export const IMG_W = 1420;
@@ -29,31 +29,13 @@ export const ICONS = [
   },
 ];
 export const iconEls = [];
-(function buildIcons() {
-  const L = $("iconLayer");
-  ICONS.forEach((ic) => {
-    const b = document.createElement("button");
-    b.className = "hotspot";
-    b.dataset.open = ic.open;
-    if (ic.book) b.dataset.book = ic.book;
-    b.style.cssText =
-      "left:" +
-      (ic.x / IMG_W) * 100 +
-      "%;top:" +
-      (ic.y / IMG_H) * 100 +
-      "%;width:" +
-      (ic.w / IMG_W) * 100 +
-      "%;height:" +
-      (ic.h / IMG_H) * 100 +
-      "%";
-    L.append(b);
-    const d = document.createElement("div");
-    d.className = "iconlabel";
-    d.style.left = ((ic.x + ic.w / 2) / IMG_W) * 100 + "%";
-    d.style.top = ((ic.y + ic.h + 4 + (ic.ly || 0)) / IMG_H) * 100 + "%";
-    L.append(d);
-    iconEls.push({ b, d, key: ic.key });
-  });
+// The icon buttons and labels are plain markup in index.html (tools/desk-markup.mjs writes them
+// from ICONS), so they show before the scripts run. Here we only find them, in ICONS order.
+(function findIcons() {
+  const L = $("iconLayer"),
+    bs = L.querySelectorAll(".hotspot"),
+    ds = L.querySelectorAll(".iconlabel");
+  ICONS.forEach((ic, i) => iconEls.push({ b: bs[i], d: ds[i], key: ic.key }));
 })();
 on("lang", () =>
   iconEls.forEach((o) => {

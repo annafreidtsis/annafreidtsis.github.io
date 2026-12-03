@@ -1,7 +1,7 @@
 // The picture list (web/manifest.json) and the old ways to find files.
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
-import { uiSet } from "./asset.js?v=4";
-import { WEB_DIR } from "../core/paths.js?v=4";
+import { uiSet } from "./asset.js?v=5";
+import { WEB_DIR } from "../core/paths.js?v=5";
 
 export const probe = (u) =>
   new Promise((r) => {

@@ -1,11 +1,11 @@
 // Choosing and loading the right size of a picture.
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
-import { $ } from "../core/dom.js?v=4";
-import { current } from "../ui/window.js?v=4";
-import { folders } from "../ui/folder.js?v=4";
-import { DPR_MAX } from "./manifest.js?v=4";
-import { pdfW } from "../ui/portfolio.js?v=4";
-import { bookPages, bookPick, bookSrc, busy, loadImg, preloadNeighbours, state } from "../ui/book.js?v=4";
+import { $ } from "../core/dom.js?v=5";
+import { current } from "../ui/window.js?v=5";
+import { folders } from "../ui/folder.js?v=5";
+import { DPR_MAX } from "./manifest.js?v=5";
+import { pdfW } from "../ui/portfolio.js?v=5";
+import { bookPages, bookPick, bookSrc, busy, loadImg, preloadNeighbours, state } from "../ui/book.js?v=5";
 
 export const dprNow = () => Math.min(DPR_MAX, window.devicePixelRatio || 1);
 export function picChain(it, w) {
