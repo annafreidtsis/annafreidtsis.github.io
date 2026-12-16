@@ -1,13 +1,13 @@
 // Folder windows with their pictures.
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
-import { $ } from "../core/dom.js?v=9";
-import { onClick } from "../core/events.js?v=9";
-import { SITE } from "../core/data.js?v=9";
-import { t } from "../core/i18n.js?v=9";
-import { showLight } from "./lightbox.js?v=9";
-import { manDir, manItem } from "../media/manifest.js?v=9";
-import { phStyle, setPic } from "../media/pic.js?v=9";
-import { YOUTUBE, YT_SVG, ytFor } from "../media/video.js?v=9";
+import { $ } from "../core/dom.js?v=10";
+import { onClick } from "../core/events.js?v=10";
+import { SITE } from "../core/data.js?v=10";
+import { t } from "../core/i18n.js?v=10";
+import { showLight } from "./lightbox.js?v=10";
+import { manDir, manItem } from "../media/manifest.js?v=10";
+import { phStyle, setPic } from "../media/pic.js?v=10";
+import { YOUTUBE, YT_SVG, ytFor } from "../media/video.js?v=10";
 
 // The picture folders: the items of data/site.json with kind "folder", by id.
 const FOLDER_DIRS = Object.fromEntries(

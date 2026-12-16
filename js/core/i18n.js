@@ -1,9 +1,9 @@
 // Words of the site in ru / en / es and switching the language.
 // The words live in data/texts.json; this file loads them and switches the language.
-import { $ } from "./dom.js?v=9";
-import { emit, onClick, onOutside } from "./events.js?v=9";
-import { showLoadError } from "./fail.js?v=9";
-import { caption, phoneCaption } from "./items.js?v=9";
+import { $ } from "./dom.js?v=10";
+import { emit, onClick, onOutside } from "./events.js?v=10";
+import { showLoadError } from "./fail.js?v=10";
+import { caption, phoneCaption } from "./items.js?v=10";
 
 // data/texts.json: { en: { ui, phone_labels, notes }, ru: {...}, es: {...} }. null until it loads.
 let T = null;

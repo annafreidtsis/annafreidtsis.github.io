@@ -1,17 +1,17 @@
 // The two books: covers, spreads and turning the pages.
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
-import { $, DEBUG } from "../core/dom.js?v=9";
-import { onClick } from "../core/events.js?v=9";
-import { LANG, t } from "../core/i18n.js?v=9";
-import { MANV, REPICK, firstOf, manBooks, manDir, manItem } from "../media/manifest.js?v=9";
-import { SITE } from "../core/data.js?v=9";
-import { XGAP, closeAll, current, fitCard, layoutClose } from "./window.js?v=9";
-import { uiCopy, uiSet } from "../media/asset.js?v=9";
-import { isMob, viewSize } from "../layout/mode.js?v=9";
-import { PANEL_BOX } from "./portfolio.js?v=9";
-import { boxDone, cleanedUrl, opaqueBox } from "../media/canvas.js?v=9";
-import { ARROW_EDGE, BOOK_FILL, arrowIW, sizeArrows } from "./arrows.js?v=9";
-import { dprNow, loadImage, phStyle, picChain } from "../media/pic.js?v=9";
+import { $, DEBUG } from "../core/dom.js?v=10";
+import { onClick } from "../core/events.js?v=10";
+import { LANG, t } from "../core/i18n.js?v=10";
+import { MANV, REPICK, firstOf, manBooks, manDir, manItem } from "../media/manifest.js?v=10";
+import { SITE } from "../core/data.js?v=10";
+import { XGAP, closeAll, current, fitCard, layoutClose } from "./window.js?v=10";
+import { uiCopy, uiSet } from "../media/asset.js?v=10";
+import { isMob, viewSize } from "../layout/mode.js?v=10";
+import { PANEL_BOX } from "./portfolio.js?v=10";
+import { boxDone, cleanedUrl, opaqueBox } from "../media/canvas.js?v=10";
+import { ARROW_EDGE, BOOK_FILL, arrowIW, sizeArrows } from "./arrows.js?v=10";
+import { dprNow, loadImage, phStyle, picChain } from "../media/pic.js?v=10";
 
 const TAPHINT = { dx: 0, dy: 0.08, w: 0.42 };
 const FLIP_MS = 1150;

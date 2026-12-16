@@ -1,10 +1,10 @@
 // The wide desk: icons, captions, contact buttons.
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
-import { $ } from "../core/dom.js?v=9";
-import { SITE } from "../core/data.js?v=9";
-import { labelOf } from "../core/i18n.js?v=9";
-import { on, onClick } from "../core/events.js?v=9";
-import { deskIcons } from "../core/items.js?v=9";
+import { $ } from "../core/dom.js?v=10";
+import { SITE } from "../core/data.js?v=10";
+import { labelOf } from "../core/i18n.js?v=10";
+import { on, onClick } from "../core/events.js?v=10";
+import { deskIcons } from "../core/items.js?v=10";
 
 const INSTA_URL = SITE.contacts.instagram;
 export const IMG_W = SITE.stage.width;

@@ -1,6 +1,6 @@
 // YouTube links of the videos.
 // Made by the mechanical split of the old one-file script (step 4.1): the code is moved here as it was.
-import { SITE } from "../core/data.js?v=9";
+import { SITE } from "../core/data.js?v=10";
 
 // data/site.json youtube: "<folder>/<file>" -> YouTube link.
 export const YOUTUBE = SITE.youtube || {};
