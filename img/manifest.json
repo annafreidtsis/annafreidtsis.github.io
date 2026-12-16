@@ -1,4 +1,39 @@
 {
+ "christmas-bg": {
+  "alpha": false,
+  "color": "#a3aa9a",
+  "files": {
+   "avif": {
+    "1280": 85202,
+    "1920": 149001,
+    "2560": 229635,
+    "3840": 447256,
+    "640": 33252,
+    "960": 57491
+   },
+   "jpg": {
+    "1920": 270456
+   },
+   "webp": {
+    "1280": 82612,
+    "1920": 151838,
+    "2560": 230672,
+    "3840": 463844,
+    "640": 30006,
+    "960": 54070
+   }
+  },
+  "height": 2625,
+  "lqip": "data:image/webp;base64,UklGRpIAAABXRUJQVlA4IIYAAACQAwCdASogABAAPu1iqk2ppaQiMAgBMB2JbACsAAnmJNiEk5ZAAPxTCQWAqBjGlfeA0rPQujZ7dwS+/U8swKiyPz4b93YFyfEO8gAu3XTmeAcrTpWysnbdXMCZNUMym1yt6Y/cPSAvEPGOUMiHFlbedxbh1AXqZrAO134ydLPly/D4xVAyAA==",
+  "original": {
+   "date": "2026-12-16",
+   "file": "christmas-bg/2026-12-16_christmas-bg_v1.tiff",
+   "received_as": "Fon Christmas .tiff",
+   "sha256": "a3f4a7d41fbaa2bd3a115bb9197c8e623550a7db3cd1b71cfa8ef5e5e9b79d65",
+   "version": "1"
+  },
+  "width": 5212
+ },
  "desk-bg": {
   "alpha": false,
   "color": "#3f5a62",
