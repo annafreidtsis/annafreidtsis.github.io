@@ -4,6 +4,7 @@
 //   without scripts a <noscript> style shows the phone desk by the same rule;
 // - "desk_bg": the desk background named in site.desk_bg.use, as <picture class="desk"> from its web set in
 //   img/manifest.json (tools/img.py), with its placeholder colour (also <meta name="theme-color">) and tiny blurred copy;
+//   the phone gets its own two lines with narrower files (desk_bg.phone_max_width) and its own place of the picture (desk_bg.phone_place);
 // - "preload": the pictures of the first frame of the phone, before the data and the modules;
 // - "layers": the desk drawings; on the phone they are an empty picture, so the phone does not download them;
 // - "site": the page part of data/site.json (no build.*, no _about) as <script type="application/json" id="site">,
@@ -267,14 +268,29 @@ if (!BG?.files?.avif || !BG.files.webp || !BG.files.jpg)
   throw new Error(
     `img/manifest.json has no opaque web set "${BG_ID}" (desk_bg.use in data/site.json): run tools/img.py add`,
   );
-const bgSrcset = (t) =>
-  Object.keys(BG.files[t])
-    .sort((a, b) => a - b)
-    .map((w) => `img/${BG_ID}/${BG_ID}-${w}.${t} ${w}w`)
-    .join(", ");
+// The phone takes the same picture from files at most desk_bg.phone_max_width wide: it shows only a
+// narrow cut of the picture, so the sizes below alone would ask for the widest file.
+const bgWidths = Object.keys(BG.files.avif)
+  .map(Number)
+  .sort((a, b) => a - b);
+const bgPhoneMax = site.desk_bg.phone_max_width;
+const bgPhoneWidths = bgWidths.filter((w) => w <= bgPhoneMax);
+if (!bgPhoneWidths.length)
+  throw new Error(
+    `desk_bg.phone_max_width in data/site.json is smaller than the narrowest file of "${BG_ID}"`,
+  );
+const bgSrcset = (t, widths = bgWidths) =>
+  widths.map((w) => `img/${BG_ID}/${BG_ID}-${w}.${t} ${w}w`).join(", ");
 const bgSizes = `max(100vw, calc(100vh * ${+(BG.width / BG.height).toFixed(4)}))`;
+// Where the phone puts this picture (css/site.css .mob-on .desk): [the point of the picture width, the
+// place of the screen width where it stands]; a set without it keeps the place of the wide desk.
+const bgPhonePlace = site.desk_bg.phone_place?.[BG_ID];
 block("desk_bg", [
   '<picture class="desk">',
+  ...["avif", "webp"].map(
+    (t) =>
+      `<source media="${media}" type="image/${t}" srcset="${bgSrcset(t, bgPhoneWidths)}" sizes="${bgSizes}">`,
+  ),
   ...["avif", "webp"].map(
     (t) =>
       `<source type="image/${t}" srcset="${bgSrcset(t)}" sizes="${bgSizes}">`,
@@ -289,12 +305,10 @@ block("desk_bg", [
   html = html.replace(re, (_, a) => a + BG.color + '"');
 }
 // The pictures of the first frame, in <head> before the data and the modules, so they are asked for first:
-// the desk background (the same avif srcset and sizes as <picture class="desk">), then the desk drawings
+// the desk background (the same avif srcset, sizes and screen condition as the two avif lines of
+// <picture class="desk">: the phone one or the wide desk one, never both), then the desk drawings
 // (desk only), then the phone notes card and dock (phone only, the same avif widths and sizes as their
 // <picture>). The browser takes the preloaded file; browsers without avif skip these and take webp.
-const deskBg = html.match(
-  /<picture class="desk">\s*<source type="image\/avif" srcset="([^"]+)" sizes="([^"]+)">/,
-);
 // The desk drawings: a width ladder each (manifest ui[n].desk, the widest is the original), drawn with
 // object-fit: contain in .stage (1420:1080), so the drawn width is the stage height times their own ratio.
 const LAYERS = [DR.notes_layer, DR.icons_layer, DR.dock_layer];
@@ -304,12 +318,9 @@ const layerSizes = (set) => {
     sh = site.stage.height / site.stage.width;
   return `min(${+((sh * w * 100) / h).toFixed(3)}vw, ${+((w * 100) / h).toFixed(3)}vh)`;
 };
-if (!deskBg)
-  throw new Error(
-    '<picture class="desk"> with an avif <source> not found in index.html',
-  );
 block("preload", [
-  `<link rel="preload" as="image" type="image/avif" imagesrcset="${deskBg[1]}" imagesizes="${deskBg[2]}" fetchpriority="high">`,
+  `<link rel="preload" as="image" type="image/avif" imagesrcset="${bgSrcset("avif", bgPhoneWidths)}" imagesizes="${bgSizes}" media="${media}" fetchpriority="high">`,
+  `<link rel="preload" as="image" type="image/avif" imagesrcset="${bgSrcset("avif")}" imagesizes="${bgSizes}" media="${deskMedia}" fetchpriority="high">`,
   ...LAYERS.map(
     (n) =>
       `<link rel="preload" as="image" type="image/avif" imagesrcset="${srcset(layerSet(n), "avif")}" imagesizes="${layerSizes(layerSet(n))}" media="${deskMedia}" fetchpriority="high">`,
@@ -384,7 +395,13 @@ block("layout", [
   "<style>",
   rule(":root", `--stage-w:${IMG_W};--stage-h:${IMG_H}`),
   // The placeholder of the desk background until its picture comes (css/site.css: body, .tablet, .desk).
-  rule(":root", `--desk-color:${BG.color};--desk-lqip:url("${BG.lqip}")`),
+  rule(
+    ":root",
+    `--desk-color:${BG.color};--desk-lqip:url("${BG.lqip}")` +
+      (bgPhonePlace
+        ? `;--desk-phone-fx:${bgPhonePlace[0]};--desk-phone-at:${bgPhonePlace[1]}`
+        : ""),
+  ),
   rule(
     ".wintitle",
     `${xy(win.folder.title.at)};font-size:${cqw(win.folder.title.font)}`,

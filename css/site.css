@@ -79,6 +79,21 @@ body {
   background: var(--desk-color, #3f5a62) var(--desk-lqip, none)
     calc(50% + var(--bgdx)) 100% / cover no-repeat;
 }
+/* The phone may put its own point of the picture at its own place of the screen: desk_bg.phone_place
+   in data/site.json for the background shown now (rule 27). --desk-phone-fx is the point (share of the
+   picture width), --desk-phone-at is where it stands (share of the screen width). Without them it is
+   the same place as on the wide desk (point --bgfx in the middle). The two limits are the same as in
+   .desk, so the picture still never leaves an empty strip. */
+.mob-on .desk {
+  --bgdx: clamp(
+    calc((100vw - var(--bgw)) / 2),
+    calc(
+      (var(--desk-phone-at, 0.5) - 0.5) * 100vw +
+        (0.5 - var(--desk-phone-fx, var(--bgfx))) * var(--bgw)
+    ),
+    calc((var(--bgw) - 100vw) / 2)
+  );
+}
 .desk img {
   position: absolute;
   inset: 0;

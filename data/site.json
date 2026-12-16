@@ -19,8 +19,10 @@
   "lang_panel": "Dlia-perevoda.png"
  },
  "desk_bg": {
-  "_about": "The desk background (rule 27): use = the id of a web set in img/manifest.json, made by python3 tools/img.py add <original> --id <id>. tools/page-markup.mjs writes its <picture class=\"desk\">, its preload line, the placeholder colour and the tiny blurred copy into index.html. Sets that exist: christmas-bg (the Christmas picture) and desk-bg (the first background). To go back to the first background write desk-bg here; the GitHub Action then rewrites index.html (or run node tools/page-markup.mjs).",
-  "use": "christmas-bg"
+  "_about": "The desk background (rule 27): use = the id of a web set in img/manifest.json, made by python3 tools/img.py add <original> --id <id>. tools/page-markup.mjs writes its <picture class=\"desk\">, its preload line, the placeholder colour and the tiny blurred copy into index.html. Sets that exist: christmas-bg (the Christmas picture) and desk-bg (the first background). To go back to the first background write desk-bg here; the GitHub Action then rewrites index.html (or run node tools/page-markup.mjs). phone_place: for a set, [the point of the picture width, the place of the screen width] (both 0 ... 1): on a phone this point of the picture stands at this place of the screen; a set without it keeps the place of the wide desk (the point 0.6 in the middle, --bgfx in css/site.css). [0.578, 0.95] puts the nose of the sheep of the Christmas picture near the right edge, so the whole sheep is on the right. phone_max_width: the phone takes files at most this wide (960 is lighter but looks soft on a phone, 3840 is the sharpest and the heaviest).",
+  "use": "christmas-bg",
+  "phone_place": {"christmas-bg": [0.578, 0.95]},
+  "phone_max_width": 1920
  },
  "items": {
   "_about": "What the desk opens. kind: folder (a picture folder dir), portfolio (the pages folder), book (books.<book>). label: the word key in data/texts.json, also the key of the drawn icon in the manifest. desk: the clickable box on the desk x, y, w, h; label_dy moves the caption down. phone: the column and row of the phone tile. No desk: opened from the dock only. Page: ICONS, MCELLS and the folder windows; build: the icon centres.",
