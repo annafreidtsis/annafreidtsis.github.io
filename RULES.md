@@ -40,9 +40,11 @@ Where in the code: script: `renderPortfolio`.
 
 ## (6)
 
-Phone desktop: folder rows have a fixed height (tile + two-line label + bigger vertical gap), the two book labels are always broken into two lines.
+Phone desktop: folder rows have a fixed height (tile + two-line label + bigger vertical gap), the two book labels are always broken into two lines: only the line break of the text breaks them, a line wider than the tile stays whole and goes over both sides of the tile equally. EVERY label keeps the height of two lines, also a one-line label, so the tops of all tiles of a row are on one line in every language. THE RIGHT COLUMN starts at the top like the other two: Sketches in row 1, Personal in row 2; rows 3 and 4 of the right column are left empty for the drawing of the background (the sheep of the Christmas picture, rule 27).
 
-Where in the code: styles: `.mgrid` (row height); texts: `phone_labels` in `data/texts.json` (the two-line book labels).
+Where in the code: styles: `.mgrid` (row height), `.mlab` (`min-height`: two lines), `.mcell[data-book] .mlab` (no own line breaks); data: `phone` of each item in `data/site.json` (column, row); texts: `phone_labels` in `data/texts.json` (the two-line book labels).
+
+Corrected: a tile with a one-line label stood half a label line lower than a neighbour with a two-line label (the grid centres each tile in its row and the tiles were not equally high); Sketches and Personal stood in rows 3 and 4 of the right column. The Russian label of the monkey book was wider than the tile and broke into three lines, which lifted its tile.
 
 ## (7)
 
