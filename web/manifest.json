@@ -59,6 +59,10 @@
    {"name": "18.png", "hash": "6a70792942bcdfaa", "width": 1718, "height": 865, "color": "#c9cbd4", "lqip": "data:image/webp;base64,UklGRowAAABXRUJQVlA4IIAAAABQBACdASoYAAwAPwFqrU8rJaQiMAgBYCAJZACdMoMljEFUqMa/TEyqDXAAAP7Xg7DiM6rWamuKSpDW6SUhzJyrfbaaen5FfYjB0fuHtobj7eDKsZlDeCFwK8Kj+S6YRGXcdOj1BQ/7Zxyg5jNK6cgINf9S4qXnAeaopfrqZ8LAAA==", "avif": [480, 960, 1600]}
   ],
   "book-ideas": [
+   {"name": "IMG_9179.jpeg", "hash": "d16c6df9b86be997", "width": 5205, "height": 2619, "color": "#99a5a2", "lqip": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAAAQBACdASoYAAwAPwFqrU8rJiQiMAgBYCAJbACdMoRwAIB+7HbOweZ1AAD+9ycV+ioltPqcdvWIuuBPPs9WvbvXXjFD93BfxBbESdqF2s+6/jG1j2yfhIau8/KH9FaLcAA=", "avif": [480, 960, 1600, 2560]},
+   {"name": "IMG_9180.jpeg", "hash": "fc485f94d3b9f139", "width": 5205, "height": 2619, "color": "#ab9080", "lqip": "data:image/webp;base64,UklGRnAAAABXRUJQVlA4IGQAAABQBACdASoYAAwAPwForE6rJaQiMAgBYCAJaACdMoMYJn/AQeD3SEdtMBKgAP3QvnRyiVKMhKU3MsCdUI5Wcz02tp96WugNlya/i5UkXfGRw5IjwA1w62IBZwhUveacT1XRHAAA", "avif": [480, 960, 1600, 2560]},
+   {"name": "IMG_9181.jpeg", "hash": "9f9409d56687560b", "width": 5205, "height": 2619, "color": "#7b9d9b", "lqip": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAADQAwCdASoYAAwAPwFqrE6rJiQiMAgBYCAJQBdmUABWs7LWTCHjNAAA+I8J3sD4X2xczCT1GQQFVFupYi8MTUwR2qWqR0N5Sw56F12AAAA=", "avif": [480, 960, 1600, 2560]},
+   {"name": "IMG_9182.jpeg", "hash": "63640261b7653efb", "width": 5205, "height": 2619, "color": "#bcbaaf", "lqip": "data:image/webp;base64,UklGRoYAAABXRUJQVlA4IHoAAACwAwCdASoYAAwAPwFqrE8rJiQiMAgBYCAJZgCzgCPsr0oOZUDXgAD+ZNL6yeV2uKN4w0GBK4/qkPs00Fw57XL1NKCovztekMp952a0IJDdVNxq/cKwgR1JcJkiexrobBGzRSqgLAWutZAE45yHBoUbEPijYe4v/AAAAA==", "avif": [480, 960, 1600, 2560]}
   ],
   "characters": [
    {"name": "IMG_7505.png", "hash": "441b7e90ec37e183", "width": 2000, "height": 2000, "alpha": true, "color": "#a09c94", "avif": [480, 960, 1600, 2000]},
