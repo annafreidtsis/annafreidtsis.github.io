@@ -18,6 +18,10 @@
   "tap_hint": "tap-hint.png",
   "lang_panel": "Dlia-perevoda.png"
  },
+ "desk_bg": {
+  "_about": "The desk background (rule 27): use = the id of a web set in img/manifest.json, made by python3 tools/img.py add <original> --id <id>. tools/page-markup.mjs writes its <picture class=\"desk\">, its preload line, the placeholder colour and the tiny blurred copy into index.html. Sets that exist: christmas-bg (the Christmas picture) and desk-bg (the first background). To go back to the first background write desk-bg here; the GitHub Action then rewrites index.html (or run node tools/page-markup.mjs).",
+  "use": "christmas-bg"
+ },
  "items": {
   "_about": "What the desk opens. kind: folder (a picture folder dir), portfolio (the pages folder), book (books.<book>). label: the word key in data/texts.json, also the key of the drawn icon in the manifest. desk: the clickable box on the desk x, y, w, h; label_dy moves the caption down. phone: the column and row of the phone tile. No desk: opened from the dock only. Page: ICONS, MCELLS and the folder windows; build: the icon centres.",
   "list": [

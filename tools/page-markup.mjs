@@ -1,7 +1,9 @@
-// Writes the generated parts of index.html from data/site.json, data/texts.json and web/manifest.json:
+// Writes the generated parts of index.html from data/site.json, data/texts.json, web/manifest.json and img/manifest.json:
 // - "start": a tiny script in <head> that turns the phone layout on (html.mob-on when site.phone.desk_media does not match)
 //   before the first drawing, and makes the desk labels wait for their drawing (html.wait-art, at most 4 s);
 //   without scripts a <noscript> style shows the phone desk by the same rule;
+// - "desk_bg": the desk background named in site.desk_bg.use, as <picture class="desk"> from its web set in
+//   img/manifest.json (tools/img.py), with its placeholder colour (also <meta name="theme-color">) and tiny blurred copy;
 // - "preload": the pictures of the first frame of the phone, before the data and the modules;
 // - "layers": the desk drawings; on the phone they are an empty picture, so the phone does not download them;
 // - "site": the page part of data/site.json (no build.*, no _about) as <script type="application/json" id="site">,
@@ -127,7 +129,7 @@ const strip = (v) =>
 const pageSite = strip(
   Object.fromEntries(
     Object.entries(site).filter(
-      ([k]) => !["build", "icon_labels", "about"].includes(k),
+      ([k]) => !["build", "icon_labels", "about", "desk_bg"].includes(k),
     ),
   ),
 );
@@ -256,6 +258,36 @@ block("start", [
   `<script>(function(d){d.classList.toggle("mob-on",matchMedia(${JSON.stringify(media)}).matches);d.classList.add("wait-art");setTimeout(function(){d.classList.remove("wait-art")},4000)})(document.documentElement)</script>`,
   `<noscript><style>@media ${media}{html .homeD{display:none}html .mhome{display:block}}html .mhome img{background:none!important}</style></noscript>`,
 ]);
+// The desk background (rule 27): one of the web sets of img/manifest.json, named in site.desk_bg.use.
+// The picture is drawn as wide as the screen or, on a screen less wide than the picture, as high as
+// the screen (css/site.css .desk), so its drawn width is the larger of the two.
+const BG_ID = site.desk_bg.use;
+const BG = JSON.parse(read("img/manifest.json"))[BG_ID];
+if (!BG?.files?.avif || !BG.files.webp || !BG.files.jpg)
+  throw new Error(
+    `img/manifest.json has no opaque web set "${BG_ID}" (desk_bg.use in data/site.json): run tools/img.py add`,
+  );
+const bgSrcset = (t) =>
+  Object.keys(BG.files[t])
+    .sort((a, b) => a - b)
+    .map((w) => `img/${BG_ID}/${BG_ID}-${w}.${t} ${w}w`)
+    .join(", ");
+const bgSizes = `max(100vw, calc(100vh * ${+(BG.width / BG.height).toFixed(4)}))`;
+block("desk_bg", [
+  '<picture class="desk">',
+  ...["avif", "webp"].map(
+    (t) =>
+      `<source type="image/${t}" srcset="${bgSrcset(t)}" sizes="${bgSizes}">`,
+  ),
+  `<img src="img/${BG_ID}/${BG_ID}-${Object.keys(BG.files.jpg)[0]}.jpg" width="${BG.width}" height="${BG.height}" alt="" decoding="async" fetchpriority="high">`,
+  "</picture>",
+]);
+// The browser bar of a phone takes the placeholder colour of the background too.
+{
+  const re = /(<meta name="theme-color" content=")[^"]*"/;
+  if (!re.test(html)) throw new Error("index.html: theme-color not found");
+  html = html.replace(re, (_, a) => a + BG.color + '"');
+}
 // The pictures of the first frame, in <head> before the data and the modules, so they are asked for first:
 // the desk background (the same avif srcset and sizes as <picture class="desk">), then the desk drawings
 // (desk only), then the phone notes card and dock (phone only, the same avif widths and sizes as their
@@ -351,6 +383,8 @@ const xy = ([x, y]) => `left:${pct(x, IMG_W)};top:${pct(y, IMG_H)}`;
 block("layout", [
   "<style>",
   rule(":root", `--stage-w:${IMG_W};--stage-h:${IMG_H}`),
+  // The placeholder of the desk background until its picture comes (css/site.css: body, .tablet, .desk).
+  rule(":root", `--desk-color:${BG.color};--desk-lqip:url("${BG.lqip}")`),
   rule(
     ".wintitle",
     `${xy(win.folder.title.at)};font-size:${cqw(win.folder.title.font)}`,

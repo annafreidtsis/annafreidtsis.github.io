@@ -41,9 +41,11 @@ select {
   -webkit-appearance: none;
   appearance: none;
 }
+/* --desk-color and --desk-lqip: the placeholder colour and the tiny blurred copy of the desk
+   background in use (data/site.json desk_bg, written into index.html by tools/page-markup.mjs). */
 body {
   margin: 0;
-  background: #3f5a62;
+  background: var(--desk-color, #3f5a62);
   min-height: 100vh;
   min-height: 100dvh;
   overflow: hidden;
@@ -58,7 +60,7 @@ body {
   box-shadow: none;
   overflow: hidden;
   overflow: clip;
-  background: #3f5a62;
+  background: var(--desk-color, #3f5a62);
   user-select: none;
   -webkit-user-select: none;
 }
@@ -74,8 +76,7 @@ body {
     calc((0.5 - var(--bgfx)) * var(--bgw)),
     calc((var(--bgw) - 100vw) / 2)
   );
-  background: #3f5a62
-    url("data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAADwAwCdASogABAAPu1mq04ppaQiMAgBMB2JZgC7H8AJWnfDg/gMLudAAP76+1bc3H/22hkc8V5sTiwi2tX4LO560695PE+ZTpuWFfX58fjv5+WDheAg/7G9wZgHPfIEaEb657FMzVjjqqJQaQAAAA==")
+  background: var(--desk-color, #3f5a62) var(--desk-lqip, none)
     calc(50% + var(--bgdx)) 100% / cover no-repeat;
 }
 .desk img {
